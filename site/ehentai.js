@@ -217,6 +217,50 @@ function parseId(id) {
   return { gid: m[1], token: m[2] };
 }
 
+/** @typedef {{ per: number, links: Record<string, string> }} Viewer */
+
+/**
+ * Reads a gallery page's links to its viewer pages into `v`; how many it found. Comments can link
+ * to pages of other galleries, so only this one's count.
+ */
+async function viewerLinks(/** @type {ExtensionHost.Response} */ r, /** @type {string} */ id, /** @type {Viewer} */ v) {
+  const { gid } = parseId(id);
+  let n = 0;
+  for (const { href } of await r.select('a[href*="/s/"]', { href: '@href' })) {
+    const m = /\/s\/[0-9a-f]{10}\/(\d+)-(\d+)/.exec(href || '');
+    if (m && href && m[1] === gid) {
+      v.links[Number(m[2]) - 1] = href;
+      n++;
+    }
+  }
+  return n;
+}
+
+/**
+ * Whether a gallery is in the account's favorites, from its page, which says "Add to Favorites"
+ * or the folder's name. The page's viewer links are kept for reading, so it isn't fetched twice.
+ * @returns {Promise<boolean | undefined>}
+ */
+async function favoriteOf(/** @type {string} */ id) {
+  if (!(await host.cookies.get(EX ? 'https://e-hentai.org/' : BASE + '/')).ipb_pass_hash) return undefined;
+  try {
+    const { r } = await page(BASE + '/g/' + id + '/');
+    /** @type {Viewer} */
+    const v = (await host.cache.get('viewer.' + id)) || { per: 0, links: {} };
+    const n = await viewerLinks(r, id, v);
+    if (n) {
+      if (!v.per) v.per = n;
+      await host.cache.set('viewer.' + id, v, 3600);
+    }
+    const [fav] = await r.select('#favoritelink');
+    if (!fav) return undefined;
+    return !/^add to favou?rites$/i.test(fav.text.trim());
+  } catch (e) {
+    // Only the heart depends on it; the reader reports what went wrong.
+    return undefined;
+  }
+}
+
 /** Links to each page's viewer, read 20 or 40 at a time from the gallery's own pages. */
 async function viewer(/** @type {string} */ id, /** @type {number} */ index) {
   const k = 'viewer.' + id;
@@ -225,15 +269,7 @@ async function viewer(/** @type {string} */ id, /** @type {number} */ index) {
   if (!v.links[index]) {
     const p = v.per ? Math.floor(index / v.per) : 0;
     const { r } = await page(BASE + '/g/' + id + '/', { query: p ? { p } : {} });
-    const found = await r.select('a[href*="/s/"]', { href: '@href' });
-    let n = 0;
-    for (const { href } of found) {
-      const m = /\/s\/[0-9a-f]{10}\/\d+-(\d+)/.exec(href || '');
-      if (m && href) {
-        v.links[Number(m[1]) - 1] = href;
-        n++;
-      }
-    }
+    const n = await viewerLinks(r, id, v);
     if (!n) {
       throw host.error('site', 'Could not read this gallery\'s pages.' + (host.settings.skipWarnings ? '' : ' If it shows a content warning, turn on "Skip content warnings".'));
     }
@@ -251,7 +287,7 @@ var extension = {
   manifest: {
     id: EX ? 'org.exhentai' : 'org.e-hentai',
     name: NAME,
-    version: '1.3.0',
+    version: '1.4.0',
     api: 1,
     description: EX
       ? 'Search, read and download from exhentai.org. Needs an E-Hentai account with access'
@@ -301,7 +337,8 @@ var extension = {
     const { gid, token } = parseId(id);
     const [item] = await metadata([[Number(gid), token]]);
     if (!item) throw host.error('notFound', 'This gallery is gone from ' + NAME + ', or the link is wrong.');
-    return item;
+    const favorite = await favoriteOf(id);
+    return favorite === undefined ? item : { ...item, favorite };
   },
 
   async page({ id, index, attempt, original }) {
