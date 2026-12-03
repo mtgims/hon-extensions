@@ -239,12 +239,13 @@ var extension = {
   manifest: {
     id: EX ? 'org.exhentai' : 'org.e-hentai',
     name: NAME,
-    version: '1.0.0',
+    version: '1.1.0',
     api: 1,
     description: EX
       ? 'Search, read and download from exhentai.org. Needs an E-Hentai account with access'
       : 'Search, read and download from e-hentai.org. Sign in for favorites, Watched and original images',
-    icon: BASE + '/favicon.ico',
+    icon: EX ? '@icon:exhentai.png' : '@icon:ehentai.png',
+    site: BASE + '/',
     hosts: EX ? ['e-hentai.org', 'exhentai.org'] : ['e-hentai.org'],
     login: { url: 'https://forums.e-hentai.org/index.php?act=Login', cookies: ['ipb_member_id', 'ipb_pass_hash'] },
     // Not documented; this pace has kept clear of the site's temporary bans.

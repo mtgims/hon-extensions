@@ -23,6 +23,10 @@ have not been tried with a real account yet.
 ## Layout
 
 - `src/`: the extensions. `ehentai.js` is also ExHentai: the build sets `EX = true`.
+- `icons/`: each site's own favicon at 256 px. E-Hentai's (also ExHentai's) is a two-color 16 px
+  icon scaled up pixel for pixel; nHentai's is its logo (`nhentai-logo.svg`, from the site) centered on
+  the site's dark background. A manifest names one as
+  `'@icon:nhentai.png'`, and the build puts the PNG in as a data: link.
 - `site/`: the repo folder Hon reads, written by `tool/build.sh`. Don't edit it by hand.
 - `types/`: copies of Hon's `hon.d.ts` and the engine's `host.d.ts`. Refresh them from Hon
   when the protocol changes.
