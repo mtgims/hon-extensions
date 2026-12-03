@@ -1,0 +1,3 @@
+{
+  "compilerOptions": { "checkJs": true, "strict": true, "lib": ["es2023"], "types": ["./types/host.d.ts", "./types/hon.d.ts"] }
+}

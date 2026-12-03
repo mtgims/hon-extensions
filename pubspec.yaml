@@ -1,0 +1,16 @@
+name: hon_extensions
+description: Tests for the extensions in this repo, run through Hon itself.
+publish_to: none
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  hon:
+    path: ../hon
+  extension_engine:
+    path: ../hon/packages/extension_engine
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
