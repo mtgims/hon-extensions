@@ -35,6 +35,7 @@ void main() {
       expect(filters['minRating']!.fallback, '0');
       final settings = [for (final s in m['settings'] as List) (s as Map)['key']];
       expect(settings, ['skipWarnings', 'favoriteFolder']);
+      expect(m['alsoOn'], [file == 'ehentai.js' ? 'org.exhentai' : 'org.e-hentai'], reason: 'one gallery database');
     }
   });
 

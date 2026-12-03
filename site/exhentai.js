@@ -251,7 +251,7 @@ var extension = {
   manifest: {
     id: EX ? 'org.exhentai' : 'org.e-hentai',
     name: NAME,
-    version: '1.2.0',
+    version: '1.3.0',
     api: 1,
     description: EX
       ? 'Search, read and download from exhentai.org. Needs an E-Hentai account with access'
@@ -267,6 +267,8 @@ var extension = {
     ],
     links: [{ match: EX ? '^https?://exhentai\\.org/g/(\\d+)/([0-9a-f]{10})' : '^https?://(?:g\\.)?e-hentai\\.org/g/(\\d+)/([0-9a-f]{10})', id: '$1/$2' }],
     feeds: [{ key: 'popular', label: 'Popular' }, { key: 'watched', label: 'Watched', login: true }],
+    // One gallery database: favorites list galleries the other site has and this one may not.
+    alsoOn: [EX ? 'org.e-hentai' : 'org.exhentai'],
     capabilities: ['favorites', 'favoriteFolders', 'editFavorites', 'suggest'],
     filters: [
       { key: 'categories', type: 'multiselect', label: 'Categories', default: CATEGORY_LABELS.map(([value]) => value),
