@@ -123,6 +123,17 @@ void main() {
       expect((await s.suggest('glass')).map((t) => t.tag.key), contains('female:glasses'));
     }, timeout: const Timeout(Duration(minutes: 4)));
 
+    test('search filters: categories and minimum rating', () async {
+      final r = await s.search(SearchQuery(filters: {'categories': ['manga', 'doujinshi'], 'minRating': '4'}));
+      expect(r.items, isNotEmpty);
+      for (final g in r.items) {
+        expect(['Manga', 'Doujinshi'], contains(g.category));
+        expect(g.rating, greaterThanOrEqualTo(3.5));
+      }
+      final popular = await s.search(SearchQuery(feed: 'popular', filters: {'categories': ['manga']}));
+      expect(popular.items.map((g) => g.category).toSet(), anyOf(isEmpty, {'Manga'}));
+    }, timeout: const Timeout(Duration(minutes: 4)));
+
     test('a missing gallery', () async {
       await expectLater(s.detail(Gallery(source: s.id, id: '1/0000000000', title: '')), sourceError('notFound'));
     });

@@ -270,13 +270,13 @@ var extension = {
   tests: {
     async 'newest galleries have names for their tags'() {
       /** @type {Hon.Page} */
-      const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: '', minPages: 0, maxPages: 0 }, null);
+      const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: '', minPages: 0, maxPages: 0, filters: {} }, null);
       if (!r.items.length) throw new Error('nothing listed');
       if (!r.items.some((i) => i.tags?.some((t) => t.startsWith('language:')))) throw new Error('no tag names');
     },
     async 'a search finds galleries, and one opens'() {
       /** @type {Hon.Page} */
-      const r = await this.search({ text: '', include: ['language:english'], exclude: [], sort: 'popular-week', feed: '', minPages: 0, maxPages: 0 }, null);
+      const r = await this.search({ text: '', include: ['language:english'], exclude: [], sort: 'popular-week', feed: '', minPages: 0, maxPages: 0, filters: {} }, null);
       if (!r.items.length) throw new Error('no results');
       /** @type {Hon.Item} */
       const item = await this.item(r.items[0].id);

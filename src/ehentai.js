@@ -13,6 +13,11 @@ const CATEGORIES = {
   misc: 1, doujinshi: 2, manga: 4, 'artist cg': 8, 'game cg': 16,
   'image set': 32, cosplay: 64, 'asian porn': 128, 'non-h': 256, western: 512,
 };
+// In the site's order.
+const CATEGORY_LABELS = [
+  ['doujinshi', 'Doujinshi'], ['manga', 'Manga'], ['artist cg', 'Artist CG'], ['game cg', 'Game CG'], ['western', 'Western'],
+  ['non-h', 'Non-H'], ['image set', 'Image Set'], ['cosplay', 'Cosplay'], ['asian porn', 'Asian Porn'], ['misc', 'Misc'],
+];
 
 /** @param {string} s */
 function unescape(s) {
@@ -158,33 +163,40 @@ function compile(q) {
     ...q.include.filter((t) => !category(t)).map(term),
     ...q.exclude.filter((t) => !category(t)).map((t) => '-' + term(t)),
   ].map((s) => s.trim()).filter(Boolean).join(' ');
+  const f = q.filters || {};
   // There's no category: term, only a mask of the categories to hide.
   const only = q.include.map(category).filter((c) => c !== null);
+  const shown = /** @type {string[]} */ (Array.isArray(f.categories) ? f.categories : Object.keys(CATEGORIES));
   const hidden = new Set([
+    ...Object.keys(CATEGORIES).filter((c) => !shown.includes(c)),
     ...(only.length ? Object.keys(CATEGORIES).filter((c) => !only.includes(c)) : []),
     ...q.exclude.map(category).filter((c) => c !== null),
   ]);
   const mask = [...hidden].reduce((m, c) => m | CATEGORIES[c], 0);
-  const ignore = /** @type {string[]} */ (host.settings.ignoreFilters || []);
+  const ignore = /** @type {string[]} */ (Array.isArray(f.ignoreFilters) ? f.ignoreFilters : []);
   /** @type {Record<string, string>} */
   const p = {};
   if (search) p.f_search = search;
   if (mask) p.f_cats = String(mask);
-  if (host.settings.minRating) p.f_srdd = String(host.settings.minRating);
+  if (f.minRating && f.minRating !== '0') p.f_srdd = String(f.minRating);
   // A narrow page range is refused, and so is a maximum under 10: ask for a wider one, and Hon
   // keeps the exact range.
   if (q.minPages > 0) p.f_spf = String(q.minPages);
   if (q.maxPages > 0) p.f_spt = String(Math.max(q.maxPages, 10, q.minPages * 2, q.minPages ? q.minPages + 30 : 0));
-  if (host.settings.expunged) p.f_sh = 'on';
+  if (f.expunged === true) p.f_sh = 'on';
+  if (f.torrent === true) p.f_sto = 'on';
   if (ignore.includes('language')) p.f_sfl = 'on';
   if (ignore.includes('uploader')) p.f_sfu = 'on';
   if (ignore.includes('tags')) p.f_sft = 'on';
-  if (['f_srdd', 'f_spf', 'f_spt', 'f_sh', 'f_sfl', 'f_sfu', 'f_sft'].some((k) => k in p)) p.advsearch = '1';
+  if (['f_srdd', 'f_spf', 'f_spt', 'f_sh', 'f_sto', 'f_sfl', 'f_sfu', 'f_sft'].some((k) => k in p)) p.advsearch = '1';
   return p;
 }
 
 /** For Popular, which the site can't search: the query, checked here. */
 function matches(/** @type {Hon.Item} */ item, /** @type {Hon.Query} */ q) {
+  const f = q.filters || {};
+  if (Array.isArray(f.categories) && item.category && !f.categories.includes(item.category.toLowerCase())) return false;
+  if (f.minRating && f.minRating !== '0' && item.rating !== undefined && item.rating < Number(f.minRating) - 0.5) return false;
   const tags = (item.tags || []).map((t) => t.toLowerCase());
   const has = (/** @type {string} */ raw) => {
     const c = category(raw);
@@ -239,7 +251,7 @@ var extension = {
   manifest: {
     id: EX ? 'org.exhentai' : 'org.e-hentai',
     name: NAME,
-    version: '1.1.0',
+    version: '1.2.0',
     api: 1,
     description: EX
       ? 'Search, read and download from exhentai.org. Needs an E-Hentai account with access'
@@ -256,14 +268,19 @@ var extension = {
     links: [{ match: EX ? '^https?://exhentai\\.org/g/(\\d+)/([0-9a-f]{10})' : '^https?://(?:g\\.)?e-hentai\\.org/g/(\\d+)/([0-9a-f]{10})', id: '$1/$2' }],
     feeds: [{ key: 'popular', label: 'Popular' }, { key: 'watched', label: 'Watched', login: true }],
     capabilities: ['favorites', 'favoriteFolders', 'editFavorites', 'suggest'],
-    settings: [
-      { key: 'skipWarnings', type: 'toggle', label: 'Skip content warnings', default: true, help: 'Otherwise galleries with a warning page fail to open' },
-      { key: 'minRating', type: 'select', label: 'Minimum rating', default: '', options: [
-        { value: '', label: 'Any' }, { value: '2', label: '2 stars' }, { value: '3', label: '3 stars' }, { value: '4', label: '4 stars' }, { value: '5', label: '5 stars' }] },
+    filters: [
+      { key: 'categories', type: 'multiselect', label: 'Categories', default: CATEGORY_LABELS.map(([value]) => value),
+        options: CATEGORY_LABELS.map(([value, label]) => ({ value, label })) },
+      { key: 'minRating', type: 'select', label: 'Minimum rating', default: '0', options: [
+        { value: '0', label: 'Any' }, { value: '2', label: '2 stars' }, { value: '3', label: '3 stars' }, { value: '4', label: '4 stars' }, { value: '5', label: '5 stars' }] },
       { key: 'expunged', type: 'toggle', label: 'Include expunged galleries', default: false },
+      { key: 'torrent', type: 'toggle', label: 'Only galleries with a torrent', default: false },
       { key: 'ignoreFilters', type: 'multiselect', label: 'Ignore my account\'s filters', default: [],
         help: 'Filters set in your account settings on the site, which it applies to every search',
         options: [{ value: 'language', label: 'Languages' }, { value: 'uploader', label: 'Uploaders' }, { value: 'tags', label: 'Tags' }] },
+    ],
+    settings: [
+      { key: 'skipWarnings', type: 'toggle', label: 'Skip content warnings', default: true, help: 'Otherwise galleries with a warning page fail to open' },
       { key: 'favoriteFolder', type: 'select', label: 'Favorites folder for new favorites', default: '0',
         help: 'When you don\'t pick one', options: [...Array(10).keys()].map((i) => ({ value: String(i), label: 'Folder ' + i })) },
     ],
@@ -342,7 +359,7 @@ var extension = {
     },
     async 'a search finds galleries, and a page opens'() {
       /** @type {Hon.Page} */
-      const r = await this.search({ text: '', include: ['language:english'], exclude: ['category:misc'], sort: '', feed: '', minPages: 10, maxPages: 0 }, null);
+      const r = await this.search({ text: '', include: ['language:english'], exclude: ['category:misc'], sort: '', feed: '', minPages: 10, maxPages: 0, filters: { minRating: '3' } }, null);
       if (!r.items.length) throw new Error('no results');
       const url = await this.page({ id: r.items[0].id, chapter: null, index: 0, attempt: 0, original: false });
       if (!/^https?:\/\//.test(url)) throw new Error('bad page url ' + url);

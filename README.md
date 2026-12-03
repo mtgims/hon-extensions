@@ -10,8 +10,12 @@ sites; these add some.
 | `exhentai.js` | exhentai.org | (needs an account) | everything above, with an E-Hentai account that has access |
 
 Each extension's page in Hon (Settings › Extensions) has its settings: the nHentai API key, or
-for E-Hentai skipping content warnings, a minimum rating, expunged galleries, ignoring the
-filters of your site account, and the folder new favorites go to.
+for E-Hentai skipping content warnings and the folder new favorites go to.
+
+E-Hentai and ExHentai also bring search filters, set per search, tab or saved search in Hon's
+search filters: categories, minimum rating, expunged galleries, only galleries with a torrent,
+and ignoring the filters of your site account. Their defaults for new searches are on the
+extension's page.
 
 The extensions return what the sites return. What you see is up to your own rules in Hon.
 

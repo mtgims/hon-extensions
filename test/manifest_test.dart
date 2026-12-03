@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:extension_engine/extension_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hon/extensions/protocol.dart';
+import 'package:hon/sources/source.dart';
 
 void main() {
   final files = {for (final f in Directory('site').listSync().whereType<File>()) if (f.path.endsWith('.js')) f.uri.pathSegments.last: f};
@@ -24,6 +25,18 @@ void main() {
       expect(LinkPatterns(m).idFor(link), expected);
     });
   }
+
+  test('E-Hentai and ExHentai search filters', () async {
+    for (final file in ['ehentai.js', 'exhentai.js']) {
+      final m = checkHonManifest(await Extension.readManifest(await files[file]!.readAsString()));
+      final filters = {for (final f in m['filters'] as List) SearchFilter.parse(f)!.key: SearchFilter.parse(f)!};
+      expect(filters.keys, ['categories', 'minRating', 'expunged', 'torrent', 'ignoreFilters']);
+      expect(filters['categories']!.fallback, hasLength(10), reason: 'every category by default, like the site');
+      expect(filters['minRating']!.fallback, '0');
+      final settings = [for (final s in m['settings'] as List) (s as Map)['key']];
+      expect(settings, ['skipWarnings', 'favoriteFolder']);
+    }
+  });
 
   test("E-Hentai and ExHentai don't open each other's links", () async {
     final eh = LinkPatterns(await Extension.readManifest(await files['ehentai.js']!.readAsString()));
