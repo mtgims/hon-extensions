@@ -10,13 +10,15 @@ void main() {
   final files = {for (final f in Directory('site').listSync().whereType<File>()) if (f.path.endsWith('.js')) f.uri.pathSegments.last: f};
 
   test('the site folder is built', () {
-    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js']));
+    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js']));
   });
 
   for (final (file, id, name, link, expected) in [
     ('nhentai.js', 'net.nhentai', 'nHentai', 'https://nhentai.net/g/177013/', '177013'),
     ('ehentai.js', 'org.e-hentai', 'E-Hentai', 'https://e-hentai.org/g/4375930/045c69beff/', '4375930/045c69beff'),
     ('exhentai.js', 'org.exhentai', 'ExHentai', 'https://exhentai.org/g/4375930/045c69beff/', '4375930/045c69beff'),
+    ('mangadex.js', 'org.mangadex', 'MangaDex', 'https://mangadex.org/title/aa6c76f7-5f5f-46b6-a800-911145f81b9b/sono-bisque-doll',
+        'aa6c76f7-5f5f-46b6-a800-911145f81b9b'),
   ]) {
     test(file, () async {
       final m = checkHonManifest(await Extension.readManifest(await files[file]!.readAsString()));
@@ -37,6 +39,17 @@ void main() {
       expect(settings, ['skipWarnings', 'favoriteFolder']);
       expect(m['alsoOn'], [file == 'ehentai.js' ? 'org.exhentai' : 'org.e-hentai'], reason: 'one gallery database');
     }
+  });
+
+  test('MangaDex leaves nothing out unless the user does', () async {
+    final m = checkHonManifest(await Extension.readManifest(await files['mangadex.js']!.readAsString()));
+    final filters = {for (final f in m['filters'] as List) SearchFilter.parse(f)!.key: SearchFilter.parse(f)!};
+    expect(filters['ratings']!.fallback, ['safe', 'suggestive', 'erotica', 'pornographic']);
+    for (final k in ['status', 'demographic', 'original']) {
+      expect(filters[k]!.fallback, isEmpty, reason: k);
+    }
+    expect(filters['translated']!.fallback, false);
+    expect([for (final s in m['settings'] as List) (s as Map)['key']], ['languages', 'dataSaver', 'external', 'userAgent']);
   });
 
   test("E-Hentai and ExHentai don't open each other's links", () async {

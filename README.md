@@ -8,9 +8,16 @@ sites; these add some.
 | `nhentai.js` | nhentai.net, through its official API | search, sorts, Popular now, tag suggestions, reading, downloads | with an API key: favorites (add and remove), import your blacklist |
 | `ehentai.js` | e-hentai.org | search with categories and page ranges, Popular, tag suggestions, reading, downloads | favorites with their folders (add and remove), Watched, original images |
 | `exhentai.js` | exhentai.org | (needs an account) | everything above, with an E-Hentai account that has access |
+| `mangadex.js` | mangadex.org, through its official API | series with their chapters, search with tags, authors, content ratings, status and more, Latest updates, Popular, tag suggestions, reading, downloads | (not yet: follows need MangaDex's OAuth clients) |
 
-Each extension's page in Hon (Settings › Extensions) has its settings: the nHentai API key, or
-for E-Hentai skipping content warnings and the folder new favorites go to.
+Each extension's page in Hon (Settings › Extensions) has its settings: the nHentai API key; for
+E-Hentai skipping content warnings and the folder new favorites go to; for MangaDex the chapter
+languages (English by default, or several, or all), smaller pages, and listing the official
+chapters MangaDex only links to.
+
+MangaDex searches every content rating unless the user picks fewer, in the search filters
+or with `rating:` tags. Many popular series have their English chapters only on publishers'
+sites (MangaDex links to them but doesn't host them); their page in Hon says so.
 
 E-Hentai and ExHentai also bring search filters, set per search, tab or saved search in Hon's
 search filters: categories, minimum rating, expunged galleries, only galleries with a torrent,
@@ -29,7 +36,7 @@ have not been tried with a real account yet.
 - `src/`: the extensions. `ehentai.js` is also ExHentai: the build sets `EX = true`.
 - `icons/`: each site's own favicon at 256 px. E-Hentai's (also ExHentai's) is a two-color 16 px
   icon scaled up pixel for pixel; nHentai's is its logo (`nhentai-logo.svg`, from the site) centered on
-  the site's dark background. A manifest names one as
+  the site's dark background; MangaDex's is the site's own 512 px app icon, scaled down. A manifest names one as
   `'@icon:nhentai.png'`, and the build puts the PNG in as a data: link.
 - `site/`: the repo folder Hon reads, written by `tool/build.sh`. Don't edit it by hand.
 - `types/`: copies of Hon's `hon.d.ts` and the engine's `host.d.ts`. Refresh them from Hon
@@ -52,7 +59,9 @@ serve `site/` with `python3 -m http.server` and give its address, for a phone). 
 on every save; run `tool/build.sh` after editing `src/`.
 
 Rate limits are in each manifest: nHentai's are the documented ones, per endpoint. E-Hentai
-documents none; its limit is a pace that has stayed clear of its temporary bans.
+documents none; its limit is a pace that has stayed clear of its temporary bans. MangaDex's are
+its documented ones (about 5 a second, and 40 a minute for page servers); it also asks apps for
+an honest User-Agent, so that extension sends its own.
 
 ## Publishing
 

@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hon/core/app.dart';
+import 'package:hon/core/downloads.dart';
 import 'package:hon/core/models.dart';
 import 'package:hon/core/query.dart';
 import 'package:hon/core/secrets.dart';
@@ -150,5 +151,77 @@ void main() {
       expect(s.signedIn, isFalse);
       await expectLater(s.search(SearchQuery()), sourceError('login'));
     });
+  });
+
+  group('MangaDex', skip: !live, () {
+    late ExtensionSource s;
+    setUpAll(() async => s = await install('mangadex.js'));
+
+    test('latest updates, next page, a series with chapters, pages and a chapter download', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(30));
+      expect(first.items.every((g) => g.isSeries), isTrue);
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.first.id, isNot(first.items.first.id));
+      await expectImage(first.items.firstWhere((g) => g.thumb.isNotEmpty).thumb);
+
+      // A popular comedy with English chapters.
+      // The most followed often have only official links in English, which MangaDex doesn't host.
+      final found = await s.search(SearchQuery(include: ['genre:comedy'], sort: 'follows', filters: {'translated': true}));
+      Gallery? hosted;
+      for (final i in found.items.take(5)) {
+        final d = await s.detail(i);
+        if (d.chapters.isNotEmpty) {
+          hosted = d;
+          break;
+        }
+        expect(d.description, contains('published on other sites'), reason: d.title);
+      }
+      final g = hosted!;
+      expect(g.isSeries, isTrue);
+      expect(g.chapters.length, greaterThan(5), reason: g.title);
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), contains('genre:comedy'));
+      expect(g.rating, greaterThan(0));
+      expect(s.parseLink('https://mangadex.org/title/${g.id}/whatever')?.id, g.id);
+      final author = g.tags.firstWhere((t) => t.key.startsWith('author:')).key;
+      expect((await s.search(SearchQuery(include: [author]))).items.map((i) => i.id), contains(g.id), reason: author);
+
+      final short = g.chapters.where((c) => c.pages > 0).reduce((a, b) => a.pages <= b.pages ? a : b);
+      final chapter = g.chapterOf(short);
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      await expectImage((await s.pageUrl(chapter, short.pages - 1)).toString());
+
+      hon.settings.set('dl.format', 'cbz');
+      expect(hon.downloads.add(chapter), isTrue);
+      for (var i = 0; i < 1500 && hon.downloads.tasks.any((t) => t.status.index < DlStatus.failed.index); i++) {
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+      expect(hon.downloads.tasks.map((t) => (t.status, t.error)), [(DlStatus.done, '')]);
+      await hon.library.scan();
+      final saved = hon.library.items.singleWhere((i) => i.gallery.source == s.id);
+      expect(saved.isSeries, isTrue, reason: 'a chapter is saved inside its series');
+      expect((await hon.library.pages(saved.chapters.single)).length, short.pages);
+    }, timeout: const Timeout(Duration(minutes: 4)));
+
+    test('tags and ratings in searches; suggestions; a missing series', () async {
+      final r = await s.search(SearchQuery(include: ['rating:safe', 'theme:school life'], exclude: ['genre:romance']));
+      expect(r.items, isNotEmpty);
+      for (final g in r.items) {
+        final tags = g.tags.map((t) => t.key);
+        expect(tags, containsAll(['rating:safe', 'theme:school life']), reason: g.title);
+        expect(tags, isNot(contains('genre:romance')), reason: g.title);
+      }
+      final nothingLeftOut = await s.search(SearchQuery(sort: 'follows'));
+      expect(nothingLeftOut.total, greaterThan(r.total ?? 0));
+      expect((await s.suggest('isekai')).map((t) => t.tag.key), contains('genre:isekai'));
+      await expectLater(s.detail(Gallery(source: s.id, id: '00000000-0000-0000-0000-000000000000', title: '')), sourceError('notFound'));
+    }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('self-tests', () async {
+      final r = await s.ext.selfTest();
+      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 2)));
   });
 }
