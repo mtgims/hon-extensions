@@ -8,12 +8,20 @@ sites; these add some.
 | `nhentai.js` | nhentai.net, through its official API | search, sorts, Popular now, tag suggestions, reading, downloads | with an API key: favorites (add and remove), import your blacklist |
 | `ehentai.js` | e-hentai.org | search with categories and page ranges, Popular, tag suggestions, reading, downloads | favorites with their folders (add and remove), Watched, original images |
 | `exhentai.js` | exhentai.org | (needs an account) | everything above, with an E-Hentai account that has access |
+| `comix.js` | comix.to (or comix.ws), after Mihon's extension | series with their chapters, search with genres, formats, tags, authors, content ratings, status, years and chapter counts, Latest updates, Popular, Recently added, tag suggestions, reading, downloads | (no accounts) |
 | `mangadex.js` | mangadex.org, through its official API | series with their chapters, search with tags, authors, content ratings, status and more, Latest updates, Popular, tag suggestions, reading, downloads | (not yet: follows need MangaDex's OAuth clients) |
 
 Each extension's page in Hon (Settings › Extensions) has its settings: the nHentai API key; for
 E-Hentai skipping content warnings and the folder new favorites go to; for MangaDex the chapter
 languages (English by default, or several, or all), smaller pages, and listing the official
 chapters MangaDex only links to.
+
+Comix signs every request with a key only its own script gives out, in a browser, and
+scrambles its answers. The extension reads the key from a page Hon opens out of sight
+(`host.browser.run`), so it works on Android, iOS and macOS, not on Linux or Windows. When
+Comix asks for its Turnstile check, Hon shows it. Its settings: the address (comix.to or
+comix.ws) and keeping one copy of each chapter when several groups uploaded it (off by
+default). Every content rating is searched unless the user picks fewer.
 
 MangaDex searches every content rating unless the user picks fewer, in the search filters
 or with `rating:` tags. Many popular series have their English chapters only on publishers'
@@ -36,7 +44,7 @@ have not been tried with a real account yet.
 - `src/`: the extensions. `ehentai.js` is also ExHentai: the build sets `EX = true`.
 - `icons/`: each site's own favicon at 256 px. E-Hentai's (also ExHentai's) is a two-color 16 px
   icon scaled up pixel for pixel; nHentai's is its logo (`nhentai-logo.svg`, from the site) centered on
-  the site's dark background; MangaDex's is the site's own 512 px app icon, scaled down. A manifest names one as
+  the site's dark background; MangaDex's and Comix's are the sites' own 512 px app icons, scaled down. A manifest names one as
   `'@icon:nhentai.png'`, and the build puts the PNG in as a data: link.
 - `site/`: the repo folder Hon reads, written by `tool/build.sh`. Don't edit it by hand.
 - `types/`: copies of Hon's `hon.d.ts` and the engine's `host.d.ts`. Refresh them from Hon
@@ -52,7 +60,12 @@ tool/build.sh                       # src/ → site/
 deno check src/*.js                 # types
 flutter test test/manifest_test.dart test/repo_test.dart   # offline
 HON_LIVE=1 flutter test test/live_test.dart                # against the sites, a minute or so
+HON_LIVE=1 HON_CHECK=1 flutter test test/live_test.dart --plain-name Comix  # opens Comix's check in a window
 ```
+
+The Comix live test reads the key with headless Chromium (`test/chromium_page.dart`), standing
+in for the hidden page Hon opens on phones. Comix usually asks for its Turnstile check first;
+with `HON_CHECK=1` it opens in a Chromium window for you to pass, otherwise the test stops there.
 
 In Hon, Settings › Extensions › Add › Load for development, and give `site/nhentai.js` (or
 serve `site/` with `python3 -m http.server` and give its address, for a phone). Hon reloads it

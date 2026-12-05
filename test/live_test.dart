@@ -15,6 +15,8 @@ import 'package:hon/core/secrets.dart';
 import 'package:hon/extensions/extension_source.dart';
 import 'package:hon/sources/source.dart';
 
+import 'chromium_page.dart';
+
 late App hon;
 
 Future<ExtensionSource> install(String file) async {
@@ -223,5 +225,41 @@ void main() {
       final r = await s.ext.selfTest();
       expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
     }, timeout: const Timeout(Duration(minutes: 2)));
+  });
+
+  group('Comix', skip: !live ? true : (chromium() == null ? 'needs Chromium for its key page' : false), () {
+    late ExtensionSource s;
+    setUpAll(() async {
+      hon.extensions.browserRun = chromiumRun;
+      // Comix may show a Turnstile check; HON_CHECK=1 opens it in a window for you to pass.
+      if (Platform.environment['HON_CHECK'] == '1') hon.extensions.browserCheck = (_, url, names) => chromiumCheck(url, names);
+      s = await install('comix.js');
+    });
+
+    test('latest updates, next page, search, a series with chapters and its pages', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(28));
+      expect(first.items.every((g) => g.isSeries), isTrue);
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.first.id, isNot(first.items.first.id));
+      await expectImage(first.items.firstWhere((g) => g.thumb.isNotEmpty).thumb);
+
+      final found = await s.search(SearchQuery(include: ['genre:comedy'], feed: 'popular'));
+      expect(found.items, isNotEmpty);
+      final g = await s.detail(found.items.first);
+      expect(g.chapters.length, greaterThan(5), reason: g.title);
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), contains('genre:comedy'));
+      expect(s.parseLink('https://comix.to/title/${g.id}-whatever')?.id, g.id);
+
+      final chapter = await s.chapter(g, g.chapters.first.id);
+      expect(chapter.pages, greaterThan(0));
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      await expectImage((await s.pageUrl(chapter, chapter.pages - 1)).toString());
+
+      final text = await s.search(SearchQuery(text: g.title));
+      expect(text.items.map((i) => i.id), contains(g.id), reason: g.title);
+    });
   });
 }

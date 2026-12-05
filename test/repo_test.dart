@@ -26,12 +26,12 @@ void main() {
     final r = await app.extensions.preview(site.uri.toString());
     expect(r.name, 'Hon extensions');
     expect(r.keys, hasLength(1));
-    expect(r.extensions.map((e) => e.id), unorderedEquals(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex']));
+    expect(r.extensions.map((e) => e.id), unorderedEquals(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex', 'to.comix']));
     app.extensions.addRepo(r);
     for (final e in r.extensions) {
       await app.extensions.install(e, r);
     }
-    expect(app.sources.keys, unorderedEquals(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex']));
+    expect(app.sources.keys, unorderedEquals(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex', 'to.comix']));
     expect(await app.extensions.updates(), isEmpty);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

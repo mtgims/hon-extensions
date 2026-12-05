@@ -10,7 +10,7 @@ void main() {
   final files = {for (final f in Directory('site').listSync().whereType<File>()) if (f.path.endsWith('.js')) f.uri.pathSegments.last: f};
 
   test('the site folder is built', () {
-    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js']));
+    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js']));
   });
 
   for (final (file, id, name, link, expected) in [
@@ -19,6 +19,7 @@ void main() {
     ('exhentai.js', 'org.exhentai', 'ExHentai', 'https://exhentai.org/g/4375930/045c69beff/', '4375930/045c69beff'),
     ('mangadex.js', 'org.mangadex', 'MangaDex', 'https://mangadex.org/title/aa6c76f7-5f5f-46b6-a800-911145f81b9b/sono-bisque-doll',
         'aa6c76f7-5f5f-46b6-a800-911145f81b9b'),
+    ('comix.js', 'to.comix', 'Comix', 'https://comix.to/title/5r8qz-trapped-on-a-remote-island-with-the-male-leads', '5r8qz'),
   ]) {
     test(file, () async {
       final m = checkHonManifest(await Extension.readManifest(await files[file]!.readAsString()));
@@ -50,6 +51,20 @@ void main() {
     }
     expect(filters['translated']!.fallback, false);
     expect([for (final s in m['settings'] as List) (s as Map)['key']], ['languages', 'dataSaver', 'external', 'userAgent']);
+  });
+
+  test('Comix leaves nothing out unless the user does', () async {
+    final m = checkHonManifest(await Extension.readManifest(await files['comix.js']!.readAsString()));
+    final filters = {for (final f in m['filters'] as List) SearchFilter.parse(f)!.key: SearchFilter.parse(f)!};
+    expect(filters['ratings']!.fallback, ['safe', 'suggestive', 'erotica', 'pornographic']);
+    for (final k in ['types', 'status']) {
+      expect(filters[k]!.fallback, isEmpty, reason: k);
+    }
+    expect([for (final s in m['settings'] as List) (s as Map)['key']], ['mirror', 'deduplicate']);
+    expect([for (final s in m['settings'] as List) if ((s as Map)['key'] == 'deduplicate') s['default']], [false]);
+    final links = LinkPatterns(m);
+    expect(links.idFor('https://comix.ws/title/e1wlg-the-scandal-maker-has-returned/12-chapter-3'), 'e1wlg');
+    expect(links.idFor('https://comix.to/browse'), isNull);
   });
 
   test("E-Hentai and ExHentai don't open each other's links", () async {
