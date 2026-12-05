@@ -160,7 +160,7 @@ var extension = {
   manifest: {
     id: 'net.nhentai',
     name: 'nHentai',
-    version: '1.1.0',
+    version: '1.2.0',
     api: 1,
     description: 'Search, read and download from nhentai.net. Add an API key for favorites and your blacklist',
     icon: '@icon:nhentai.png',
@@ -174,16 +174,21 @@ var extension = {
         help: 'From nhentai.net › your account › Settings › API keys. Needed for favorites and your blacklist',
       },
     ],
-    // The documented limits, per endpoint (anonymous; some double with a key).
+    // The limits in https://nhentai.net/api/v2/openapi.json (read 2026-12-05), per endpoint.
+    // An API key raises only search, the gallery list and single galleries.
     rateLimits: [
-      { host: 'nhentai.net', path: '^/api/v2/search', requests: 10, seconds: 60 },
-      { host: 'nhentai.net', path: '^/api/v2/galleries$', requests: 15, seconds: 60 },
+      { host: 'nhentai.net', path: '^/api/v2/search', requests: 10, seconds: 60, signedIn: false },
+      { host: 'nhentai.net', path: '^/api/v2/search', requests: 20, seconds: 60, signedIn: true },
+      { host: 'nhentai.net', path: '^/api/v2/galleries$', requests: 15, seconds: 60, signedIn: false },
+      { host: 'nhentai.net', path: '^/api/v2/galleries$', requests: 30, seconds: 60, signedIn: true },
       { host: 'nhentai.net', path: '^/api/v2/galleries/popular', requests: 8, seconds: 60 },
-      { host: 'nhentai.net', path: '^/api/v2/galleries/\\d+$', requests: 20, seconds: 60 },
+      { host: 'nhentai.net', path: '^/api/v2/galleries/\\d+$', requests: 20, seconds: 60, signedIn: false },
+      { host: 'nhentai.net', path: '^/api/v2/galleries/\\d+$', requests: 45, seconds: 60, signedIn: true },
       { host: 'nhentai.net', path: '^/api/v2/galleries/\\d+/favorite', requests: 15, seconds: 60 },
       { host: 'nhentai.net', path: '^/api/v2/tags/ids', requests: 15, seconds: 60 },
       { host: 'nhentai.net', path: '^/api/v2/tags/search', requests: 30, seconds: 60 },
       { host: 'nhentai.net', path: '^/api/v2/(favorites|blacklist)', requests: 15, seconds: 60 },
+      // Not documented; asked once a day.
       { host: 'nhentai.net', path: '^/api/v2/config', requests: 10, seconds: 60 },
     ],
     links: [
