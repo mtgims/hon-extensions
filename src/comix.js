@@ -4,7 +4,7 @@
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const MIRRORS = ['comix.to', 'comix.ws'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const TYPES = ['manga', 'manhwa', 'manhua', 'other'];
@@ -208,7 +208,9 @@ async function siteKey() {
   /** @type {SiteKey | null} */
   const kept = await host.cache.get('key:' + site());
   if (kept) return kept;
-  if (await host.cache.get('keyFailed:' + site())) throw host.error('site', "Couldn't read Comix's key a moment ago; try again in a minute.");
+  /** @type {string | null} */
+  const failed = await host.cache.get('keyFailed:' + site());
+  if (typeof failed === 'string') throw host.error('site', failed + ' Try again in a minute.');
   if (!reading) {
     reading = readKey().finally(() => { reading = null; });
   }
@@ -242,10 +244,11 @@ async function readKey() {
     return key;
   } catch (e) {
     const err = /** @type {ExtensionHost.HostError} */ (e);
-    // The app's own reasons (no hidden pages here, a check not passed) say more than ours.
-    if (err.code === 'browser' || err.code === 'browserCheck') throw e;
-    await host.cache.set('keyFailed:' + site(), true, 60);
-    throw host.error('site', "Couldn't read Comix's key (" + err.message + '); try again later.');
+    // These say more than ours, and may change at once (a check passed, the VPN off).
+    if (err.code === 'browser' || err.code === 'browserCheck' || err.code === 'blocked') throw e;
+    const why = "Couldn't read Comix's key (" + err.message + ').';
+    await host.cache.set('keyFailed:' + site(), why, 60);
+    throw host.error('site', why + ' Try again later.');
   }
 }
 
