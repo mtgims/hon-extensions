@@ -66,6 +66,9 @@ HON_LIVE=1 HON_CHECK=1 flutter test test/live_test.dart --plain-name Comix  # op
 The Comix live test reads the key with headless Chromium (`test/chromium_page.dart`), standing
 in for the hidden page Hon opens on phones. Comix usually asks for its Turnstile check first;
 with `HON_CHECK=1` it opens in a Chromium window for you to pass, otherwise the test stops there.
+Turnstile often refuses that window (it is driven through Chromium's debugging port and says
+"Troubleshoot"); then pass the check in your own browser and give the test its `waf_pass`
+cookie and User-Agent: `HON_COMIX_PASS='…' HON_COMIX_UA='…'`.
 
 In Hon, Settings › Extensions › Add › Load for development, and give `site/nhentai.js` (or
 serve `site/` with `python3 -m http.server` and give its address, for a phone). Hon reloads it

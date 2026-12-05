@@ -234,6 +234,12 @@ void main() {
       // Comix may show a Turnstile check; HON_CHECK=1 opens it in a window for you to pass.
       if (Platform.environment['HON_CHECK'] == '1') hon.extensions.browserCheck = (_, url, names) => chromiumCheck(url, names);
       s = await install('comix.js');
+      // Or pass it in your own browser and give its cookie and User-Agent.
+      final pass = Platform.environment['HON_COMIX_PASS'], agent = Platform.environment['HON_COMIX_UA'];
+      if (pass != null && agent != null) {
+        s.ext.addCookies('https://comix.to/', [{'name': 'waf_pass', 'value': pass, 'domain': 'comix.to', 'secure': true}]);
+        s.ext.setAgent('comix.to', agent);
+      }
     });
 
     test('latest updates, next page, search, a series with chapters and its pages', () async {
@@ -260,6 +266,6 @@ void main() {
 
       final text = await s.search(SearchQuery(text: g.title));
       expect(text.items.map((i) => i.id), contains(g.id), reason: g.title);
-    });
+    }, timeout: const Timeout(Duration(minutes: 5)));
   });
 }
