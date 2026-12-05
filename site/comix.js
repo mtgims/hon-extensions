@@ -4,7 +4,7 @@
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const MIRRORS = ['comix.to', 'comix.ws'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const TYPES = ['manga', 'manhwa', 'manhua', 'other'];
@@ -257,6 +257,7 @@ async function forgetKey() {
 async function sitePage(url, retried = false) {
   const r = await host.fetch(url, { headers: { Referer: site() + '/' } });
   if (pathOf(r.url) !== WAF_CHALLENGE) {
+    if (r.status === 403) throw host.error('blocked', BLOCKED);
     if (!r.ok) throw host.error('site', 'Comix answered ' + r.status + '.');
     return r.text();
   }
@@ -264,6 +265,9 @@ async function sitePage(url, retried = false) {
   await passCheck();
   return sitePage(url, true);
 }
+
+// Cloudflare's block page, or the site's own refusal: nothing to pass, so say why.
+const BLOCKED = 'comix.to refuses connections from this network. That often happens with VPNs: try without one, or another server.';
 
 async function passCheck() {
   await host.browser.check(site() + WAF_CHALLENGE, { cookies: [WAF_COOKIE] });
@@ -314,6 +318,7 @@ async function call(path, query = [], from = '/browse', retried = false) {
     await host.sleep(5000);
     return call(path, query, from, true);
   }
+  if (r.status === 403 && !refusal) throw host.error('blocked', BLOCKED);
   if (r.status === 404) throw host.error('notFound', 'Not on Comix (removed, or a wrong link).');
   if (r.status === 429) throw host.error('limit', 'Comix asks to slow down. Try again in a minute.');
   throw host.error('site', 'Comix answered ' + r.status + (refusal?.message ? ': ' + refusal.message : '.'));
