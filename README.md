@@ -19,7 +19,7 @@ chapters MangaDex only links to.
 
 Comix signs every request with a key only its own script gives out, in a browser, and
 scrambles its answers. The extension reads the key from a page Hon opens out of sight
-(`host.browser.run`), so it works on Android, iOS and macOS, not on Linux or Windows. When
+(`host.browser.run`): on Linux that needs WebKitGTK, which Hon loads when it is installed. When
 Comix asks for its Turnstile check, Hon shows it. Its settings: the address (comix.to or
 comix.ws) and keeping one copy of each chapter when several groups uploaded it (off by
 default). Every content rating is searched unless the user picks fewer.
