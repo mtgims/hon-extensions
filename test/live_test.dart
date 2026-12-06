@@ -268,4 +268,70 @@ void main() {
       expect(text.items.map((i) => i.id), contains(g.id), reason: g.title);
     }, timeout: const Timeout(Duration(minutes: 5)));
   });
+
+  // Cloudflare checks every request. Pass it in your own browser and give its cf_clearance
+  // cookie and that browser's User-Agent: HON_MANGADOT_PASS, HON_MANGADOT_UA.
+  final mangadotPass = Platform.environment['HON_MANGADOT_PASS'], mangadotAgent = Platform.environment['HON_MANGADOT_UA'];
+  group('MangaDot', skip: !live ? true : (mangadotPass == null || mangadotAgent == null ? 'needs HON_MANGADOT_PASS and HON_MANGADOT_UA' : false), () {
+    late ExtensionSource s;
+    setUpAll(() async {
+      s = await install('mangadot.js');
+      s.ext.addCookies('https://mangadot.net/', [{'name': 'cf_clearance', 'value': mangadotPass!, 'domain': 'mangadot.net', 'secure': true}]);
+      s.ext.setAgent('mangadot.net', mangadotAgent!);
+    });
+
+    test('latest updates, next page, recently added, a series with chapters and its pages', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(30));
+      expect(first.items.every((g) => g.isSeries), isTrue);
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.first.id, isNot(first.items.first.id));
+      await expectImage(first.items.firstWhere((g) => g.thumb.isNotEmpty).thumb);
+
+      final added = await s.search(SearchQuery(feed: 'new'));
+      expect(added.items, isNotEmpty);
+      final added2 = await s.search(SearchQuery(feed: 'new'), cursor: added.next);
+      expect(added2.items.first.id, isNot(added.items.first.id));
+
+      final g = await s.detail((await s.search(SearchQuery(include: ['genre:action'], sort: 'tracked'))).items.first);
+      expect(g.chapters.length, greaterThan(5), reason: g.title);
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), contains('genre:action'));
+      await expectImage(g.thumb);
+      expect(s.parseLink('https://mangadot.net/manga/${g.id}')?.id, g.id);
+
+      final chapter = await s.chapter(g, g.chapters.first.id);
+      expect(chapter.pages, greaterThan(0));
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      await expectImage((await s.pageUrl(chapter, chapter.pages - 1)).toString());
+    }, timeout: const Timeout(Duration(minutes: 5)));
+
+    test('search: text, genres in and out, ratings, status, type; suggestions', () async {
+      final text = await s.search(SearchQuery(text: 'solo leveling'));
+      expect(text.items.map((i) => i.title.toLowerCase()), contains('solo leveling'));
+
+      final r = await s.search(SearchQuery(include: ['genre:fantasy', 'status:completed', 'type:manhwa'], exclude: ['genre:romance', 'rating:pornographic']));
+      expect(r.items, isNotEmpty);
+      for (final g in r.items) {
+        final tags = g.tags.map((t) => t.key);
+        expect(tags, containsAll(['genre:fantasy', 'status:completed', 'type:manhwa']), reason: g.title);
+        expect(tags, isNot(contains('genre:romance')), reason: g.title);
+        expect(tags, isNot(contains('rating:pornographic')), reason: g.title);
+      }
+      // Nothing is left out by default: adult titles are in an unfiltered list.
+      final adult = await s.search(SearchQuery(include: ['rating:pornographic']));
+      expect(adult.total, greaterThan(1000));
+      expect((await s.suggest('isek')).map((t) => t.tag.key), contains('tag:isekai'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('a missing series', () async {
+      await expectLater(s.detail(Gallery(source: s.id, id: '99999999', title: '', kind: 'series')), sourceError('notFound'));
+    });
+
+    test('self-tests', () async {
+      final r = await s.ext.selfTest();
+      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 4)));
+  });
 }

@@ -10,7 +10,7 @@ void main() {
   final files = {for (final f in Directory('site').listSync().whereType<File>()) if (f.path.endsWith('.js')) f.uri.pathSegments.last: f};
 
   test('the site folder is built', () {
-    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js']));
+    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js']));
   });
 
   for (final (file, id, name, link, expected) in [
@@ -20,6 +20,7 @@ void main() {
     ('mangadex.js', 'org.mangadex', 'MangaDex', 'https://mangadex.org/title/aa6c76f7-5f5f-46b6-a800-911145f81b9b/sono-bisque-doll',
         'aa6c76f7-5f5f-46b6-a800-911145f81b9b'),
     ('comix.js', 'to.comix', 'Comix', 'https://comix.to/title/5r8qz-trapped-on-a-remote-island-with-the-male-leads', '5r8qz'),
+    ('mangadot.js', 'net.mangadot', 'MangaDot', 'https://mangadot.net/manga/47', '47'),
   ]) {
     test(file, () async {
       final m = checkHonManifest(await Extension.readManifest(await files[file]!.readAsString()));
@@ -65,6 +66,20 @@ void main() {
     final links = LinkPatterns(m);
     expect(links.idFor('https://comix.ws/title/e1wlg-the-scandal-maker-has-returned/12-chapter-3'), 'e1wlg');
     expect(links.idFor('https://comix.to/browse'), isNull);
+  });
+
+  test('MangaDot leaves nothing out unless the user does, and says it checks browsers', () async {
+    final m = checkHonManifest(await Extension.readManifest(await files['mangadot.js']!.readAsString()));
+    final filters = {for (final f in m['filters'] as List) SearchFilter.parse(f)!.key: SearchFilter.parse(f)!};
+    expect(filters['ratings']!.fallback, ['safe', 'suggestive', 'erotica', 'pornographic']);
+    expect(filters['status']!.fallback, '');
+    expect(filters['origin']!.fallback, isEmpty);
+    expect(filters['longstrip']!.fallback, false);
+    expect([for (final s in m['settings'] as List) ((s as Map)['key'], s['default'])], [('languages', ''), ('deduplicate', false)]);
+    expect(m['browserCheck'], isTrue);
+    final links = LinkPatterns(m);
+    expect(links.idFor('https://mangadot.net/series/47/overgeared'), '47');
+    expect(links.idFor('https://mangadot.net/chapter/3264199?source=user'), isNull);
   });
 
   test("E-Hentai and ExHentai don't open each other's links", () async {

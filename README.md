@@ -9,6 +9,7 @@ sites; these add some.
 | `ehentai.js` | e-hentai.org | search with categories and page ranges, Popular, tag suggestions, reading, downloads | favorites with their folders (add and remove), Watched, original images |
 | `exhentai.js` | exhentai.org | (needs an account) | everything above, with an E-Hentai account that has access |
 | `comix.js` | comix.to (or comix.ws), after Mihon's extension | series with their chapters, search with genres, formats, tags, authors, content ratings, status, years and chapter counts, Latest updates, Popular, Recently added, tag suggestions, reading, downloads | (no accounts) |
+| `mangadot.js` | mangadot.net, through the API its own pages use | series with their chapters, search with genres, tags, authors, artists, content ratings, status, type, years, scores and chapter counts, Latest updates, Recently added, Most viewed, Most tracked, Top rated, tag suggestions, reading, downloads | (no accounts) |
 | `mangadex.js` | mangadex.org, through its official API | series with their chapters, search with tags, authors, content ratings, status and more, Latest updates, Popular, tag suggestions, reading, downloads | (not yet: follows need MangaDex's OAuth clients) |
 
 Each extension's page in Hon (Settings › Extensions) has its settings: the nHentai API key; for
@@ -22,6 +23,13 @@ scrambles its answers. The extension reads the key from a page Hon opens out of 
 Comix asks for its Turnstile check, Hon shows it. Its settings: the address (comix.to or
 comix.ws) and keeping one copy of each chapter when several groups uploaded it (off by
 default). Every content rating is searched unless the user picks fewer.
+
+MangaDot sits behind Cloudflare's browser check for every request, page images included;
+Hon shows the check when the site asks and sends its cookie with the pages it loads. On Linux
+and Windows, paste the cookie and User-Agent from your own browser on the extension's page.
+Every content rating is searched, and Recently added asks for adult titles too (the site
+hides them from guests there by default). Its settings: chapter languages (all by default)
+and keeping one copy of each chapter when several groups uploaded it (off by default).
 
 MangaDex searches every content rating unless the user picks fewer, in the search filters
 or with `rating:` tags. Many popular series have their English chapters only on publishers'
@@ -44,7 +52,7 @@ have not been tried with a real account yet.
 - `src/`: the extensions. `ehentai.js` is also ExHentai: the build sets `EX = true`.
 - `icons/`: each site's own favicon at 256 px. E-Hentai's (also ExHentai's) is a two-color 16 px
   icon scaled up pixel for pixel; nHentai's is its logo (`nhentai-logo.svg`, from the site) centered on
-  the site's dark background; MangaDex's and Comix's are the sites' own 512 px app icons, scaled down. A manifest names one as
+  the site's dark background; MangaDex's, Comix's and MangaDot's are the sites' own 512 px app icons, scaled down. A manifest names one as
   `'@icon:nhentai.png'`, and the build puts the PNG in as a data: link.
 - `site/`: the repo folder Hon reads, written by `tool/build.sh`. Don't edit it by hand.
 - `types/`: copies of Hon's `hon.d.ts` and the engine's `host.d.ts`. Refresh them from Hon
@@ -58,10 +66,14 @@ Needs Hon checked out next to this folder (`../hon`) and Flutter.
 ```sh
 tool/build.sh                       # src/ → site/
 deno check src/*.js                 # types
-flutter test test/manifest_test.dart test/repo_test.dart   # offline
+flutter test test/manifest_test.dart test/repo_test.dart test/comix_test.dart test/mangadot_test.dart   # offline
 HON_LIVE=1 flutter test test/live_test.dart                # against the sites, a minute or so
 HON_LIVE=1 HON_CHECK=1 flutter test test/live_test.dart --plain-name Comix  # opens Comix's check in a window
+HON_LIVE=1 HON_MANGADOT_PASS=… HON_MANGADOT_UA=… flutter test test/live_test.dart --plain-name MangaDot
 ```
+
+MangaDot's live test needs a `cf_clearance` cookie from a browser that passed the site's check,
+and that browser's User-Agent (the cookie only works with it); without them the group is skipped.
 
 The Comix live test reads the key with headless Chromium (`test/chromium_page.dart`), standing
 in for the hidden page Hon opens on phones. Comix usually asks for its Turnstile check first;
