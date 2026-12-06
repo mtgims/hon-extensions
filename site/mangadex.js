@@ -4,7 +4,7 @@
 
 const SITE = 'https://mangadex.org';
 const API = 'https://api.mangadex.org';
-const VERSION = '1.0.0';
+const VERSION = '1.1.1';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 // MangaDex's tag groups, as Hon namespaces.
 const GROUPS = ['genre', 'theme', 'format', 'content'];
@@ -111,13 +111,13 @@ function languages() {
 /** @param {Entity} c @returns {Hon.Chapter} */
 function toChapter(c) {
   const a = c.attributes;
-  const group = related(c, 'scanlation_group').map((g) => g.attributes?.name).filter(Boolean).join(', ');
+  const groups = related(c, 'scanlation_group').map((g) => g.attributes?.name).filter(Boolean);
   const n = a.chapter == null || a.chapter === '' ? undefined : Number(a.chapter);
-  const many = languages().length !== 1;
-  const name = (n === undefined ? 'Oneshot' : 'Chapter ' + a.chapter) + (a.title ? ': ' + a.title : '');
   return {
     id: c.id,
-    title: name + (group ? ' (' + group + ')' : '') + (many ? ' [' + a.translatedLanguage + ']' : ''),
+    title: (n === undefined ? 'Oneshot' : 'Chapter ' + a.chapter) + (a.title ? ': ' + a.title : ''),
+    language: a.translatedLanguage || undefined,
+    groups,
     number: Number.isFinite(n) ? n : undefined,
     posted: a.publishAt,
     pages: a.pages || undefined,
@@ -179,8 +179,8 @@ var extension = {
     hosts: ['mangadex.org'],
     settings: [
       {
-        key: 'languages', type: 'text', label: 'Chapter languages', default: 'en',
-        help: 'MangaDex language codes, separated by commas: en, es-la, pt-br, fr, ja… Empty = every language',
+        key: 'languages', type: 'text', label: 'Chapter languages', default: '',
+        help: 'MangaDex language codes, separated by commas: en, es-la, pt-br, fr, ja… Empty = every language. Only changes what is fetched: the chapter filter on a series page in Hon hides languages and groups without fetching again',
       },
       {
         key: 'dataSaver', type: 'toggle', label: 'Smaller pages', default: false,
@@ -238,7 +238,7 @@ var extension = {
       },
       {
         key: 'translated', type: 'toggle', label: 'Only with chapters in my languages', default: false,
-        help: "Leaves out series with no chapters in this extension's Chapter languages",
+        help: "Leaves out series with no chapters in this extension's Chapter languages (does nothing while that is empty)",
       },
       { key: 'year', type: 'number', label: 'Year', help: 'Of publication. Empty = any' },
     ],

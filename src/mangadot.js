@@ -2,7 +2,7 @@
 // MangaDot (mangadot.net), through the JSON API its own pages use. Every request, page images
 // included, passes Cloudflare's browser check first; Hon shows it when the site asks.
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SITE = 'https://mangadot.net';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const STATUSES = ['Ongoing', 'Completed', 'Hiatus', 'Cancelled'];
@@ -172,17 +172,20 @@ function languages() {
 /** "12", "12.5": no trailing zeros. @param {number} n */
 const number = (n) => String(Math.round(n * 1000) / 1000);
 
-/** @param {any} c @param {boolean} many languages in the list @returns {Hon.Chapter} */
-function toChapter(c, many) {
+/** @param {any} c @returns {Hon.Chapter} */
+function toChapter(c) {
   const n = Number(c.chapter_number);
   const has = c.chapter_number != null && Number.isFinite(n);
   // Titles often repeat the number ("Chapter 12", "Episode 12: The end").
   const rest = String(c.chapter_title || '').replace(/^\s*(?:chapter|episode|ch\.?|ep\.?)\s*[\d.]+\s*[:.\-–—]?\s*/i, '').trim();
-  const group = (c.groups || []).map((/** @type {any} */ g) => g.name).filter(Boolean).join(', ') || c.scanlator_name || c.group_name || '';
+  const named = (c.groups || []).map((/** @type {any} */ g) => g.name).filter(Boolean);
+  const groups = named.length ? named : [c.scanlator_name || c.group_name].filter(Boolean);
   const name = has ? 'Chapter ' + number(n) + (rest ? ': ' + rest : '') : String(c.chapter_title || 'Oneshot');
   return {
     id: (c.source === 'user' ? 'u' : 'c') + c.id,
-    title: name + (group ? ' (' + group + ')' : '') + (many && c.language ? ' [' + c.language + ']' : ''),
+    title: name,
+    language: c.language || undefined,
+    groups,
     number: has ? n : undefined,
     posted: when(c.date_added),
     pages: c.page_count || undefined,
@@ -217,8 +220,7 @@ async function chapters(id) {
   if (host.settings.deduplicate) rows = onePerNumber(rows);
   const n = (/** @type {any} */ r) => (r.chapter_number == null ? -1 : Number(r.chapter_number));
   rows.sort((x, y) => n(x) - n(y) || String(x.date_added).localeCompare(String(y.date_added)));
-  const many = new Set(rows.map((r) => r.language)).size > 1;
-  return rows.map((r) => toChapter(r, many));
+  return rows.map((r) => toChapter(r));
 }
 
 /** A random UUID, as the site's pages send with signed requests. */
@@ -267,11 +269,11 @@ var extension = {
     settings: [
       {
         key: 'languages', type: 'text', label: 'Chapter languages', default: '',
-        help: 'Language codes, separated by commas: en, es, fr… Empty = every language',
+        help: 'Language codes, separated by commas: en, es, fr… Empty = every language. Only changes what is fetched: the chapter filter on a series page in Hon hides languages and groups without fetching again',
       },
       {
         key: 'deduplicate', type: 'toggle', label: 'One copy of each chapter', default: false,
-        help: 'When several groups upload the same chapter, keep one: from the group with most chapters of the series, then the newest',
+        help: 'When several groups upload the same chapter, keep one: from the group with most chapters of the series, then the newest. The chapter filter on a series page in Hon can do this per series, with groups you prefer',
       },
     ],
     // Not documented; the site's own pages back off on 429s. Kept well under what a reader does.

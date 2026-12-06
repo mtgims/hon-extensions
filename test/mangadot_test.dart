@@ -78,16 +78,21 @@ void main() {
     expect(list.first, {'id': 81376, 'photo': null, 'title': 'Reborn', 'when': '2026-12-05T23:35:38.000Z'});
   });
 
-  test('chapter names: the number once, the group, the language when there are several', () async {
-    Future<Map> chapter(Map<String, Object?> c, {bool many = false}) async => await run('toChapter', [c, many]) as Map;
+  test('chapters: the number once in the name; group and language as their own fields', () async {
+    Future<Map> chapter(Map<String, Object?> c) async => await run('toChapter', [c]) as Map;
     final base = {'id': 7, 'source': 'user', 'chapter_number': 44, 'date_added': '2026-11-15 10:00:00+00', 'page_count': 102};
-    expect(await chapter({...base, 'chapter_title': 'Chapter 44: Season 1 END', 'groups': [{'name': 'StoneScape'}]}), {
-      'id': 'u7', 'title': 'Chapter 44: Season 1 END (StoneScape)', 'number': 44, 'posted': '2026-11-15T10:00:00.000+00:00', 'pages': 102,
+    expect(await chapter({...base, 'chapter_title': 'Chapter 44: Season 1 END', 'groups': [{'name': 'StoneScape'}], 'language': 'en'}), {
+      'id': 'u7', 'title': 'Chapter 44: Season 1 END', 'number': 44, 'posted': '2026-11-15T10:00:00.000+00:00', 'pages': 102,
+      'language': 'en', 'groups': ['StoneScape'],
     });
-    expect((await chapter({...base, 'chapter_title': 'Episode 44', 'scanlator_name': 'Tapas'}))['title'], 'Chapter 44 (Tapas)');
-    expect((await chapter({...base, 'source': 'scraper', 'chapter_number': 0.5, 'chapter_title': 'Chapter 0.50', 'language': 'es'}, many: true)),
-        containsPair('title', 'Chapter 0.5 [es]'));
-    expect((await chapter({...base, 'source': 'scraper'}))['id'], 'c7', reason: 'the other page endpoint');
+    final tapas = await chapter({...base, 'chapter_title': 'Episode 44', 'scanlator_name': 'Tapas'});
+    expect(tapas['title'], 'Chapter 44');
+    expect(tapas['groups'], ['Tapas']);
+    expect(tapas.containsKey('language'), isFalse);
+    final half = await chapter({...base, 'source': 'scraper', 'chapter_number': 0.5, 'chapter_title': 'Chapter 0.50', 'language': 'es'});
+    expect((half['title'], half['language']), ('Chapter 0.5', 'es'));
+    expect(half['groups'], isEmpty);
+    expect(half['id'], 'c7', reason: 'the other page endpoint');
   });
 
   test('one copy of each chapter: the group with most chapters, then the newest', () async {

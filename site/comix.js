@@ -4,7 +4,7 @@
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.0.2';
+const VERSION = '1.1.0';
 const MIRRORS = ['comix.to', 'comix.ws'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const TYPES = ['manga', 'manhwa', 'manhua', 'other'];
@@ -411,7 +411,7 @@ function toChapter(c) {
   const title = (c.volume > 0 ? 'Vol. ' + c.volume + ' ' : '') + 'Chapter ' + String(c.number).replace(/\.0$/, '') + (c.name ? ': ' + c.name : '');
   return {
     id: String(c.id),
-    title: title + (group ? ' (' + group + ')' : ''),
+    title,
     number: Number.isFinite(number) ? number : undefined,
     posted: ago(c.createdAtFormatted),
     group,
@@ -453,7 +453,7 @@ async function chapters(id, from) {
   let list = all.filter((c) => !seen.has(c.id) && seen.add(c.id)).map(toChapter);
   if (host.settings.deduplicate) list = deduplicate(list);
   list.sort((a, b) => (a.number ?? -1) - (b.number ?? -1) || Number(a.id) - Number(b.id));
-  return list.map(({ id, title, number, posted }) => ({ id, title, number, posted }));
+  return list.map(({ id, title, number, posted, group }) => ({ id, title, number, posted, groups: group ? [group] : [] }));
 }
 
 /** @param {any} r */
