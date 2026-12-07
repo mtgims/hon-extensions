@@ -2,7 +2,7 @@
 // WEBTOONS (webtoons.com), the official site: Originals and Canvas, in each language the site
 // has. Lists come from its pages, episodes from the API its mobile pages use.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://www.webtoons.com';
 const MOBILE = 'https://m.webtoons.com';
 const LANGUAGES = [
@@ -146,6 +146,9 @@ var extension = {
     links: [
       { match: '^https?://(?:www\\.|m\\.)?webtoons\\.com/[a-z-]+/(?!canvas/)[^/]+/[^/]+/(?:list|[^/]+/viewer)\\?(?:.*&)?title_no=(\\d+)', id: '$1' },
       { match: '^https?://(?:www\\.|m\\.)?webtoons\\.com/[a-z-]+/canvas/[^/]+/(?:list|[^/]+/viewer)\\?(?:.*&)?title_no=(\\d+)', id: 'c$1' },
+      // The short form this extension gives its titles; the site redirects it.
+      { match: '^https?://(?:www\\.|m\\.)?webtoons\\.com/episodeList\\?(?:.*&)?titleNo=(\\d+)', id: '$1' },
+      { match: '^https?://(?:www\\.|m\\.)?webtoons\\.com/challenge/episodeList\\?(?:.*&)?titleNo=(\\d+)', id: 'c$1' },
     ],
     settings: [
       {

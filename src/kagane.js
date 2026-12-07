@@ -1,7 +1,7 @@
 // @ts-check
 // Kagane (kagane.moe), through the API its own pages use. Cloudflare checks every request.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://kagane.moe';
 const API = SITE + '/api/v2';
 const SIZE = 35;
@@ -213,8 +213,8 @@ var extension = {
       body[key] = { values: s.values, ...(s.exclude.length ? { exclude: s.exclude } : {}), ...(matchAll && s.values.length > 1 ? { match_all: true } : {}) };
     }
     if (ratings.length) body.age_rating = RATINGS.filter(([k]) => ratings.includes(k)).map(([, v]) => v);
-    if (formats.length) body.format = { values: formats };
-    if (statuses.length) body.upload_status = { values: STATUSES.filter(([k]) => statuses.includes(k)).map(([, v]) => v) };
+    if (formats.length) body.format = formats;
+    if (statuses.length) body.upload_status = STATUSES.filter(([k]) => statuses.includes(k)).map(([, v]) => v);
     if (f.minChapters) body.current_books = { min: Number(f.minChapters) };
     if (f.yearFrom) body.start_year = { min: Number(f.yearFrom) };
 

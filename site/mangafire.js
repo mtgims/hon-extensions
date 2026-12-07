@@ -3,7 +3,7 @@
 // signature its script makes (after Mihon's extension); Cloudflare checks every request, and
 // the site sometimes asks for its own picture captcha, which Hon shows.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://mangafire.to';
 const LIMIT = 50;
 const LANGUAGES = [['en', 'English'], ['es', 'Español'], ['es-la', 'Español (Latinoamérica)'], ['fr', 'Français'], ['ja', '日本語'], ['pt', 'Português'], ['pt-br', 'Português (Brasil)']];
@@ -371,7 +371,8 @@ var extension = {
     const path = req.chapter.startsWith('v') ? '/volumes/' + req.chapter.slice(1) : '/chapters/' + req.chapter;
     const pages = (await api(path)).data?.pages || [];
     if (!pages.length) throw host.error('site', 'MangaFire has no pages for this chapter.');
-    return pages.map((/** @type {any} */ p) => String(p.url));
+    // The image servers (mfcdn1, mfcdn2, …) change; each wants the site as Referer.
+    return pages.map((/** @type {any} */ p) => ({ url: String(p.url), headers: { Referer: SITE + '/' } }));
   },
 
   /** @param {string} text */
@@ -401,7 +402,7 @@ var extension = {
       const item = await this.item(r.items[0].id);
       if (!item.chapters?.length) throw new Error('no chapters');
       const pages = await this.pages({ id: item.id, chapter: item.chapters[0].id });
-      if (!pages.length || !String(pages[0]).startsWith('https://')) throw new Error('bad pages');
+      if (!pages.length || !String(pages[0].url).startsWith('https://')) throw new Error('bad pages');
     },
   },
 };

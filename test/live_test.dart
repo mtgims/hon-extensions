@@ -564,6 +564,8 @@ void main() {
       await expectImage(g.thumb);
       expect(s.parseLink('https://www.webtoons.com/en/action/the-primal-hunter/list?title_no=5970')?.id, '5970');
       expect(s.parseLink('https://www.webtoons.com/en/canvas/the-quickscribbles/list?title_no=72074')?.id, 'c72074');
+      expect(s.parseLink(s.webUrl(g).toString())?.id, g.id, reason: 'its own link');
+      expect(s.parseLink('https://www.webtoons.com/challenge/episodeList?titleNo=72074')?.id, 'c72074');
 
       final chapter = await s.chapter(g, g.chapters.first.id);
       expect(chapter.pages, greaterThan(20));
