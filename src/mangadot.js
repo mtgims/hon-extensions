@@ -2,7 +2,7 @@
 // MangaDot (mangadot.net), through the JSON API its own pages use. Every request, page images
 // included, passes Cloudflare's browser check first; Hon shows it when the site asks.
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const SITE = 'https://mangadot.net';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const STATUSES = ['Ongoing', 'Completed', 'Hiatus', 'Cancelled'];
@@ -259,6 +259,7 @@ var extension = {
     id: 'net.mangadot',
     name: 'MangaDot',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua from mangadot.net, chapter by chapter',
     icon: '@icon:mangadot.png',

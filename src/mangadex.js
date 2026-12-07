@@ -4,7 +4,7 @@
 
 const SITE = 'https://mangadex.org';
 const API = 'https://api.mangadex.org';
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 // MangaDex's tag groups, as Hon namespaces.
 const GROUPS = ['genre', 'theme', 'format', 'content'];
@@ -171,6 +171,7 @@ var extension = {
     id: 'org.mangadex',
     name: 'MangaDex',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua from mangadex.org, chapter by chapter',
     icon: '@icon:mangadex.png',

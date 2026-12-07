@@ -195,6 +195,7 @@ var extension = {
     id: 'to.mangafire',
     name: 'MangaFire',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua from mangafire.to, in seven languages',
     icon: '@icon:mangafire.png',

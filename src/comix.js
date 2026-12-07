@@ -4,7 +4,7 @@
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const MIRRORS = ['comix.to', 'comix.ws'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const TYPES = ['manga', 'manhwa', 'manhua', 'other'];
@@ -482,6 +482,7 @@ var extension = {
     id: 'to.comix',
     name: 'Comix',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua from comix.to, chapter by chapter. On Linux it needs WebKitGTK (webkit2gtk-4.1) for the browser page it reads its key from',
     icon: '@icon:comix.png',

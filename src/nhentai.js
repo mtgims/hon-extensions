@@ -160,7 +160,8 @@ var extension = {
   manifest: {
     id: 'net.nhentai',
     name: 'nHentai',
-    version: '1.2.0',
+    version: '1.2.1',
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download from nhentai.net. Add an API key for favorites and your blacklist',
     icon: '@icon:nhentai.png',

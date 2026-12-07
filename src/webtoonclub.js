@@ -2,7 +2,7 @@
 // WebtoonClub (webtoonclub.com): lists from its pages, chapters from the API its pages use,
 // a chapter's pages from the data its reader page carries.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://webtoonclub.com';
 const STATUSES = ['ongoing', 'completed', 'hiatus', 'cancelled'];
 const TYPES = ['manhwa', 'manga', 'manhua', 'comic'];
@@ -118,6 +118,7 @@ var extension = {
     id: 'com.webtoonclub',
     name: 'WebtoonClub',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manhwa, manga and manhua from webtoonclub.com, chapter by chapter',
     icon: '@icon:webtoonclub.png',

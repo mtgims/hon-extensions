@@ -130,6 +130,7 @@ var extension = {
     id: 'com.webtoons',
     name: 'WEBTOONS',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Read and download Originals and Canvas series from webtoons.com, the official site, in English and six more languages',
     icon: '@icon:webtoons.png',

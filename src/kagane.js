@@ -117,6 +117,7 @@ var extension = {
     id: 'moe.kagane',
     name: 'Kagane',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua from kagane.moe, official and fan translations, in 17 languages',
     icon: '@icon:kagane.png',

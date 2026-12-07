@@ -287,7 +287,8 @@ var extension = {
   manifest: {
     id: EX ? 'org.exhentai' : 'org.e-hentai',
     name: NAME,
-    version: '1.4.0',
+    version: '1.4.1',
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: EX
       ? 'Search, read and download from exhentai.org. Needs an E-Hentai account with access'

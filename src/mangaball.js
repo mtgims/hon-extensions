@@ -1,7 +1,7 @@
 // @ts-check
 // Manga Ball (mangaball.net), through the JSON API its own pages use.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://mangaball.net';
 const API = SITE + '/api/v1';
 const COVERS = 'https://bulbasaur.poke-black-and-white.net/covers/';
@@ -141,6 +141,7 @@ var extension = {
     id: 'net.mangaball',
     name: 'Manga Ball',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua in many languages from mangaball.net, chapter by chapter',
     icon: '@icon:mangaball.png',

@@ -1,7 +1,7 @@
 // @ts-check
 // Weeb Central (weebcentral.com), from the HTML fragments its own pages load (htmx).
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://weebcentral.com';
 const STATUSES = ['Ongoing', 'Complete', 'Hiatus', 'Canceled'];
 const TYPES = ['Manga', 'Manhwa', 'Manhua', 'OEL'];
@@ -140,6 +140,7 @@ var extension = {
     id: 'com.weebcentral',
     name: 'Weeb Central',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua from weebcentral.com, chapter by chapter',
     icon: '@icon:weebcentral.png',

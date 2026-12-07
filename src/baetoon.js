@@ -2,7 +2,7 @@
 // BaeToon (baetoon.com): search through the JSON API its pages use, series and chapters from
 // the data its Next.js pages send (React Server Components).
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://baetoon.com';
 const STATUSES = ['ongoing', 'completed'];
 const LIMIT = 24;
@@ -158,6 +158,7 @@ var extension = {
     id: 'com.baetoon',
     name: 'BaeToon',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manhwa, manga and manhua from baetoon.com, chapter by chapter',
     icon: '@icon:baetoon.png',

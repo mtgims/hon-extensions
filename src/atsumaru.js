@@ -2,7 +2,7 @@
 // Atsumaru (atsu.moe), through the API and the search index its own pages use. Its pages are
 // AVIF pictures only.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://atsu.moe';
 const CDN = 'https://cdn.atsu.moe/static/';
 const LIMIT = 40;
@@ -111,6 +111,7 @@ var extension = {
     id: 'moe.atsu',
     name: 'Atsumaru',
     version: VERSION,
+    support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua from atsu.moe, chapter by chapter. Its pages are AVIF pictures',
     icon: '@icon:atsumaru.png',
