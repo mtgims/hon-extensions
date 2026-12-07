@@ -32,6 +32,24 @@ Future<void> expectImage(String url) async {
   expect(r.contentType, startsWith('image/'), reason: url);
 }
 
+/// As Hon loads a page or cover itself: with the manifest's image headers, the extension's
+/// cookies and a passed check's User-Agent.
+Future<void> expectSourceImage(ExtensionSource s, String url) async {
+  final u = Uri.parse(url);
+  final client = HttpClient();
+  try {
+    final req = await client.getUrl(u);
+    s.headersFor(u).forEach(req.headers.set);
+    final r = await req.close();
+    final bytes = await r.fold<int>(0, (n, b) => n + b.length);
+    expect(r.statusCode, 200, reason: url);
+    expect(bytes, greaterThan(500), reason: url);
+    expect(r.headers.contentType?.primaryType, 'image', reason: url);
+  } finally {
+    client.close(force: true);
+  }
+}
+
 Matcher sourceError(String code) => throwsA(isA<SourceException>().having((e) => e.code, 'code', code));
 
 void main() {
@@ -232,7 +250,7 @@ void main() {
     setUpAll(() async {
       hon.extensions.browserRun = (run, _) => chromiumRun(run);
       // Comix may show a Turnstile check; HON_CHECK=1 opens it in a window for you to pass.
-      if (Platform.environment['HON_CHECK'] == '1') hon.extensions.browserCheck = (_, url, names) => chromiumCheck(url, names);
+      if (Platform.environment['HON_CHECK'] == '1') hon.extensions.browserCheck = (_, url, names, {required show}) => chromiumCheck(url, names);
       s = await install('comix.js');
       // Or pass it in your own browser and give its cookie and User-Agent.
       final pass = Platform.environment['HON_COMIX_PASS'], agent = Platform.environment['HON_COMIX_UA'];
@@ -333,5 +351,384 @@ void main() {
       final r = await s.ext.selfTest();
       expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
     }, timeout: const Timeout(Duration(minutes: 4)));
+  });
+
+  group('Weeb Central', skip: !live, () {
+    late ExtensionSource s;
+    setUpAll(() async => s = await install('weebcentral.js'));
+
+    test('latest updates, next page, a series with chapters and its pages', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(32));
+      expect(first.items.every((g) => g.isSeries), isTrue);
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.first.id, isNot(first.items.first.id));
+      await expectImage(first.items.first.thumb);
+
+      final found = await s.search(SearchQuery(text: 'solo leveling'));
+      final hit = found.items.firstWhere((i) => i.title == 'Solo Leveling');
+      final g = await s.detail(hit);
+      expect(g.chapters.length, greaterThanOrEqualTo(200), reason: g.title);
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), containsAll(['tag:action', 'type:manhwa', 'author:redice studio', 'status:complete']));
+      expect(g.description, contains('Jinwoo'));
+      await expectImage(g.thumb);
+      expect(s.parseLink('https://weebcentral.com/series/${g.id}/Solo-Leveling')?.id, g.id);
+
+      final chapter = await s.chapter(g, g.chapters.last.id);
+      expect(chapter.pages, greaterThan(10));
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      await expectImage((await s.pageUrl(chapter, chapter.pages - 1)).toString());
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('search: tags in and out, type, status, an author by its lowercase tag; suggestions', () async {
+      final r = await s.search(SearchQuery(include: ['tag:fantasy', 'type:manhwa', 'status:complete'], exclude: ['tag:romance']));
+      expect(r.items, isNotEmpty);
+      for (final g in r.items) {
+        final tags = g.tags.map((t) => t.key);
+        expect(tags, containsAll(['tag:fantasy', 'type:manhwa', 'status:complete']), reason: g.title);
+        expect(tags, isNot(contains('tag:romance')), reason: g.title);
+      }
+      final by = await s.search(SearchQuery(include: ['author:redice studio']));
+      expect(by.items.map((i) => i.title), contains('Solo Leveling'));
+      // Nothing is left out by default.
+      final adult = await s.search(SearchQuery(include: ['other:adult']));
+      expect(adult.items, isNotEmpty);
+      expect((await s.suggest('isek')).map((t) => t.tag.key), contains('tag:isekai'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('self-tests', () async {
+      final r = await s.ext.selfTest();
+      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  group('Manga Ball', skip: !live, () {
+    late ExtensionSource s;
+    setUpAll(() async => s = await install('mangaball.js'));
+
+    test('latest updates, next page, a series with English chapters and its pages', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(24));
+      expect(first.items.every((g) => g.isSeries), isTrue);
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.first.id, isNot(first.items.first.id));
+      await expectImage(first.items.firstWhere((g) => g.thumb.isNotEmpty).thumb);
+
+      final found = await s.search(SearchQuery(text: 'solo leveling ragnarok'));
+      final g = await s.detail(found.items.firstWhere((i) => i.title.startsWith('Solo Leveling')));
+      expect(g.chapters.length, greaterThan(20), reason: g.title);
+      expect(g.chapters.map((c) => c.language).toSet(), {'en'});
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), containsAll(['genre:action', 'type:manhwa']));
+      await expectImage(g.thumb);
+      expect(s.parseLink('https://mangaball.net/title-detail/${g.id}')?.id, g.id);
+
+      final chapter = await s.chapter(g, g.chapters.last.id);
+      expect(chapter.pages, greaterThan(3));
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      await expectImage((await s.pageUrl(chapter, chapter.pages - 1)).toString());
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('search: tags in and out, status, adult titles; suggestions', () async {
+      final r = await s.search(SearchQuery(include: ['genre:fantasy', 'status:completed'], exclude: ['genre:romance']));
+      expect(r.items, isNotEmpty);
+      for (final g in r.items) {
+        final tags = g.tags.map((t) => t.key);
+        expect(tags, containsAll(['genre:fantasy', 'status:completed']), reason: g.title);
+        expect(tags, isNot(contains('genre:romance')), reason: g.title);
+      }
+      // Nothing is left out by default.
+      final adult = await s.search(SearchQuery(include: ['other:18+']));
+      expect(adult.items, isNotEmpty);
+      expect(adult.items.every((g) => g.tags.map((t) => t.key).contains('other:18+')), isTrue);
+      expect((await s.suggest('isek')).map((t) => t.tag.key), contains('genre:isekai'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('self-tests', () async {
+      final r = await s.ext.selfTest();
+      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  group('WebtoonClub', skip: !live, () {
+    late ExtensionSource s;
+    setUpAll(() async => s = await install('webtoonclub.js'));
+
+    test('latest updates, next page, a series with chapters and its pages', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(24));
+      expect(first.items.every((g) => g.isSeries && g.thumb.isNotEmpty), isTrue);
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.first.id, isNot(first.items.first.id));
+      await expectImage(first.items.first.thumb);
+
+      final found = await s.search(SearchQuery(text: 'sword devouring swordmaster'));
+      final g = await s.detail(found.items.firstWhere((i) => i.id == 'sword-devouring-swordmaster'));
+      expect(g.chapters.length, greaterThan(20), reason: g.title);
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), containsAll(['genre:action', 'type:manhwa', 'author:real culprit']));
+      expect(g.description, contains('swordmaster'));
+      await expectImage(g.thumb);
+      expect(s.parseLink('https://webtoonclub.com/webtoon/${g.id}')?.id, g.id);
+
+      final chapter = await s.chapter(g, g.chapters.first.id);
+      expect(chapter.pages, greaterThan(10));
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      await expectImage((await s.pageUrl(chapter, chapter.pages - 1)).toString());
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('search: genres in and out, status; adult titles listed; suggestions', () async {
+      final r = await s.search(SearchQuery(include: ['genre:fantasy', 'status:completed'], exclude: ['genre:romance']));
+      expect(r.items, isNotEmpty);
+      for (final g in (r.items.take(3))) {
+        final d = await s.detail(g);
+        final tags = d.tags.map((t) => t.key);
+        expect(tags, containsAll(['genre:fantasy', 'status:completed']), reason: g.title);
+        expect(tags, isNot(contains('genre:romance')), reason: g.title);
+      }
+      expect((await s.search(SearchQuery(include: ['genre:adult']))).items, isNotEmpty);
+      expect((await s.suggest('isek')).map((t) => t.tag.key), contains('genre:isekai'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('self-tests', () async {
+      final r = await s.ext.selfTest();
+      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  group('BaeToon', skip: !live, () {
+    late ExtensionSource s;
+    setUpAll(() async => s = await install('baetoon.js'));
+
+    test('latest updates, next page, a series with chapters and its pages', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(24));
+      expect(first.items.every((g) => g.isSeries), isTrue);
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.first.id, isNot(first.items.first.id));
+      await expectImage(first.items.firstWhere((g) => g.thumb.isNotEmpty).thumb);
+
+      final found = await s.search(SearchQuery(text: 'solo leveling'));
+      final g = await s.detail(found.items.firstWhere((i) => i.title.toLowerCase() == 'solo leveling'));
+      expect(g.chapters.length, greaterThan(100), reason: g.title);
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.chapters.every((c) => c.groups.isNotEmpty), isTrue);
+      expect(g.tags.map((t) => t.key), contains('genre:action'));
+      await expectImage(g.thumb);
+      expect(s.parseLink('https://baetoon.com/title-detail/solo-leveling-${g.id}')?.id, g.id);
+
+      final chapter = await s.chapter(g, g.chapters.last.id);
+      expect(chapter.pages, greaterThan(3));
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      await expectImage((await s.pageUrl(chapter, chapter.pages - 1)).toString());
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('search: two genres, one left out, a status; suggestions', () async {
+      final r = await s.search(SearchQuery(include: ['genre:romance', 'genre:drama', 'status:ongoing'], exclude: ['genre:comedy']));
+      expect(r.items, isNotEmpty);
+      for (final g in r.items) {
+        final tags = g.tags.map((t) => t.key);
+        expect(tags, containsAll(['genre:romance', 'genre:drama', 'status:ongoing']), reason: g.title);
+        expect(tags, isNot(contains('genre:comedy')), reason: g.title);
+      }
+      expect((await s.suggest('isek')).map((t) => t.tag.key), contains('genre:isekai'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('self-tests', () async {
+      final r = await s.ext.selfTest();
+      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  group('WEBTOONS', skip: !live, () {
+    late ExtensionSource s;
+    setUpAll(() async => s = await install('webtoons.js'));
+
+    test('trending, a series with episodes and its pages', () async {
+      final trending = await s.search(SearchQuery(feed: 'trending'));
+      expect(trending.items.length, greaterThan(10));
+      expect(trending.items.every((g) => g.isSeries), isTrue);
+      await expectImage(trending.items.first.thumb);
+
+      final g = await s.detail(Gallery(source: s.id, id: '5970', title: '', kind: 'series'));
+      expect(g.title, 'The Primal Hunter');
+      expect(g.chapters.length, greaterThan(100));
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), containsAll(['genre:action', 'author:zogarth', 'type:originals']));
+      await expectImage(g.thumb);
+      expect(s.parseLink('https://www.webtoons.com/en/action/the-primal-hunter/list?title_no=5970')?.id, '5970');
+      expect(s.parseLink('https://www.webtoons.com/en/canvas/the-quickscribbles/list?title_no=72074')?.id, 'c72074');
+
+      final chapter = await s.chapter(g, g.chapters.first.id);
+      expect(chapter.pages, greaterThan(20));
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      await expectImage((await s.pageUrl(chapter, chapter.pages - 1)).toString());
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('search Originals and Canvas, a genre, Canvas updates and a Canvas series', () async {
+      final o = await s.search(SearchQuery(text: 'love'));
+      expect(o.items, isNotEmpty);
+      expect(o.next, isNotNull);
+      expect(o.items.every((i) => !i.id.startsWith('c')), isTrue);
+      final c = await s.search(SearchQuery(text: 'love', include: ['type:canvas']));
+      expect(c.items.every((i) => i.id.startsWith('c')), isTrue);
+      final romance = await s.search(SearchQuery(include: ['genre:romance']));
+      expect(romance.items.length, greaterThan(50));
+      final fresh = await s.search(SearchQuery(feed: 'canvasNew'));
+      expect(fresh.next, isNotNull);
+      final g = await s.detail(fresh.items.first);
+      expect(g.chapters, isNotEmpty);
+      final chapter = await s.chapter(g, g.chapters.last.id);
+      await expectImage((await s.pageUrl(chapter, 0)).toString());
+      expect((await s.suggest('roman')).map((t) => t.tag.key), contains('genre:romance'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('self-tests', () async {
+      final r = await s.ext.selfTest();
+      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  group('Atsumaru', skip: !live, () {
+    late ExtensionSource s;
+    setUpAll(() async => s = await install('atsumaru.js'));
+
+    test('latest (safe and adult merged) with a next page, a series with chapters and its pages', () async {
+      final latest = await s.search(SearchQuery(feed: 'latest'));
+      expect(latest.items.length, 40);
+      expect(latest.items.any((g) => g.tags.any((t) => t.key == 'other:adult')), isTrue, reason: 'adult titles included');
+      expect(latest.items.any((g) => !g.tags.any((t) => t.key == 'other:adult')), isTrue);
+      final more = await s.search(SearchQuery(feed: 'latest'), cursor: latest.next);
+      expect(more.items, isNotEmpty);
+      expect(more.items.map((g) => g.id).toSet().intersection(latest.items.map((g) => g.id).toSet()), isEmpty);
+
+      final g = await s.detail(Gallery(source: s.id, id: '2VgNt', title: '', kind: 'series'));
+      expect(g.title, 'Witch Hat Atelier');
+      expect(g.chapters.length, greaterThan(50));
+      expect(g.tags.map((t) => t.key), containsAll(['genre:adventure', 'type:manga']));
+      expect(s.parseLink('https://atsu.moe/manga/2VgNt')?.id, '2VgNt');
+      final chapter = await s.chapter(g, g.chapters.last.id);
+      expect(chapter.pages, greaterThan(5));
+      expect((await s.pageUrl(chapter, 0)).toString(), startsWith('https://cdn.atsu.moe/static/'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('search with tags in and out, an author, adult only', () async {
+      final r = await s.search(SearchQuery(text: 'witch hat'));
+      expect(r.items.first.title, 'Witch Hat Atelier');
+      final rom = await s.search(SearchQuery(include: ['genre:romance'], exclude: ['genre:comedy']));
+      expect(rom.items.length, 40);
+      expect(rom.next, isNotNull);
+      final by = await s.search(SearchQuery(include: ['author:kamome shirahama']));
+      expect(by.items.map((g) => g.title), contains('Witch Hat Atelier'));
+      final adult = await s.search(SearchQuery(include: ['other:adult']));
+      expect(adult.items.every((g) => g.tags.any((t) => t.key == 'other:adult')), isTrue);
+      expect((await s.suggest('roman')).map((t) => t.tag.key), contains('genre:romance'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('self-tests', () async {
+      final r = await s.ext.selfTest();
+      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  // Cloudflare checks every request: HON_KAGANE_PASS (cf_clearance) and HON_CF_UA, from your own
+  // browser.
+  final kaganePass = Platform.environment['HON_KAGANE_PASS'], cfAgent = Platform.environment['HON_CF_UA'];
+  group('Kagane', skip: !live ? true : (kaganePass == null || cfAgent == null ? 'needs HON_KAGANE_PASS and HON_CF_UA' : false), () {
+    late ExtensionSource s;
+    setUpAll(() async {
+      s = await install('kagane.js');
+      s.ext.addCookies('https://kagane.moe/', [{'name': 'cf_clearance', 'value': kaganePass!, 'domain': 'kagane.moe', 'secure': true}]);
+      s.ext.setAgent('kagane.moe', cfAgent!);
+    });
+
+    test('latest updates past the first page, a series with chapters and its pages', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(35));
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.map((g) => g.id).toSet().intersection(first.items.map((g) => g.id).toSet()), isEmpty);
+
+      final g = await s.detail(Gallery(source: s.id, id: '019c2544-d015-7b78-8e9f-d8c69c20bfeb', title: '', kind: 'series'));
+      expect(g.title, 'Low Tide in Twilight');
+      expect(g.chapters.length, greaterThan(20));
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers.first, lessThan(numbers.last), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), containsAll(['type:manhwa', 'tag:full color']));
+      expect(g.chapters.first.groups, isNotEmpty);
+      expect(s.parseLink('https://kagane.moe/series/low-tide-in-twilight-019c2544-d015-7b78-8e9f-d8c69c20bfeb')?.id, '019c2544-d015-7b78-8e9f-d8c69c20bfeb');
+
+      final chapter = await s.chapter(g, g.chapters.first.id);
+      expect(chapter.pages, greaterThan(5));
+      expect((await s.pageUrl(chapter, 0)).toString(), contains('/api/v2/books/page/'));
+      await expectSourceImage(s, (await s.pageUrl(chapter, 0)).toString());
+      await expectSourceImage(s, (await s.pageUrl(chapter, chapter.pages - 1)).toString());
+      await expectSourceImage(s, g.thumb);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('search with genres and tags in and out, an author, adult only', () async {
+      final r = await s.search(SearchQuery(text: 'low tide in twilight'));
+      expect(r.items.map((g) => g.id), contains('019c2544-d015-7b78-8e9f-d8c69c20bfeb'));
+      final rom = await s.search(SearchQuery(include: ['genre:romance', 'tag:full color'], exclude: ['genre:comedy']));
+      expect(rom.items, hasLength(35));
+      final adult = await s.search(SearchQuery(include: ['other:pornographic']));
+      expect(adult.items.every((g) => g.tags.any((t) => t.key == 'other:pornographic')), isTrue);
+      final all = await s.search(SearchQuery(feed: 'latest'));
+      expect(all.items.map((g) => g.tags.map((t) => t.key)).expand((t) => t).toSet(), contains('rating:18+'), reason: 'every rating by default');
+      final by = await s.search(SearchQuery(include: ['author:yoon ha-wol']));
+      expect(by.items, isNotEmpty);
+      expect((await s.suggest('roman')).map((t) => t.tag.key), contains('genre:romance'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  // Cloudflare checks every request: HON_MANGAFIRE_PASS (cf_clearance) and HON_CF_UA.
+  final mangafirePass = Platform.environment['HON_MANGAFIRE_PASS'];
+  group('MangaFire', skip: !live ? true : (mangafirePass == null || cfAgent == null ? 'needs HON_MANGAFIRE_PASS and HON_CF_UA' : false), () {
+    late ExtensionSource s;
+    setUpAll(() async {
+      s = await install('mangafire.js');
+      s.ext.addCookies('https://mangafire.to/', [{'name': 'cf_clearance', 'value': mangafirePass!, 'domain': 'mangafire.to', 'secure': true}]);
+      s.ext.setAgent('mangafire.to', cfAgent!);
+    });
+
+    test('latest updates with a next page, a series with chapters and its pages', () async {
+      final first = await s.search(SearchQuery(feed: 'latest'));
+      expect(first.items, hasLength(50));
+      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
+      expect(second.items.first.id, isNot(first.items.first.id));
+      await expectImage(first.items.first.thumb);
+
+      final g = await s.detail(Gallery(source: s.id, id: 'y8pnp', title: '', kind: 'series'));
+      expect(g.title, 'Sweet Savior');
+      expect(g.chapters.length, greaterThan(5));
+      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
+      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
+      expect(g.tags.map((t) => t.key), containsAll(['genre:romance', 'genre:josei', 'type:manhwa', 'rating:safe']));
+      expect(s.parseLink('https://mangafire.to/title/y8pnp-sweet-savior')?.id, 'y8pnp');
+      expect(s.parseLink('https://mangafire.to/manga/one-piecee.dkw')?.id, 'dkw');
+
+      final chapter = await s.chapter(g, g.chapters.first.id);
+      expect(chapter.pages, greaterThan(5));
+      await expectSourceImage(s, (await s.pageUrl(chapter, 0)).toString());
+      await expectSourceImage(s, (await s.pageUrl(chapter, chapter.pages - 1)).toString());
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('search with words, genres in and out, a theme, an author, adult only', () async {
+      final r = await s.search(SearchQuery(text: 'one piece'));
+      expect(r.items.first.title.toLowerCase(), contains('one piece'));
+      final rom = await s.search(SearchQuery(include: ['genre:romance', 'theme:reincarnation'], exclude: ['genre:comedy']));
+      expect(rom.items, isNotEmpty);
+      final by = await s.search(SearchQuery(include: ['author:oda eiichirou']));
+      expect(by.items.map((g) => g.title.toLowerCase()).join(' '), contains('one piece'));
+      final adult = await s.search(SearchQuery(include: ['rating:pornographic']));
+      expect(adult.items, isNotEmpty);
+      final g = await s.detail(adult.items.first);
+      expect(g.tags.map((t) => t.key), contains('rating:pornographic'));
+    }, timeout: const Timeout(Duration(minutes: 3)));
   });
 }

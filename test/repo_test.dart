@@ -26,12 +26,12 @@ void main() {
     final r = await app.extensions.preview(site.uri.toString());
     expect(r.name, 'Hon extensions');
     expect(r.keys, hasLength(1));
-    expect(r.extensions.map((e) => e.id), unorderedEquals(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex', 'to.comix', 'net.mangadot']));
+    expect(r.extensions.map((e) => e.id), unorderedEquals(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex', 'to.comix', 'net.mangadot', 'com.weebcentral', 'net.mangaball', 'com.webtoonclub', 'com.baetoon', 'com.webtoons', 'moe.atsu', 'moe.kagane', 'to.mangafire']));
     app.extensions.addRepo(r);
     for (final e in r.extensions) {
       await app.extensions.install(e, r);
     }
-    expect(app.sources.keys, unorderedEquals(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex', 'to.comix', 'net.mangadot']));
+    expect(app.sources.keys, unorderedEquals(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex', 'to.comix', 'net.mangadot', 'com.weebcentral', 'net.mangaball', 'com.webtoonclub', 'com.baetoon', 'com.webtoons', 'moe.atsu', 'moe.kagane', 'to.mangafire']));
     expect(await app.extensions.updates(), isEmpty);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

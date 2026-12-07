@@ -10,7 +10,7 @@ void main() {
   final files = {for (final f in Directory('site').listSync().whereType<File>()) if (f.path.endsWith('.js')) f.uri.pathSegments.last: f};
 
   test('the site folder is built', () {
-    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js']));
+    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js', 'weebcentral.js', 'mangaball.js', 'webtoonclub.js', 'baetoon.js', 'webtoons.js', 'atsumaru.js', 'kagane.js', 'mangafire.js']));
   });
 
   for (final (file, id, name, link, expected) in [
@@ -21,6 +21,17 @@ void main() {
         'aa6c76f7-5f5f-46b6-a800-911145f81b9b'),
     ('comix.js', 'to.comix', 'Comix', 'https://comix.to/title/5r8qz-trapped-on-a-remote-island-with-the-male-leads', '5r8qz'),
     ('mangadot.js', 'net.mangadot', 'MangaDot', 'https://mangadot.net/manga/47', '47'),
+    ('weebcentral.js', 'com.weebcentral', 'Weeb Central', 'https://weebcentral.com/series/01J76XYC2K8QWFZZRYYCZMN6EF/witch-hat-atelier',
+        '01J76XYC2K8QWFZZRYYCZMN6EF'),
+    ('mangaball.js', 'net.mangaball', 'Manga Ball', 'https://mangaball.net/title-detail/68516a86702284f83417c943-childhood-friend-complex',
+        '68516a86702284f83417c943'),
+    ('webtoonclub.js', 'com.webtoonclub', 'WebtoonClub', 'https://webtoonclub.com/webtoon/solo-leveling', 'solo-leveling'),
+    ('baetoon.js', 'com.baetoon', 'BaeToon', 'https://baetoon.com/title-detail/solo-leveling-6788f4b1a7e2b3c4d5e6f708', '6788f4b1a7e2b3c4d5e6f708'),
+    ('webtoons.js', 'com.webtoons', 'WEBTOONS', 'https://www.webtoons.com/en/action/the-primal-hunter/list?title_no=5970', '5970'),
+    ('atsumaru.js', 'moe.atsu', 'Atsumaru', 'https://atsu.moe/manga/2VgNt', '2VgNt'),
+    ('kagane.js', 'moe.kagane', 'Kagane', 'https://kagane.moe/series/low-tide-in-twilight-019c2544-d015-7b78-8e9f-d8c69c20bfeb',
+        '019c2544-d015-7b78-8e9f-d8c69c20bfeb'),
+    ('mangafire.js', 'to.mangafire', 'MangaFire', 'https://mangafire.to/title/y8pnp-sweet-savior', 'y8pnp'),
   ]) {
     test(file, () async {
       final m = checkHonManifest(await Extension.readManifest(await files[file]!.readAsString()));
