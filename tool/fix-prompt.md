@@ -33,7 +33,8 @@ For each one:
 4. Raise the patch version in that extension's manifest (`1.2.0` → `1.2.1`), then
    `tool/build.sh ~/.config/hon/extensions-repo-key.txt` (rebuilds and re-signs `site/`).
 5. Check: `deno check src/*.js`; `tool/replay.sh <name>` when the site didn't change (after a
-   site change, record again with `tool/checkup.sh --record <name>` and replay that); `flutter test test/manifest_test.dart test/repo_test.dart
+   site change, record again with `tool/checkup.sh --record <name>`, or for a site behind a
+   browser check `tool/device_checkup.sh --record <name>`, and replay that); `flutter test test/manifest_test.dart test/repo_test.dart
    test/comix_test.dart test/mangadot_test.dart`; the checkup and live group from step 1 again.
    If a phone is connected (`adb devices`), also `tool/device_checkup.sh <name>`. All must pass;
    if they don't, keep going or give up on this issue with a comment, never a broken PR.

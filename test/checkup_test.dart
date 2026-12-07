@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hon/extensions/checkup.dart';
 
 import 'checkup_run.dart';
-import 'tape.dart';
+import '../tool/tape.dart';
 
 void main() {
   final live = Platform.environment['HON_LIVE'] == '1';

@@ -9,7 +9,7 @@ import 'package:hon/core/secrets.dart';
 import 'package:hon/extensions/checkup.dart';
 import 'package:hon/extensions/extension_source.dart';
 
-import 'tape.dart';
+import '../tool/tape.dart';
 
 /// Recordings live here, outside git: they hold the sites' pages and images.
 Directory fixtures() => Directory(Platform.environment['HON_FIXTURES'] ?? 'fixtures');
@@ -40,14 +40,22 @@ Future<List<Checkup>> runCheckups(List<File> files, {TapeProxy? proxy}) async {
   final runs = <Checkup>[];
   try {
     for (final f in files) {
-      Tape? tape;
-      if (proxy != null && !proxy.recording) {
-        tape = Tape.read(Tape.fileFor(fixtures(), stem(f)));
-        if (tape == null) continue;
-      }
-      proxy?.load(tape);
       final id = await hon.extensions.installCode(await f.readAsString());
       final s = hon.sources[id]! as ExtensionSource;
+      Tape? tape;
+      if (proxy != null && !proxy.recording) {
+        tape = Tape.read(Tape.fileFor(fixtures(), id));
+        if (tape == null) continue;
+        // What the device's browser did, as it did it then.
+        final t = tape;
+        hon.extensions.browserCheck = (name, url, cookies, {required show}) async => t.checkFor(url.host);
+        hon.extensions.browserRun = (r, cookie) async {
+          final got = t.runFor(r.url, r.expression);
+          if (got == null) throw StateError('No hidden page recorded for ${r.url}');
+          return got.result;
+        };
+      }
+      proxy?.load(tape);
       final c = await checkSource(s, fetch: (u) async {
         if (images == null) {
           final r = await hon.net.get(u);
@@ -66,7 +74,7 @@ Future<List<Checkup>> runCheckups(List<File> files, {TapeProxy? proxy}) async {
       runs.add(c);
       var line = '${c.name}: ${c.status.name} (${c.took.inSeconds} s)';
       if (proxy != null && proxy.recording && (c.status == CheckStatus.pass || c.status == CheckStatus.warn)) {
-        Tape(c.version, DateTime.now().toUtc().toIso8601String(), proxy.takes).write(Tape.fileFor(fixtures(), stem(f)));
+        Tape(c.version, DateTime.now().toUtc().toIso8601String(), proxy.takes).write(Tape.fileFor(fixtures(), id));
         line += ', recorded';
       }
       if (tape != null) {

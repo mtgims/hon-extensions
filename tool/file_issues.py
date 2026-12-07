@@ -29,6 +29,13 @@ def refused(c):
     return bool(fails) and all(re.search(r'\b403\b', s['detail'] or '') for s in fails)
 
 
+def undecodable(c):
+    """Recorded on a device that decodes a format this one can't (AVIF on Linux): only replays
+    report this, and it's no change to Hon or the extension."""
+    fails = failing(c)
+    return bool(fails) and all("doesn't decode on this device" in (s['detail'] or '') for s in fails)
+
+
 def failing(c):
     return [s for s in c['steps'] if s['status'] == 'fail']
 
@@ -71,6 +78,8 @@ def main(paths):
         for c in report['checkups']:
             t = title(c, platform)
             issue = open_issues.get(t)
+            if c['status'] == 'fail' and path.endswith('/replay.json') and undecodable(c):
+                continue
             if c['status'] == 'fail' and ci and refused(c):
                 if issue is not None:
                     gh('issue', 'close', str(issue['number']), '--comment',

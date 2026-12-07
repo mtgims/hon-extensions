@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hon/extensions/checkup.dart';
 
 import 'checkup_run.dart';
-import 'tape.dart';
+import '../tool/tape.dart';
 
 void main() {
   final recorded = fixtures().existsSync() && fixtures().listSync().any((f) => f.path.endsWith('.tape'));
@@ -22,6 +22,12 @@ void main() {
       await proxy.close();
     }
     final text = writeReport('replay', runs, platform: 'replay');
-    expect([for (final c in runs) if (c.status == CheckStatus.fail) c.name], isEmpty, reason: text);
+    // Recorded on a device that decodes a format this one can't (AVIF on Linux): not a change.
+    bool undecodable(Checkup c) =>
+        c.steps.where((s) => s.status == CheckStatus.fail).every((s) => s.detail.contains("doesn't decode on this device"));
+    for (final c in runs) {
+      if (c.status == CheckStatus.fail && undecodable(c)) print('${c.name}: images in a format this device can\'t decode; not counted');
+    }
+    expect([for (final c in runs) if (c.status == CheckStatus.fail && !undecodable(c)) c.name], isEmpty, reason: text);
   }, skip: recorded ? false : 'nothing recorded in fixtures/', timeout: const Timeout(Duration(minutes: 20)));
 }

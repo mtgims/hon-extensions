@@ -29,27 +29,56 @@ class Take {
       );
 }
 
-/// One extension's recorded answers: fixtures/<file name>.tape, gzipped JSON.
+/// One extension's recorded answers: fixtures/<extension id>.tape, gzipped JSON. [events] are
+/// what a browser did for it, told by Hon (recorded on a device): passed checks
+/// `{kind: check, host, cookies, userAgent}` and hidden pages `{kind: run, url, expression, result}`.
 class Tape {
   final String version, recorded;
   final List<Take> takes;
-  Tape(this.version, this.recorded, this.takes);
+  final List<Map<String, Object?>> events;
+  Tape(this.version, this.recorded, this.takes, [this.events = const []]);
 
-  static File fileFor(Directory dir, String stem) => File('${dir.path}/$stem.tape');
+  static File fileFor(Directory dir, String id) => File('${dir.path}/$id.tape');
 
   static Tape? read(File f) {
     if (!f.existsSync()) return null;
     final j = jsonDecode(utf8.decode(gzip.decode(f.readAsBytesSync()))) as Map<String, Object?>;
     return Tape(j['version']! as String, j['recorded']! as String,
-        [for (final t in j['takes']! as List) Take.fromJson(t as Map<String, Object?>)]);
+        [for (final t in j['takes']! as List) Take.fromJson(t as Map<String, Object?>)],
+        [for (final e in (j['events'] as List?) ?? const []) (e as Map).cast<String, Object?>()]);
   }
 
   void write(File f) {
     f.parent.createSync(recursive: true);
     final tmp = File('${f.path}.part')
-      ..writeAsBytesSync(gzip.encode(utf8.encode(jsonEncode(
-          {'version': version, 'recorded': recorded, 'takes': [for (final t in takes) t.toJson()]}))));
+      ..writeAsBytesSync(gzip.encode(utf8.encode(jsonEncode({
+        'version': version,
+        'recorded': recorded,
+        'takes': [for (final t in takes) t.toJson()],
+        if (events.isNotEmpty) 'events': events,
+      }))));
     tmp.renameSync(f.path);
+  }
+
+  /// The pass recorded for [host], as Hon's browser check returns it.
+  ({List<Map<String, Object?>> cookies, String userAgent})? checkFor(String host) {
+    for (final e in events) {
+      if (e['kind'] == 'check' && e['host'] == host) {
+        return (cookies: [for (final c in e['cookies']! as List) (c as Map).cast<String, Object?>()], userAgent: e['userAgent']! as String);
+      }
+    }
+    return null;
+  }
+
+  /// What a hidden page gave for [expression] on [url]: the same page first, else the same path.
+  ({String? result})? runFor(Uri url, String expression) {
+    final runs = [for (final e in events) if (e['kind'] == 'run' && e['expression'] == expression) e];
+    for (final same in [(Uri u) => u == url, (Uri u) => u.host == url.host && u.path == url.path]) {
+      for (final e in runs) {
+        if (same(Uri.parse(e['url']! as String))) return (result: e['result'] as String?);
+      }
+    }
+    return null;
   }
 }
 
@@ -68,6 +97,14 @@ class TapeProxy {
 
   /// What was fetched since [start]; when replaying, what is answered from.
   var takes = <Take>[];
+
+  /// Browser events Hon told the proxy about (see [Tape.events]).
+  var events = <Map<String, Object?>>[];
+
+  /// Recording a device: tapes of the extensions done so far, by id. Hon names each one before
+  /// checking it (`start`).
+  final done = <String, Tape>{};
+  String? _current, _version;
 
   /// Requests that had no recorded answer.
   final misses = <String>[];
@@ -95,6 +132,7 @@ class TapeProxy {
   /// Starts a new tape (recording) or answers from [tape] (replaying).
   void load([Tape? tape]) {
     takes = [...?tape?.takes];
+    events = [...?tape?.events];
     _used.clear();
     misses.clear();
   }
@@ -189,11 +227,42 @@ class TapeProxy {
   static const _notForwarded = {'host', 'connection', 'proxy-connection', 'keep-alive', 'content-length', 'transfer-encoding', 'accept-encoding'};
   static const _notReplayed = {'transfer-encoding', 'content-encoding', 'content-length', 'connection', 'keep-alive'};
 
+  /// Ends the device recording: every extension Hon named, with what it fetched.
+  Map<String, Tape> finish() {
+    _stash();
+    return done;
+  }
+
+  void _stash() {
+    final id = _current;
+    if (id != null) done[id] = Tape(_version ?? '', DateTime.now().toUtc().toIso8601String(), takes, events);
+    takes = [];
+    events = [];
+  }
+
+  static const control = 'hon-tape.invalid';
+
+  // What Hon tells the proxy while a device records (see Hon's checkup_screen.dart, _Recording).
+  Future<void> _told(HttpRequest r, Uri url, Uint8List sent) async {
+    final what = url.path.replaceFirst('/', '');
+    final data = (jsonDecode(utf8.decode(sent)) as Map).cast<String, Object?>();
+    if (what == 'start') {
+      _stash();
+      _current = data['id'] as String?;
+      _version = data['version'] as String?;
+    } else if (what == 'check' || what == 'run') {
+      events.add({'kind': what, ...data});
+    }
+    r.response.statusCode = 204;
+    await r.response.close();
+  }
+
   Future<void> _answer(HttpRequest r, String? host, String? scheme) async {
     final sentBytes = await r.fold<BytesBuilder>(BytesBuilder(), (b, d) => b..add(d)).then((b) => b.takeBytes());
     final url = host == null
         ? (r.uri.hasScheme ? r.uri : Uri.parse('http://${r.headers.host}${r.uri}'))
         : Uri.parse('$scheme://$host${r.uri}');
+    if (host == null && url.host == control) return _told(r, url, sentBytes);
     final sent = sentBytes.isEmpty ? null : base64.encode(sentBytes);
     final Take? take;
     if (recording) {

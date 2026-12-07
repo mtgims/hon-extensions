@@ -1,14 +1,26 @@
 #!/usr/bin/env bash
 # Runs Hon's checkup of the built extensions (site/*.js) on a phone over adb, without
 # installing them over what the phone has, and pulls the report into build/checkup/.
-#   tool/device_checkup.sh [-s SERIAL] [name|file.js ...]     names: weebcentral mangadex …
+#   tool/device_checkup.sh [-s SERIAL] [--record] [name|file.js ...]     names: weebcentral mangadex …
 # Needs Hon with the checkup (1.x, session 23 on) on the phone, and the phone on the network
 # the sites should be tested from.
+# --record (Hon with recorded checkups, session 25 on): the extensions' traffic goes through the
+# tape proxy on this PC (adb reverse), with what the phone's browser did for them (passed
+# checks, hidden pages), and each one that doesn't fail is saved to fixtures/ for
+# tool/replay.sh. This is how sites behind Cloudflare get recorded. Needs openssl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export PATH=$HOME/.local/share/mise/installs/flutter/3.50.1/bin:$PATH
 
 adb=(adb)
-if [[ ${1:-} == -s ]]; then adb+=(-s "$2"); shift 2; fi
+record=0
+while [[ ${1:-} == -* ]]; do
+  case $1 in
+    -s) adb+=(-s "$2"); shift 2 ;;
+    --record) record=1; shift ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+done
 pkg=io.reader.hon
 dir=/sdcard/Android/data/$pkg/files
 timeout=${HON_CHECKUP_TIMEOUT:-2400}
@@ -28,12 +40,38 @@ echo "$model (Android $android): ${#files[@]} extensions"
 "${adb[@]}" shell "mkdir -p $dir/checkup && rm -f $dir/checkup/*.js $dir/checkup-report.json $dir/checkup-report.txt"
 "${adb[@]}" push "${files[@]}" "$dir/checkup/" >/dev/null
 names=$(printf '"checkup/%s",' "${files[@]##*/}")
-"${adb[@]}" shell "echo '{\"files\": [${names%,}]}' > $dir/checkup-request.json"
+request="{\"files\": [${names%,}]}"
 
 # Doze takes every app off the network (adb's shell keeps it, so pings still work): keep the
 # phone awake on USB and Hon out of Doze for the run, and put both back afterwards.
 stayon=$("${adb[@]}" shell settings get global stay_on_while_plugged_in | tr -d '\r')
-trap '"${adb[@]}" shell settings put global stay_on_while_plugged_in "${stayon:-0}" >/dev/null 2>&1' EXIT
+proxy_pid='' port=''
+cleanup() {
+  "${adb[@]}" shell settings put global stay_on_while_plugged_in "${stayon:-0}" >/dev/null 2>&1
+  [[ -n $port ]] && "${adb[@]}" reverse --remove "tcp:$port" >/dev/null 2>&1
+  [[ -n $proxy_pid ]] && kill "$proxy_pid" 2>/dev/null
+  return 0
+}
+trap cleanup EXIT
+
+stage=build/tapes
+if (( record )); then
+  rm -rf "$stage" && mkdir -p "$stage"
+  # A clearance the phone's browser passed only holds from the phone's address, so the proxy
+  # leaves the way the phone does: outside the PC's VPN when Mullvad has one up (owner's choice).
+  exclude=()
+  if command -v mullvad-exclude >/dev/null && mullvad status 2>/dev/null | grep -q '^Connected'; then exclude=(mullvad-exclude); fi
+  "${exclude[@]}" dart tool/tape_proxy.dart "$stage" >build/tape-proxy.log 2>&1 &
+  proxy_pid=$!
+  for _ in $(seq 100); do [[ -f $stage/record.json ]] && break; sleep 0.2; done
+  [[ -f $stage/record.json ]] || { cat build/tape-proxy.log >&2; echo "The tape proxy didn't start" >&2; exit 1; }
+  port=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["proxy"].rsplit(":",1)[1])' "$stage/record.json")
+  "${adb[@]}" reverse "tcp:$port" "tcp:$port" >/dev/null
+  request=$(python3 -c 'import json,sys; r=json.loads(sys.argv[1]); r["record"]=json.load(open(sys.argv[2])); print(json.dumps(r))' "$request" "$stage/record.json")
+fi
+printf '%s' "$request" >build/checkup-request.json
+"${adb[@]}" push build/checkup-request.json "$dir/checkup-request.json" >/dev/null
+rm -f build/checkup-request.json
 "${adb[@]}" shell svc power stayon usb
 "${adb[@]}" shell input keyevent KEYCODE_WAKEUP
 "${adb[@]}" shell cmd deviceidle tempwhitelist -d $(( timeout * 1000 )) $pkg >/dev/null
@@ -62,3 +100,19 @@ if ! grep -qE '^  (pass|warn|blocked) ' "$out/android-$model.txt" && grep -q 'Co
   exit 1
 fi
 echo "Took $(( $(date +%s) - start )) s. Report: $out/android-$model.json (device $serial)"
+
+if (( record )); then
+  kill -TERM "$proxy_pid" && wait "$proxy_pid" || true
+  proxy_pid=''
+  # Only extensions that didn't fail are kept: a failing one's answers would replay the failure.
+  python3 - "$out/android-$model.json" "$stage" <<'PY'
+import json, os, shutil, sys
+report, stage = sys.argv[1], sys.argv[2]
+os.makedirs('fixtures', exist_ok=True)
+for c in json.load(open(report))['checkups']:
+    tape = os.path.join(stage, c['source'] + '.tape')
+    if c['status'] in ('pass', 'warn') and os.path.exists(tape):
+        shutil.move(tape, os.path.join('fixtures', c['source'] + '.tape'))
+        print(f"recorded {c['name']}")
+PY
+fi

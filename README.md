@@ -24,6 +24,7 @@ flutter test           # offline
 HON_LIVE=1 flutter test test/live_test.dart
 tool/checkup.sh --record   # Hon's checkup on the live sites, recording their answers
 tool/replay.sh             # the same checkup on the recorded answers, offline
+tool/device_checkup.sh --record   # record through Hon on a phone (adb), for Cloudflare sites
 ```
 
 `src/` has the extensions, `icons/` their icons (a manifest refers to one as
@@ -40,6 +41,13 @@ Many sites refuse datacenter networks such as GitHub's, so the live checkup runs
 connection, and the recordings let the checkup run anywhere afterwards: a failure on recorded
 answers means Hon or the extension changed, not the site. The recordings (`fixtures/`) stay
 out of git, since they hold the sites' pages and images. They need `openssl`.
+
+Sites behind a browser check (Cloudflare) are recorded through Hon on a phone: the phone's
+browser passes the check, the extension's requests go through the recording proxy on the PC
+(`adb reverse`), and the passed checks and hidden-page results go on the recording too, so the
+replay needs no browser. A pass only holds from the address that earned it, so the proxy must
+reach the sites the same way the phone does (`device_checkup.sh` runs it outside Mullvad when
+that VPN is up).
 
 To try changes in Hon as you go, use Settings › Extensions › Add › Load for development with a
 file from `site/`, or serve `site/` over HTTP and give its address on a phone. Hon reloads it

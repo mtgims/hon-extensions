@@ -32,7 +32,7 @@ fi
 tool/checkup.sh --record || true
 
 if adb get-state >/dev/null 2>&1; then
-  tool/device_checkup.sh >/dev/null || echo "Phone checkup failed"
+  tool/device_checkup.sh --record >/dev/null || echo "Phone checkup failed"
   cat build/checkup/android-*.txt 2>/dev/null
 else
   echo "No phone connected"
