@@ -61,7 +61,11 @@ whenever it changes.
 
 ## Releasing
 
-Bump `version` in the extension's manifest, then build with the signing key:
+Bump `version` in the extension's manifest, following [Semantic Versioning](https://semver.org/):
+patch for a fix (`1.2.3` → `1.2.4`), minor for something new that leaves what users have
+working (`1.3.0`), major when something they had stops working as before, such as item ids,
+a removed setting or filter, or a newer Hon `api` (`2.0.0`). More in Hon's
+`docs/EXTENSIONS.md`. Then build with the signing key:
 
 ```sh
 tool/build.sh ~/.config/hon/extensions-repo-key.txt

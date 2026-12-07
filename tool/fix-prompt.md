@@ -30,7 +30,10 @@ For each one:
 3. Otherwise fix it in `src/<name>.js` with the smallest change that does it. Keep the
    extension's style; comments only where the code can't explain itself, short and plain. If
    the site changed, update the extension's tests in `test/live_test.dart` to match.
-4. Raise the patch version in that extension's manifest (`1.2.0` → `1.2.1`), then
+4. Raise the patch version in that extension's manifest (`1.2.0` → `1.2.1`; versions follow
+   semver.org). A fix that changes item ids, removes or changes a setting or filter, or needs a
+   newer Hon `api` would be a major version: don't open a pull request for that, comment and
+   add `needs-owner` instead. Then
    `tool/build.sh ~/.config/hon/extensions-repo-key.txt` (rebuilds and re-signs `site/`).
 5. Check: `deno check src/*.js`; `tool/replay.sh <name>` when the site didn't change (after a
    site change, record again with `tool/checkup.sh --record <name>`, or for a site behind a
