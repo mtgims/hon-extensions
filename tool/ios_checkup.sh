@@ -57,5 +57,3 @@ mkdir -p "$out"
 cp "$dir/checkup-report.json" "$out/ios-simulator.json"
 cp "$dir/checkup-report.txt" "$out/ios-simulator.txt"
 cat "$out/ios-simulator.txt"
-# A failing extension fails the run, so a pull request shows it.
-! grep -qE '^[^ ].*: fail \(' "$out/ios-simulator.txt"

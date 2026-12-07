@@ -3,10 +3,12 @@
 
 One issue per extension and platform while it fails. A run that fails differently adds a
 comment; one that passes closes it. Blocked runs (a browser check that wasn't passed) are
-left alone: they say nothing about the extension.
+left alone: they say nothing about the extension. Neither do failures on GitHub's machines that
+are only HTTP 403s (sites refusing datacenter networks).
     tool/file_issues.py build/checkup/*.json
 """
 import json
+import re
 import subprocess
 import sys
 
@@ -17,6 +19,13 @@ def gh(*args, input=None):
 
 def title(c, platform):
     return f"Checkup: {c['name']} fails on {platform}"
+
+
+def refused(c):
+    """Every failure is an HTTP 403: on GitHub's machines that's the site refusing datacenter
+    networks (the PC and phone runs, on a home network, catch real 403 bugs)."""
+    fails = failing(c)
+    return bool(fails) and all(re.search(r'\b403\b', s['detail'] or '') for s in fails)
 
 
 def failing(c):
@@ -55,9 +64,16 @@ def main(paths):
         platform = report['platform'].split(' ')[0]
         if '/android-' in path:
             platform = 'Android (' + path.rsplit('/android-', 1)[1].removesuffix('.json') + ')'
+        ci = '/android-' not in path and not path.endswith('/linux.json')
         for c in report['checkups']:
             t = title(c, platform)
             issue = open_issues.get(t)
+            if c['status'] == 'fail' and ci and refused(c):
+                if issue is not None:
+                    gh('issue', 'close', str(issue['number']), '--comment',
+                       f"Only refused (HTTP 403) on GitHub's network, which says nothing about {c['name']}.")
+                    print(f"closed #{issue['number']} (refused)")
+                continue
             if c['status'] == 'fail':
                 text = body(c, platform, report.get('hon', '?'))
                 if issue is None:
@@ -74,5 +90,17 @@ def main(paths):
                 print(f"closed #{issue['number']}")
 
 
+def check(paths):
+    """For CI: exit 1 when an extension fails for real (not refused, not blocked)."""
+    bad = [f"{c['name']} ({p})" for p in paths for c in json.load(open(p))['checkups']
+           if c['status'] == 'fail' and not refused(c)]
+    for b in bad:
+        print(f'fails: {b}')
+    sys.exit(1 if bad else 0)
+
+
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    if sys.argv[1:2] == ['--check']:
+        check(sys.argv[2:])
+    else:
+        main(sys.argv[1:])

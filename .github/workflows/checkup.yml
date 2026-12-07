@@ -43,10 +43,9 @@ jobs:
         working-directory: hon-extensions
         run: |
           flutter --disable-analytics
-          status=0
-          flutter test test/checkup_test.dart > build-test.log 2>&1 || status=$?
-          cat build/checkup/windows.txt || tail -40 build-test.log
-          exit $status
+          flutter test test/checkup_test.dart > build-test.log 2>&1 || true
+          cat build/checkup/windows.txt || { tail -40 build-test.log; exit 1; }
+          python tool/file_issues.py --check build/checkup/windows.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -73,7 +72,8 @@ jobs:
         run: |
           flutter --disable-analytics
           (cd ../hon && flutter pub get)
-          tool/ios_checkup.sh
+          tool/ios_checkup.sh || true
+          python3 tool/file_issues.py --check build/checkup/ios-simulator.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
