@@ -1,0 +1,102 @@
+# Hon's checkup of every extension on Windows and in an iPhone simulator, the platforms the
+# owner's PC and phone (tool/nightly.sh) can't cover. Daily before the PC usually starts, and on
+# pull requests that change an extension. Failures become issues (tool/file_issues.py); sites
+# that block GitHub's machines show as blocked and are left alone.
+#
+# Hon's repo is private: HON_TOKEN is a fine-grained token with read-only Contents on it.
+name: Checkup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
+  pull_request:
+    paths: ['src/**', 'site/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.1
+  HON_LIVE: '1'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: hon-extensions }
+      - uses: actions/checkout@v4
+        with: { repository: mtgims/Hon, token: '${{ secrets.HON_TOKEN }}', path: hon }
+      - name: Flutter
+        shell: bash
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Checkup
+        shell: bash
+        working-directory: hon-extensions
+        run: |
+          flutter --disable-analytics
+          status=0
+          flutter test test/checkup_test.dart > build-test.log 2>&1 || status=$?
+          cat build/checkup/windows.txt || tail -40 build-test.log
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkup-windows
+          path: hon-extensions/build/checkup/*
+          if-no-files-found: warn
+          retention-days: 14
+
+  ios:
+    # Intel: GitHub's arm64 Macs often had no capacity (Hon's build.yml).
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: hon-extensions }
+      - uses: actions/checkout@v4
+        with: { repository: mtgims/Hon, token: '${{ secrets.HON_TOKEN }}', path: hon }
+      - name: Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Checkup in the simulator
+        working-directory: hon-extensions
+        run: |
+          flutter --disable-analytics
+          (cd ../hon && flutter pub get)
+          tool/ios_checkup.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkup-ios
+          path: hon-extensions/build/checkup/*
+          if-no-files-found: warn
+          retention-days: 14
+
+  issues:
+    # Only the daily runs file issues; a pull request's results are in its checks.
+    if: ${{ always() && github.event_name != 'pull_request' }}
+    needs: [windows, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: reports, pattern: checkup-*, merge-multiple: true }
+      - name: Issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          reports=(reports/*.json)
+          (( ${#reports[@]} )) && python3 tool/file_issues.py "${reports[@]}"

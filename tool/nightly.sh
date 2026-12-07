@@ -48,7 +48,7 @@ claude -p "$(cat tool/fix-prompt.md)" \
   --settings '{"includeCoAuthoredBy": false}' \
   --permission-mode acceptEdits \
   --allowedTools "Read" "Edit" "Write" "Grep" "Glob" "WebFetch" \
-    "Bash(gh issue:*)" "Bash(gh pr:*)" "Bash(gh label:*)" \
+    "Bash(gh issue:*)" "Bash(gh pr:*)" "Bash(gh label:*)" "Bash(gh run:*)" \
     "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git checkout:*)" "Bash(git switch:*)" \
     "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push:*)" "Bash(git branch:*)" \
     "Bash(flutter test:*)" "Bash(deno check:*)" "Bash(tool/build.sh:*)" "Bash(tool/checkup.sh:*)" "Bash(tool/device_checkup.sh:*)" \

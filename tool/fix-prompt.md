@@ -6,6 +6,9 @@ and this repo's README before changing anything. Tonight's checkup reports are i
 Work through the open GitHub issues (`gh issue list --state open`), oldest first, at most five
 tonight. Issues labelled `checkup` come from the checkup; others come from people using Hon.
 Skip issues with a pull request already linked or labelled `needs-owner`.
+Issues from Windows or iOS come from GitHub Actions (`.github/workflows/checkup.yml`); this PC
+runs Linux and the phone. Read the report in the issue, reproduce what you can here, and
+after a fix let the pull request's own checkup show it on those platforms (`gh pr checks`).
 
 For each one:
 
