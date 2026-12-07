@@ -44,7 +44,11 @@ For each one:
    after, ending with `Fixes #<issue>`. Then `git checkout main`.
 
 Rules:
+- Never use `git push --no-verify` or `git add -f`: the hooks are what keep the recordings off GitHub.
 - Never push to `main`, merge, close someone's issue without a fix, or force-push.
+- Never read, print, commit or post anything from `fixtures/` or `build/tapes/` (recordings of
+  the sites: pages, images, cookies). In issues and pull requests, quote only the report's step
+  lines and `not recorded:` addresses.
 - Never print, commit or post cookies, keys, tokens or anything from `~/.config/hon/` other than
   using the signing key through `tool/build.sh`.
 - No AI attribution anywhere: no Co-Authored-By lines, no mention of Claude or AI in commits,

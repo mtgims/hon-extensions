@@ -42,6 +42,12 @@ connection, and the recordings let the checkup run anywhere afterwards: a failur
 answers means Hon or the extension changed, not the site. The recordings (`fixtures/`) stay
 out of git, since they hold the sites' pages and images. They need `openssl`.
 
+**Never push the recordings.** They hold the sites' pages and images (copyrighted, some
+explicit), clearance cookies, and whatever a site echoes back. `.gitignore`, the pre-commit
+check (`tool/check_secrets.sh`) and the pre-push hook refuse them, but nothing stops
+`git add -f` followed by `git push --no-verify`: never use `--no-verify` in this repo, and
+never force-add anything under `fixtures/` or `build/`.
+
 Sites behind a browser check (Cloudflare) are recorded through Hon on a phone: the phone's
 browser passes the check, the extension's requests go through the recording proxy on the PC
 (`adb reverse`), and the passed checks and hidden-page results go on the recording too, so the

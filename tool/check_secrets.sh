@@ -9,6 +9,17 @@ if [ "$1" = "--staged" ]; then
 else
   bad=$(git grep -lIE "$P" -- . ; git log --all --format=%h -G"$P" --extended-regexp 2>/dev/null | sed 's/^/commit /')
 fi
+# Recordings of the sites (tool/tape.dart) hold their pages, images and clearance cookies, and are
+# gzipped, which grep skips: refuse them by name.
+R='(^|/)(fixtures/|[^/]*\.tape$|record\.json$|tape-proxy\.log$)'
+if [ "$1" = "--staged" ]; then
+  bad="$bad
+$(git diff --cached --name-only --diff-filter=ACMR | grep -E "$R")"
+else
+  bad="$bad
+$(git ls-files | grep -E "$R")
+$(git log --all --format= --name-only | grep -E "$R" | sort -u | sed 's/^/in history: /')"
+fi
 bad=$(echo "$bad" | grep -v '^$')
 [ -z "$bad" ] && exit 0
-echo "Possible credentials in:" >&2; echo "$bad" >&2; exit 1
+echo "Possible credentials or site recordings in:" >&2; echo "$bad" >&2; exit 1

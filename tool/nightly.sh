@@ -52,6 +52,8 @@ fi
 claude -p "$(cat tool/fix-prompt.md)" \
   --settings '{"includeCoAuthoredBy": false}' \
   --permission-mode acceptEdits \
+  --disallowedTools "Read(./fixtures/**)" "Read(./build/tapes/**)" "Grep(./fixtures/**)" \
+    "Bash(git push --no-verify:*)" "Bash(git add -f:*)" "Bash(git add --force:*)" \
   --allowedTools "Read" "Edit" "Write" "Grep" "Glob" "WebFetch" \
     "Bash(gh issue:*)" "Bash(gh pr:*)" "Bash(gh label:*)" "Bash(gh run:*)" \
     "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git checkout:*)" "Bash(git switch:*)" \

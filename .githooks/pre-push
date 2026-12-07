@@ -11,6 +11,17 @@ if [ -n "${HON_NIGHTLY:-}" ] && printf '%s\n' "$refs" | grep -q ' refs/heads/mai
   exit 1
 fi
 
+# Site recordings (fixtures/, *.tape) stay on this PC; see tool/check_secrets.sh.
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$zero" ] && continue
+  if git ls-tree -r --name-only "$lsha" | grep -qE '(^|/)(fixtures/|[^/]*\.tape$|record\.json$|tape-proxy\.log$)'; then
+    echo "pre-push: $lref has site recordings in it; they never leave this PC" >&2
+    exit 1
+  fi
+done <<REFS
+$refs
+REFS
+
 extra="$HOME/.config/hon/private-words"
 [ -f "$extra" ] || exit 0
 words=$(mktemp) || exit 1
