@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Once a day while the PC is on (tool/systemd/hon-checkup.timer): build, check every extension on this PC and on the phone if
-# one is plugged in, turn failures into GitHub issues, then let Claude Code work through the
-# open issues and open pull requests. It never pushes to main or merges anything.
+# Once a day while the PC is on (tool/systemd/hon-checkup.timer): build, check every extension
+# on Linux and on the phone if one is plugged in, turn failures into GitHub issues, then let
+# Claude Code work through the open issues and open pull requests. It never pushes to main or
+# merges anything.
 #   tool/nightly.sh [--no-fix]
 set -uo pipefail
 cd "$(dirname "$0")/.."

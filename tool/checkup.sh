@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hon's checkup of the built extensions on this machine, all or the ones named:
+# Hon's checkup of the built extensions, all or the ones named:
 #   tool/checkup.sh [name ...]      names: weebcentral mangadex …
 # Report in build/checkup/linux.txt (and .json). Run tool/build.sh first after editing src/.
 set -uo pipefail

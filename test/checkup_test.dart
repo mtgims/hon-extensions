@@ -1,4 +1,4 @@
-// Hon's checkup of every built extension against the live sites, on this machine:
+// Hon's checkup of every built extension against the live sites:
 //   HON_LIVE=1 flutter test test/checkup_test.dart
 // Writes build/checkup/<platform>.json and .txt (the same report a device run writes), and
 // fails when an extension fails. HON_ONLY=comix,mangadex checks only those files.
