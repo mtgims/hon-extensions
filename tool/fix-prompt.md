@@ -6,6 +6,11 @@ and this repo's README before changing anything. Tonight's checkup reports are i
 Work through the open GitHub issues (`gh issue list --state open`), oldest first, at most five
 tonight. Issues labelled `checkup` come from the checkup; others come from people using Hon.
 Skip issues with a pull request already linked or labelled `needs-owner`.
+An issue that fails on "recorded answers" comes from `tool/replay.sh`: the checkup on answers
+recorded from the site earlier, offline. The site didn't change there; Hon or the extension did.
+`tool/replay.sh <name>` reproduces it in seconds and lists requests that weren't recorded
+(the extension now asks for something it didn't before). If the cause is in `../hon`, use
+`needs-owner`.
 Issues from Windows or iOS come from GitHub Actions (`.github/workflows/checkup.yml`); the
 nightly run covers Linux and the phone. Read the report in the issue, reproduce what you can
 here, and after a fix let the pull request's own checkup show it on those platforms
@@ -27,7 +32,8 @@ For each one:
    the site changed, update the extension's tests in `test/live_test.dart` to match.
 4. Raise the patch version in that extension's manifest (`1.2.0` → `1.2.1`), then
    `tool/build.sh ~/.config/hon/extensions-repo-key.txt` (rebuilds and re-signs `site/`).
-5. Check: `deno check src/*.js`; `flutter test test/manifest_test.dart test/repo_test.dart
+5. Check: `deno check src/*.js`; `tool/replay.sh <name>` when the site didn't change (after a
+   site change, record again with `tool/checkup.sh --record <name>` and replay that); `flutter test test/manifest_test.dart test/repo_test.dart
    test/comix_test.dart test/mangadot_test.dart`; the checkup and live group from step 1 again.
    If a phone is connected (`adb devices`), also `tool/device_checkup.sh <name>`. All must pass;
    if they don't, keep going or give up on this issue with a comment, never a broken PR.

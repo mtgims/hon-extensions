@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Turns checkup reports (build/checkup/*.json) into GitHub issues labelled `checkup`.
 
-One issue per extension and platform while it fails. A run that fails differently adds a
+One issue per extension and platform while it fails ("recorded answers" is the offline replay:
+Hon or the extension changed, not the site). A run that fails differently adds a
 comment; one that passes closes it. Blocked runs (a browser check that wasn't passed) are
 left alone: they say nothing about the extension. Neither do failures on GitHub's machines that
 are only HTTP 403s (sites refusing datacenter networks).
@@ -64,7 +65,9 @@ def main(paths):
         platform = report['platform'].split(' ')[0]
         if '/android-' in path:
             platform = 'Android (' + path.rsplit('/android-', 1)[1].removesuffix('.json') + ')'
-        ci = '/android-' not in path and not path.endswith('/linux.json')
+        if path.endswith('/replay.json'):
+            platform = 'recorded answers'
+        ci = '/android-' not in path and not path.endswith(('/linux.json', '/replay.json'))
         for c in report['checkups']:
             t = title(c, platform)
             issue = open_issues.get(t)

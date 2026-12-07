@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Once a day while the PC is on (tool/systemd/hon-checkup.timer): build, check every extension
-# on Linux and on the phone if one is plugged in, turn failures into GitHub issues, then let
+# on recorded answers, then live on Linux (recording them again) and on the phone if one is plugged in, turn failures into GitHub issues, then let
 # Claude Code work through the open issues and open pull requests. It never pushes to main or
 # merges anything.
 #   tool/nightly.sh [--no-fix]
@@ -25,7 +25,11 @@ git checkout -q main && git pull -q --ff-only || { echo "Couldn't update main"; 
 
 tool/build.sh "$HOME/.config/hon/extensions-repo-key.txt" >/dev/null
 rm -rf build/checkup
-tool/checkup.sh || true
+# Recorded answers first: a failure there is Hon or an extension changing, not a site.
+if compgen -G 'fixtures/*.tape' >/dev/null; then
+  tool/replay.sh || true
+fi
+tool/checkup.sh --record || true
 
 if adb get-state >/dev/null 2>&1; then
   tool/device_checkup.sh >/dev/null || echo "Phone checkup failed"

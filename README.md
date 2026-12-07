@@ -22,6 +22,8 @@ tool/build.sh          # src/ → site/
 deno check src/*.js
 flutter test           # offline
 HON_LIVE=1 flutter test test/live_test.dart
+tool/checkup.sh --record   # Hon's checkup on the live sites, recording their answers
+tool/replay.sh             # the same checkup on the recorded answers, offline
 ```
 
 `src/` has the extensions, `icons/` their icons (a manifest refers to one as
@@ -33,6 +35,11 @@ The live tests talk to the real sites. Some sites put a Cloudflare check in fron
 everything; their tests need a cookie and User-Agent from a browser that passed it, and are
 skipped without them (the skip message names the variables). Those cookies expire within
 hours. Pass them in the environment, don't save them anywhere.
+
+Many sites refuse datacenter networks such as GitHub's, so the live checkup runs from a home
+connection, and the recordings let the checkup run anywhere afterwards: a failure on recorded
+answers means Hon or the extension changed, not the site. The recordings (`fixtures/`) stay
+out of git, since they hold the sites' pages and images. They need `openssl`.
 
 To try changes in Hon as you go, use Settings › Extensions › Add › Load for development with a
 file from `site/`, or serve `site/` over HTTP and give its address on a phone. Hon reloads it
