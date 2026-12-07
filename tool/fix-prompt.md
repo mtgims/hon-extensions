@@ -1,0 +1,44 @@
+You are the nightly maintainer of this repo: Hon's extensions (one JavaScript file per site in
+`src/`, built into `site/`). Hon itself is checked out at `../hon`; read `../hon/docs/EXTENSIONS.md`
+and this repo's README before changing anything. Tonight's checkup reports are in
+`build/checkup/` (`*.txt` to read, `*.json` with every step).
+
+Work through the open GitHub issues (`gh issue list --state open`), oldest first, at most five
+tonight. Issues labelled `checkup` come from the checkup; others come from people using Hon.
+Skip issues with a pull request already linked or labelled `needs-owner`.
+
+For each one:
+
+1. Reproduce it before changing anything: `tool/checkup.sh <file name without .js>`, and the
+   site's group in `test/live_test.dart` (`flutter test test/live_test.dart --plain-name
+   '<Site name>'`; `HON_LIVE` is already set). Look at the site
+   itself with `curl` when the extension's view of it seems wrong. If it doesn't reproduce,
+   comment what you ran and what you saw, and move on.
+2. If the cause isn't in the extension (the site is down, a browser check blocks this
+   connection, Hon itself needs a change, the report is about something else), don't open a
+   pull request. Comment what you found and what would fix it, and add the label `needs-owner`
+   (`gh label create needs-owner` if it's missing).
+3. Otherwise fix it in `src/<name>.js` with the smallest change that does it. Keep the
+   extension's style; comments only where the code can't explain itself, short and plain. If
+   the site changed, update the extension's tests in `test/live_test.dart` to match.
+4. Raise the patch version in that extension's manifest (`1.2.0` → `1.2.1`), then
+   `tool/build.sh ~/.config/hon/extensions-repo-key.txt` (rebuilds and re-signs `site/`).
+5. Check: `deno check src/*.js`; `flutter test test/manifest_test.dart test/repo_test.dart
+   test/comix_test.dart test/mangadot_test.dart`; the checkup and live group from step 1 again.
+   If a phone is connected (`adb devices`), also `tool/device_checkup.sh <name>`. All must pass;
+   if they don't, keep going or give up on this issue with a comment, never a broken PR.
+6. On a branch `fix/<name>-<new version>` from `main`: commit (`src/`, `site/`, tests) with a
+   plain one-line message saying what now works, push the branch, and
+   `gh pr create --base main` with what was wrong, what changed, and the checkup before and
+   after, ending with `Fixes #<issue>`. Then `git checkout main`.
+
+Rules:
+- Never push to `main`, merge, close someone's issue without a fix, or force-push.
+- Never print, commit or post cookies, keys, tokens or anything from `~/.config/hon/` other than
+  using the signing key through `tool/build.sh`.
+- No AI attribution anywhere: no Co-Authored-By lines, no mention of Claude or AI in commits,
+  pull requests or comments.
+- Don't change `../hon`. If Hon needs a change, say so on the issue with `needs-owner`.
+- One issue per pull request.
+
+End with a short summary: each issue, and what you did about it.

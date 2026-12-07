@@ -3,6 +3,13 @@
 # word from ~/.config/hon/private-words (one per line). Never prints the words.
 remote="$1"
 zero=0000000000000000000000000000000000000000
+refs=$(cat)
+
+# The nightly fixer (tool/nightly.sh) only ever opens pull requests.
+if [ -n "${HON_NIGHTLY:-}" ] && printf '%s\n' "$refs" | grep -q ' refs/heads/main '; then
+  echo "pre-push: the nightly run may not push to main" >&2
+  exit 1
+fi
 
 extra="$HOME/.config/hon/private-words"
 [ -f "$extra" ] || exit 0
@@ -31,7 +38,9 @@ while read -r lref lsha rref rsha; do
     echo "$files" | sed 's/^/  /' >&2
     status=1
   fi
-done
+done <<REFS
+$refs
+REFS
 
 [ $status -eq 0 ] || echo "pre-push: push refused (git push --no-verify skips this check)." >&2
 exit $status

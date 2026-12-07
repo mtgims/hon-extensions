@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Once a day while the PC is on (tool/systemd/hon-checkup.timer): build, check every extension on this PC and on the phone if
+# one is plugged in, turn failures into GitHub issues, then let Claude Code work through the
+# open issues and open pull requests. It never pushes to main or merges anything.
+#   tool/nightly.sh [--no-fix]
+set -uo pipefail
+cd "$(dirname "$0")/.."
+export PATH=$HOME/.local/share/mise/installs/flutter/3.50.1/bin:$PATH
+export HON_NIGHTLY=1 HON_LIVE=1
+
+day=$(date +%F)
+mkdir -p build/nightly
+# The timer fires at start-up and at 18:00; one run a day is enough.
+if [[ -f build/nightly/$day.done && ${1:-} != --again ]]; then exit 0; fi
+exec > >(tee -a "build/nightly/$day.log") 2>&1
+echo "== $(date -Is)"
+
+if [[ -n $(git status --porcelain) ]]; then
+  echo "Uncommitted changes here; not touching them. Nothing run."
+  exit 1
+fi
+git checkout -q main && git pull -q --ff-only || { echo "Couldn't update main"; exit 1; }
+(cd ../hon && git pull -q --ff-only) || echo "Hon not updated; using what's checked out"
+
+tool/build.sh "$HOME/.config/hon/extensions-repo-key.txt" >/dev/null
+rm -rf build/checkup
+tool/checkup.sh || true
+
+if adb get-state >/dev/null 2>&1; then
+  tool/device_checkup.sh >/dev/null || echo "Phone checkup failed"
+  cat build/checkup/android-*.txt 2>/dev/null
+else
+  echo "No phone connected"
+fi
+
+shopt -s nullglob
+reports=(build/checkup/*.json)
+(( ${#reports[@]} )) && tool/file_issues.py "${reports[@]}"
+
+[[ ${1:-} == --no-fix ]] && { touch "build/nightly/$day.done"; exit 0; }
+open=$(gh issue list --state open --json number --jq length)
+if (( open == 0 )); then
+  echo "No open issues"
+  touch "build/nightly/$day.done"
+  exit 0
+fi
+claude -p "$(cat tool/fix-prompt.md)" \
+  --settings '{"includeCoAuthoredBy": false}' \
+  --permission-mode acceptEdits \
+  --allowedTools "Read" "Edit" "Write" "Grep" "Glob" "WebFetch" \
+    "Bash(gh issue:*)" "Bash(gh pr:*)" "Bash(gh label:*)" \
+    "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git checkout:*)" "Bash(git switch:*)" \
+    "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push:*)" "Bash(git branch:*)" \
+    "Bash(flutter test:*)" "Bash(deno check:*)" "Bash(tool/build.sh:*)" "Bash(tool/checkup.sh:*)" "Bash(tool/device_checkup.sh:*)" \
+    "Bash(curl:*)" "Bash(adb devices:*)"
+git checkout -q main
+touch "build/nightly/$day.done"
