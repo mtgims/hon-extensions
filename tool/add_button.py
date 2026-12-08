@@ -30,8 +30,8 @@ def button():
             f'<rect width="{w}" height="{h}" rx="{h / 2}" fill="url(#g)"/>'
             f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{h / 2 - 1}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>'
             + icon(48, 12, 12) +
-            '<text x="76" y="37" font-family="Noto Sans" font-size="13" font-weight="700" fill="#fff" fill-opacity=".82" letter-spacing=".6">ONE CLICK</text>'
-            '<text x="75" y="58" font-family="Noto Sans" font-size="23" font-weight="700" fill="#fff">Add to Hon</text>'
+            '<text x="76" y="30" font-family="Noto Sans" font-size="13" font-weight="700" fill="#fff" fill-opacity=".82" letter-spacing=".6">ONE CLICK</text>'
+            '<text x="75" y="51" font-family="Noto Sans" font-size="23" font-weight="700" fill="#fff">Add to Hon</text>'
             '</svg>')
 
 
