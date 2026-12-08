@@ -1,5 +1,5 @@
 # Hon's checkup of every extension on Windows and in an iPhone simulator, the platforms the
-# owner's PC and phone (tool/nightly.sh) can't cover. Daily before the PC usually starts, and on
+# local daily run (tool/nightly.sh: Linux and an Android phone) doesn't cover. Daily, and on
 # pull requests that change an extension. Failures become issues (tool/file_issues.py); sites
 # that block GitHub's machines show as blocked and are left alone.
 #

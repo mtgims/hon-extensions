@@ -1,8 +1,8 @@
 [Unit]
-Description=Hon extensions checkup, once a day while the PC is on
+Description=Hon extensions checkup, once a day while the computer is on
 
 [Timer]
-# Once a day, 15 minutes after the PC starts (or at 18:00 if it's been on all day). Persistent
+# Once a day, 15 minutes after the computer starts (or at 18:00 if it's been on all day). Persistent
 # catches up a day missed while it was off; never more than once a day.
 OnStartupSec=15min
 OnCalendar=*-*-* 18:00

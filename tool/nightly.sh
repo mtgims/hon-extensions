@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Once a day while the PC is on (tool/systemd/hon-checkup.timer): build, check every extension
+# Once a day while the computer is on (tool/systemd/hon-checkup.timer): build, check every extension
 # on recorded answers, then live on Linux (recording them again) and on the phone if one is plugged in, turn failures into GitHub issues, then let
 # Claude Code work through the open issues and open pull requests. It never pushes to main or
 # merges anything.

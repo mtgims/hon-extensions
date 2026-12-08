@@ -58,7 +58,7 @@ stage=build/tapes
 if (( record )); then
   rm -rf "$stage" && mkdir -p "$stage"
   # A clearance the phone's browser passed only holds from the phone's address, so the proxy
-  # leaves the way the phone does: outside the PC's VPN when Mullvad has one up (owner's choice).
+  # leaves the way the phone does: outside this computer's VPN, when it's Mullvad and connected.
   exclude=()
   if command -v mullvad-exclude >/dev/null && mullvad status 2>/dev/null | grep -q '^Connected'; then exclude=(mullvad-exclude); fi
   "${exclude[@]}" dart tool/tape_proxy.dart "$stage" >build/tape-proxy.log 2>&1 &

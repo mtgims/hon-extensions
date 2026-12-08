@@ -24,7 +24,7 @@ def title(c, platform):
 
 def refused(c):
     """Every failure is an HTTP 403: on GitHub's machines that's the site refusing datacenter
-    networks (the PC and phone runs, on a home network, catch real 403 bugs)."""
+    networks (the local runs, on a home connection, catch real 403 bugs)."""
     fails = failing(c)
     return bool(fails) and all(re.search(r'\b403\b', s['detail'] or '') for s in fails)
 
