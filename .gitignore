@@ -3,3 +3,4 @@ build/
 pubspec.lock
 .flutter-plugins*
 fixtures/
+__pycache__/
