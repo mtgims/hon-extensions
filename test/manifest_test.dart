@@ -10,7 +10,7 @@ void main() {
   final files = {for (final f in Directory('site').listSync().whereType<File>()) if (f.path.endsWith('.js')) f.uri.pathSegments.last: f};
 
   test('the site folder is built', () {
-    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js', 'weebcentral.js', 'mangaball.js', 'webtoonclub.js', 'baetoon.js', 'webtoons.js', 'atsumaru.js', 'kagane.js', 'mangafire.js']));
+    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js', 'weebcentral.js', 'mangaball.js', 'webtoonclub.js', 'baetoon.js', 'webtoons.js', 'atsumaru.js', 'kagane.js', 'mangafire.js', 'olympus.js', 'manhwaweb.js', 'leercapitulo.js', 'inmanga.js', 'kumanga.js', 'shademanga.js']));
   });
 
   for (final (file, id, name, link, expected) in [
@@ -32,6 +32,14 @@ void main() {
     ('kagane.js', 'moe.kagane', 'Kagane', 'https://kagane.moe/series/low-tide-in-twilight-019c2544-d015-7b78-8e9f-d8c69c20bfeb',
         '019c2544-d015-7b78-8e9f-d8c69c20bfeb'),
     ('mangafire.js', 'to.mangafire', 'MangaFire', 'https://mangafire.to/title/y8pnp-sweet-savior', 'y8pnp'),
+    ('olympus.js', 'com.olympusbiblioteca', 'Olympus Scanlation', 'https://olympusxyz.com/series/comic-20-225-2sabueso13424#743', '743'),
+    ('manhwaweb.js', 'com.manhwaweb', 'ManhwaWeb', 'https://manhwaweb.com/manhwa/the_teachers_efforts_1721917381532',
+        'the_teachers_efforts_1721917381532'),
+    ('leercapitulo.js', 'co.leercapitulo', 'LeerCapitulo', 'https://www.leercapitulo.co/manga/0wdem0o1jg/level-up-alone/', '0wdem0o1jg'),
+    ('inmanga.js', 'com.inmanga', 'InManga', 'https://inmanga.com/ver/manga/One-Piece/dfc7ecb5-e9b3-4aa5-a61b-a498993cd935',
+        'dfc7ecb5-e9b3-4aa5-a61b-a498993cd935'),
+    ('kumanga.js', 'com.kumanga', 'KuManga', 'https://www.kumanga.com/manga/13832/saikyou-no-uta', '13832'),
+    ('shademanga.js', 'com.shademanga', 'ShadeManga', 'https://shademanga.com/serie/local/103500', '103500'),
   ]) {
     test(file, () async {
       final m = checkHonManifest(await Extension.readManifest(await files[file]!.readAsString()));
@@ -40,6 +48,23 @@ void main() {
       expect(LinkPatterns(m).idFor(link), expected);
     });
   }
+
+  test('Spanish sites: other links they open', () async {
+    Future<LinkPatterns> links(String file) async =>
+        LinkPatterns(checkHonManifest(await Extension.readManifest(await files[file]!.readAsString())));
+    // A link from Olympus itself has only the slug, which item() looks up.
+    expect((await links('olympus.js')).idFor('https://olympusbiblioteca.com/series/comic-20-225-2sabueso13424'), '20-225-2sabueso13424');
+    expect((await links('leercapitulo.js')).idFor('https://www.leercapitulo.co/leer/0wdem0o1jg/level-up-alone/183.5/'), '0wdem0o1jg');
+    expect((await links('manhwaweb.js')).idFor('https://manhwaweb.com/manga/ldlive_1781589982404'), 'ldlive_1781589982404');
+    expect((await links('shademanga.js')).idFor('https://shademanga.com/adultos/manga/o/1753486388'), 'o1753486388');
+    expect((await links('kumanga.js')).idFor('https://www.kumanga.com/mangalist?page=2'), isNull);
+  });
+
+  test('ShadeManga leaves nothing out unless the user does', () async {
+    final m = checkHonManifest(await Extension.readManifest(await files['shademanga.js']!.readAsString()));
+    final filters = {for (final f in m['filters'] as List) SearchFilter.parse(f)!.key: SearchFilter.parse(f)!};
+    expect(filters['catalog']!.fallback, 'all');
+  });
 
   test('E-Hentai and ExHentai search filters', () async {
     for (final file in ['ehentai.js', 'exhentai.js']) {
