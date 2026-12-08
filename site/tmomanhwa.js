@@ -1,7 +1,7 @@
 // @ts-check
 // TmoManhwa (tmomanhwa.com), from its HTML pages. Mostly adult manhwa.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://tmomanhwa.com';
 
 /** @param {ExtensionHost.Response} r */
@@ -85,8 +85,9 @@ var extension = {
   /** @param {string} id @returns {Promise<Hon.Item>} */
   async item(id) {
     const r = await get('/manhwa/' + id + '/');
-    const [d] = await r.select('body', {
-      title: 'h1.main-info-title', cover: 'meta[property="og:image"]@content', alts: '.main-info-list li h4', description: '.short-desc-content',
+    // From html, not body: og:image is in the head.
+    const [d] = await r.select('html', {
+      title: 'h1.main-info-title', cover: 'meta[property="og:image"]@content', small: '.img-cover@data-src', alts: '.main-info-list li h4', description: '.short-desc-content',
     });
     if (!d?.title) throw host.error('notFound', 'Not on TmoManhwa (removed, or a wrong link).');
     const facts = await r.select('.main-info-list li', { k: 'h5', v: 'span, div', all: ['div p, div a'] });
@@ -122,7 +123,7 @@ var extension = {
       id,
       title,
       altTitle: alts[0],
-      thumb: d.cover || undefined,
+      thumb: d.cover || d.small || undefined,
       url: SITE + '/manhwa/' + id + '/',
       kind: 'series',
       category: type || undefined,
@@ -142,10 +143,11 @@ var extension = {
   },
 
   tests: {
-    async 'a series opens with dated chapters, and a chapter has pages'() {
+    async 'a series opens with a cover and dated chapters, and a chapter has pages'() {
       /** @type {Hon.Page} */
       const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: 'latest', minPages: 0, maxPages: 0, filters: {} }, null);
       const item = await this.item(r.items[0].id);
+      if (!item.thumb) throw new Error('no cover');
       const ch = item.chapters || [];
       if (!ch.length || !ch.some((/** @type {Hon.Chapter} */ c) => c.posted)) throw new Error('no dated chapters');
       const pages = await this.pages({ id: item.id, chapter: ch[0].id });
