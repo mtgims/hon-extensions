@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hon extensions</title>
+<link rel="icon" href="hon-icon.svg" type="image/svg+xml">
 <meta name="description" content="Sources for Hon, a manga and comics reader. Add them in one click.">
 <style>
   :root {
@@ -17,12 +18,23 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); }
   main { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; }
-  h1 { font-size: 2rem; margin: 0 0 4px; }
-  .sub { color: var(--soft); margin: 0 0 28px; }
-  .add { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 24px;
-         background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
-  .add:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-  .or { color: var(--soft); margin: 24px 0 8px; font-size: .9rem; }
+  header { display: flex; align-items: center; gap: 16px; margin: 0 0 32px; }
+  header img { width: 64px; height: 64px; flex: none; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0; }
+  .sub { color: var(--soft); margin: 2px 0 0; }
+  .hero { text-align: center; }
+  .add { display: inline-flex; align-items: center; gap: 14px; padding: 10px 30px 10px 10px; border-radius: 40px;
+         background: linear-gradient(#e8577d, #c9345c); color: #fff; text-decoration: none; text-align: left;
+         box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 6px 20px rgba(201,52,92,.35);
+         transition: transform .15s, box-shadow .15s; }
+  .add:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.28), 0 10px 28px rgba(201,52,92,.45); }
+  .add img { width: 52px; height: 52px; flex: none; }
+  .add small { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .06em; opacity: .85; }
+  .add strong { display: block; font-size: 1.5rem; line-height: 1.15; }
+  .add:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .add { transition: none; } .add:hover { transform: none; } }
+  .needs { color: var(--soft); font-size: .9rem; margin: 12px 0 0; }
+  .or { color: var(--soft); margin: 32px 0 8px; font-size: .9rem; }
   .address { display: flex; gap: 8px; align-items: center; background: var(--raised); border: 1px solid var(--line);
              border-radius: 12px; padding: 6px 6px 6px 14px; }
   .address code { flex: 1; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: .85rem; color: var(--soft); }
@@ -42,13 +54,21 @@
 </head>
 <body>
 <main>
-  <h1>Hon extensions</h1>
-  <p class="sub">Sources for <a href="https://github.com/mtgims/Hon" style="color:inherit">Hon</a>, a manga and comics reader.</p>
+  <header>
+    <img src="hon-icon.svg" alt="">
+    <div>
+      <h1>Hon extensions</h1>
+      <p class="sub">Sources for <a href="https://github.com/mtgims/Hon" style="color:inherit">Hon</a>, a manga and comics reader.</p>
+    </div>
+  </header>
 
-  <a class="add" id="add" href="#">
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2z"/></svg>
-    Add to Hon
-  </a>
+  <div class="hero">
+    <a class="add" id="add" href="#">
+      <img src="hon-icon.svg" alt="">
+      <span><small>ONE CLICK</small><strong>Add to Hon</strong></span>
+    </a>
+    <p class="needs">Needs Hon installed.</p>
+  </div>
 
   <p class="or">Or in Hon, Extensions › Add › Add a repo…, with:</p>
   <div class="address">

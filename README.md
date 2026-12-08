@@ -3,10 +3,14 @@
 Sources for [Hon](https://github.com/mtgims/Hon), a manga and comics reader that comes with none
 of its own. Each extension adds one site.
 
+<p align="center">
+  <a href="https://mtgims.github.io/hon-extensions/"><img src="docs/add-to-hon.png" width="258" height="72" alt="Add to Hon"></a>
+</p>
+
 ## Adding the repo
 
-**[Add to Hon](https://mtgims.github.io/hon-extensions/)**: the button on that page opens Hon
-and asks to add the repo.
+The button above opens a page whose **Add to Hon** button opens Hon and asks to add the repo.
+(GitHub doesn't let a README open apps itself.)
 
 Or in Hon, open Extensions › Add › Add a repo… and paste:
 
