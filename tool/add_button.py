@@ -3,7 +3,7 @@
 
     python3 tool/add_button.py
 
-Needs rsvg-convert and Noto Sans Bold. Writes docs/add-to-hon.png (twice the size it is
+Needs rsvg-convert and Noto Sans Bold. Writes docs/add-to-hon-button.png (twice the size it is
 shown at) and docs/hon-icon.svg. Hon's mark comes from Hon's tool/icons.py.
 """
 import subprocess
@@ -39,10 +39,10 @@ def main():
     with tempfile.NamedTemporaryFile('w', suffix='.svg') as t:
         t.write(button())
         t.flush()
-        subprocess.run(['rsvg-convert', '-z', '2', '-o', 'docs/add-to-hon.png', t.name], check=True)
+        subprocess.run(['rsvg-convert', '-z', '2', '-o', 'docs/add-to-hon-button.png', t.name], check=True)
     with open('docs/hon-icon.svg', 'w') as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">{icon(512)}</svg>\n')
-    print('wrote docs/add-to-hon.png, docs/hon-icon.svg')
+    print('wrote docs/add-to-hon-button.png, docs/hon-icon.svg')
 
 
 if __name__ == '__main__':

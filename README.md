@@ -4,7 +4,7 @@ Sources for [Hon](https://github.com/mtgims/Hon), a manga and comics reader that
 of its own. Each extension adds one site.
 
 <p align="center">
-  <a href="https://mtgims.github.io/hon-extensions/"><img src="docs/add-to-hon.png" width="258" height="72" alt="Add to Hon"></a>
+  <a href="https://mtgims.github.io/hon-extensions/"><img src="docs/add-to-hon-button.png" width="258" height="72" alt="Add to Hon"></a>
 </p>
 
 ## Adding the repo
