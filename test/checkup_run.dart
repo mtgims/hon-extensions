@@ -56,7 +56,7 @@ Future<List<Checkup>> runCheckups(List<File> files, {TapeProxy? proxy}) async {
         };
       }
       proxy?.load(tape);
-      final c = await checkSource(s, fetch: (u) async {
+      final c = await checkSource(s, seed: tape?.seed, samples: tape != null && tape.seed == null ? 0 : 4, fetch: (u) async {
         if (images == null) {
           final r = await hon.net.get(u);
           if (r.status >= 400 || r.bytes.isEmpty) throw Exception('HTTP ${r.status} for $u');
@@ -74,7 +74,7 @@ Future<List<Checkup>> runCheckups(List<File> files, {TapeProxy? proxy}) async {
       runs.add(c);
       var line = '${c.name}: ${c.status.name} (${c.took.inSeconds} s)';
       if (proxy != null && proxy.recording && (c.status == CheckStatus.pass || c.status == CheckStatus.warn)) {
-        Tape(c.version, DateTime.now().toUtc().toIso8601String(), proxy.takes).write(Tape.fileFor(fixtures(), id));
+        Tape(c.version, DateTime.now().toUtc().toIso8601String(), proxy.takes, const [], c.seed).write(Tape.fileFor(fixtures(), id));
         line += ', recorded';
       }
       if (tape != null) {

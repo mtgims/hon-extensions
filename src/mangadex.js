@@ -4,7 +4,7 @@
 
 const SITE = 'https://mangadex.org';
 const API = 'https://api.mangadex.org';
-const VERSION = '1.1.2';
+const VERSION = '1.1.3';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 // MangaDex's tag groups, as Hon namespaces.
 const GROUPS = ['genre', 'theme', 'format', 'content'];
@@ -12,10 +12,12 @@ const GROUPS = ['genre', 'theme', 'format', 'content'];
 /** @typedef {{ id: string, type: string, attributes?: any, relationships?: Rel[] }} Rel */
 /** @typedef {{ id: string, type: string, attributes: any, relationships: Rel[] }} Entity */
 
+// MangaDex asks for a User-Agent that says what is asking, not a browser's.
+const agent = () => String(host.settings.userAgent || '').trim() || 'Hon MangaDex extension/' + VERSION;
+
 /** @param {string} path @param {ExtensionHost.FetchOptions} [options] */
 async function api(path, options = {}) {
-  // MangaDex asks for a User-Agent that says what is asking, not a browser's.
-  const ua = String(host.settings.userAgent || '').trim() || 'Hon MangaDex extension/' + VERSION;
+  const ua = agent();
   const r = await host.fetch(API + path, { ...options, headers: { ...(options.headers || {}), 'User-Agent': ua } });
   if (r.status === 404) throw host.error('notFound', 'Not on MangaDex (removed, or a wrong link).');
   if (r.status === 429) throw host.error('limit', 'MangaDex asks to slow down. Try again in a minute.');
@@ -178,6 +180,12 @@ var extension = {
     site: SITE + '/',
     languages: ['en', 'ja', 'ko', 'zh', 'es', 'pt', 'fr', 'ru', 'id', 'vi', 'tr', 'it', 'de', 'pl', 'ar', 'th'],
     hosts: ['mangadex.org'],
+    // Covers and pages refuse a browser's User-Agent too (a challenge page, or 404 for pages
+    // not cached yet). Pages also carry the one set in the extension's settings.
+    images: [
+      { host: 'uploads.mangadex.org', headers: { 'User-Agent': 'Hon MangaDex extension/' + VERSION } },
+      { host: 'mangadex.network', headers: { 'User-Agent': 'Hon MangaDex extension/' + VERSION } },
+    ],
     settings: [
       {
         key: 'languages', type: 'text', label: 'Chapter languages', default: '',
@@ -330,7 +338,9 @@ var extension = {
     const c = j.chapter;
     if (!c || !c.data?.length) throw host.error('site', 'MangaDex has no pages for this chapter. It may only be published elsewhere.');
     const small = host.settings.dataSaver;
-    return (small ? c.dataSaver : c.data).map((/** @type {string} */ f) => j.baseUrl + (small ? '/data-saver/' : '/data/') + c.hash + '/' + f);
+    // Its image servers answer 404 to a browser's User-Agent for pages they haven't cached yet.
+    const headers = { 'User-Agent': agent() };
+    return (small ? c.dataSaver : c.data).map((/** @type {string} */ f) => ({ url: j.baseUrl + (small ? '/data-saver/' : '/data/') + c.hash + '/' + f, headers }));
   },
 
   /** @param {string} text */
@@ -366,7 +376,7 @@ var extension = {
       }
       if (!item?.chapters?.length) throw new Error('none of the first five has chapters');
       const pages = await this.pages({ id: item.id, chapter: item.chapters[0].id });
-      if (!pages.length || !String(pages[0]).startsWith('https://')) throw new Error('bad pages');
+      if (!pages.length || !String(typeof pages[0] === 'string' ? pages[0] : pages[0].url).startsWith('https://')) throw new Error('bad pages');
     },
   },
 };

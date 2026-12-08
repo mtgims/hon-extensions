@@ -32,11 +32,14 @@ class Take {
 /// One extension's recorded answers: fixtures/<extension id>.tape, gzipped JSON. [events] are
 /// what a browser did for it, told by Hon (recorded on a device): passed checks
 /// `{kind: check, host, cookies, userAgent}` and hidden pages `{kind: run, url, expression, result}`.
+/// [seed] picked the checkup's random chapters; a replay picks them with it again (tapes from
+/// before it have none, and skip that step).
 class Tape {
   final String version, recorded;
   final List<Take> takes;
   final List<Map<String, Object?>> events;
-  Tape(this.version, this.recorded, this.takes, [this.events = const []]);
+  final int? seed;
+  Tape(this.version, this.recorded, this.takes, [this.events = const [], this.seed]);
 
   static File fileFor(Directory dir, String id) => File('${dir.path}/$id.tape');
 
@@ -45,7 +48,7 @@ class Tape {
     final j = jsonDecode(utf8.decode(gzip.decode(f.readAsBytesSync()))) as Map<String, Object?>;
     return Tape(j['version']! as String, j['recorded']! as String,
         [for (final t in j['takes']! as List) Take.fromJson(t as Map<String, Object?>)],
-        [for (final e in (j['events'] as List?) ?? const []) (e as Map).cast<String, Object?>()]);
+        [for (final e in (j['events'] as List?) ?? const []) (e as Map).cast<String, Object?>()], j['seed'] as int?);
   }
 
   void write(File f) {
@@ -56,6 +59,7 @@ class Tape {
         'recorded': recorded,
         'takes': [for (final t in takes) t.toJson()],
         if (events.isNotEmpty) 'events': events,
+        if (seed != null) 'seed': seed,
       }))));
     tmp.renameSync(f.path);
   }
@@ -105,6 +109,7 @@ class TapeProxy {
   /// checking it (`start`).
   final done = <String, Tape>{};
   String? _current, _version;
+  int? _seed;
 
   /// Requests that had no recorded answer.
   final misses = <String>[];
@@ -235,7 +240,7 @@ class TapeProxy {
 
   void _stash() {
     final id = _current;
-    if (id != null) done[id] = Tape(_version ?? '', DateTime.now().toUtc().toIso8601String(), takes, events);
+    if (id != null) done[id] = Tape(_version ?? '', DateTime.now().toUtc().toIso8601String(), takes, events, _seed);
     takes = [];
     events = [];
   }
@@ -250,6 +255,7 @@ class TapeProxy {
       _stash();
       _current = data['id'] as String?;
       _version = data['version'] as String?;
+      _seed = data['seed'] as int?;
     } else if (what == 'check' || what == 'run') {
       events.add({'kind': what, ...data});
     }

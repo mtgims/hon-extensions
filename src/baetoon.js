@@ -2,7 +2,7 @@
 // BaeToon (baetoon.com): search through the JSON API its pages use, series and chapters from
 // the data its Next.js pages send (React Server Components).
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const SITE = 'https://baetoon.com';
 const STATUSES = ['ongoing', 'completed'];
 const LIMIT = 24;
@@ -45,6 +45,16 @@ function jsonAt(text, from) {
     else if (c === close && --depth === 0) return JSON.parse(text.slice(from, i + 1));
   }
   return null;
+}
+
+/**
+ * Since 2026-12 its image servers' Cloudflare turns away Hon's own connection with a check no
+ * real browser is shown, so it can't be passed. Say so instead of a reader of errors.
+ * @param {string} url
+ */
+async function imagesRefused(url) {
+  const r = await host.fetch(url, { browserCheck: false });
+  return r.status === 403 && (r.headers['cf-mitigated'] || '').toLowerCase() === 'challenge';
 }
 
 /** @param {unknown} name */
@@ -165,6 +175,7 @@ var extension = {
     site: SITE + '/',
     languages: ['en'],
     hosts: ['baetoon.com'],
+    fetchHosts: ['poke-black-and-white.net', 'red-and-blue.net'],
     // Not documented. Kept well under what a reader does.
     rateLimits: [{ host: 'baetoon.com', requests: 2, seconds: 1 }],
     links: [{ match: '^https?://(?:www\\.)?baetoon\\.com/title-detail/(?:[^/?#]*-)?([0-9a-f]{24})(?:[/?#]|$)', id: '$1' }],
@@ -253,6 +264,7 @@ var extension = {
     const d = await pageData('/chapter-detail/' + encodeURIComponent(req.chapter), 'initialDetail');
     const pages = d?.pages || [];
     if (!pages.length) throw host.error('site', 'BaeToon has no pages for this chapter.');
+    if (await imagesRefused(String(pages[0]))) throw host.error('site', 'BaeToon\'s image server turns away Hon\'s connections (a Cloudflare rule Hon can\'t pass yet). Covers and pages won\'t load until Hon or the site changes.');
     return pages.map(String);
   },
 

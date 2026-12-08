@@ -1,7 +1,7 @@
 // @ts-check
 // Manga Ball (mangaball.net), through the JSON API its own pages use.
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const SITE = 'https://mangaball.net';
 const API = SITE + '/api/v1';
 const COVERS = 'https://bulbasaur.poke-black-and-white.net/covers/';
@@ -12,6 +12,16 @@ const DEMOGRAPHICS = ['shounen', 'shoujo', 'seinen', 'josei'];
 const LANG = { cn: 'zh', jp: 'ja', kr: 'ko' };
 /** @type {Record<string, string>} */
 const CATEGORY = { ja: 'Manga', jp: 'Manga', ko: 'Manhwa', kr: 'Manhwa', cn: 'Manhua', zh: 'Manhua' };
+/**
+ * Since 2026-12 its image servers' Cloudflare turns away Hon's own connection with a check no
+ * real browser is shown, so it can't be passed. Say so instead of a reader of errors.
+ * @param {string} url
+ */
+async function imagesRefused(url) {
+  const r = await host.fetch(url, { browserCheck: false, headers: { Referer: SITE + '/' } });
+  return r.status === 403 && (r.headers['cf-mitigated'] || '').toLowerCase() === 'challenge';
+}
+
 const LIMIT = 24;
 
 /** @param {ExtensionHost.Response} r */
@@ -148,6 +158,12 @@ var extension = {
     site: SITE + '/',
     languages: ['en', 'pt-br', 'es', 'fr', 'id', 'vi', 'th', 'zh', 'it', 'ru', 'ar', 'tr', 'de', 'pl'],
     hosts: ['mangaball.net'],
+    fetchHosts: ['poke-black-and-white.net', 'red-and-blue.net'],
+    // Its image servers refuse pages without the site as Referer.
+    images: [
+      { host: 'red-and-blue.net', headers: { Referer: SITE + '/' } },
+      { host: 'poke-black-and-white.net', headers: { Referer: SITE + '/' } },
+    ],
     // Not documented. Kept well under what a reader does.
     rateLimits: [{ host: 'mangaball.net', path: '^/api/', requests: 3, seconds: 1 }],
     links: [{ match: '^https?://(?:www\\.)?mangaball\\.(?:net|com)/title-detail/([0-9a-f]{24})', id: '$1' }],
@@ -269,6 +285,7 @@ var extension = {
     const j = await get('/chapter-detail', { chapter_id: req.chapter });
     const pages = j.data?.chapter?.pages || [];
     if (!pages.length) throw host.error('site', 'Manga Ball has no pages for this chapter.');
+    if (await imagesRefused(String(pages[0]))) throw host.error('site', 'Manga Ball\'s image server turns away Hon\'s connections (a Cloudflare rule Hon can\'t pass yet). Covers and pages won\'t load until Hon or the site changes.');
     return pages.map(String);
   },
 

@@ -1,7 +1,7 @@
 // @ts-check
 // HeavenManga (heavenmanga.com), from its HTML pages and the chapter table its pages load.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://heavenmanga.com';
 /** The site's genre pages: [slug, name]. Types (Manga, Manhwa…) are genres there too. */
 const GENRES = [
@@ -38,6 +38,12 @@ async function checked(r) {
 async function get(path, query, headers) {
   return checked(await host.fetch(SITE + path, { query, headers }));
 }
+
+// Where the site's uploads keep their images, as far as seen.
+const IMAGE_HOSTS = ['calameoassets.com', 'ibb.co', 'rinconandropple.com', 'googleusercontent.com', 'imgbox.com', 'imageshack.com'];
+
+/** @param {string} url */
+const hostOf = (url) => /^https?:\/\/([^/:?#]+)/.exec(url)?.[1]?.toLowerCase() || '';
 
 /** @param {string} s */
 const tagName = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -80,7 +86,7 @@ var extension = {
     languages: ['es'],
     hosts: ['heavenmanga.com'],
     // Old chapters' images were on Calaméo, which no longer serves them.
-    fetchHosts: ['calameoassets.com'],
+    fetchHosts: IMAGE_HOSTS,
     // Not documented; kept gentle.
     rateLimits: [{ host: 'heavenmanga.com', requests: 2, seconds: 1 }],
     links: [{ match: '^https?://(?:www\\.)?heavenmanga\\.com/manga/(?!ver/)([^/?#]+)', id: '$1' }],
@@ -211,9 +217,14 @@ var extension = {
     const pages = JSON.parse(list.replace(/,\s*([}\]])/g, '$1'));
     const urls = pages.map((p) => String(p.imgURL || '').replace(/^http:\/\//, 'https://')).filter(Boolean);
     if (!urls.length) throw host.error('site', 'HeavenManga has no pages for this chapter.');
-    if (/calameoassets\.com/.test(urls[0])) {
+    // Uploads point at image hosts that drop files (ImgBB, an ImageShack proxy that now wants
+    // payment, Calaméo): a quarter of a sample in 2026-12. Say so instead of a reader of 404s.
+    const at = hostOf(urls[0]);
+    if (IMAGE_HOSTS.some((h) => at === h || at.endsWith('.' + h))) {
       const first = await host.fetch(urls[0], { method: 'HEAD' });
-      if (!first.ok) throw host.error('site', 'This chapter\'s images were on Calaméo, which no longer serves them (HeavenManga\'s own reader shows none either). Another group\'s upload may work.');
+      if ([402, 403, 404, 410].includes(first.status)) {
+        throw host.error('site', 'This upload\'s images are gone from ' + at + ' (HeavenManga\'s own reader shows none either). Another group\'s upload of the chapter may work.');
+      }
     }
     return urls;
   },
