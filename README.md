@@ -5,7 +5,10 @@ of its own. Each extension adds one site.
 
 ## Adding the repo
 
-In Hon, open Extensions › Add › Add a repo… and paste:
+**[Add to Hon](https://mtgims.github.io/hon-extensions/)**: the button on that page opens Hon
+and asks to add the repo.
+
+Or in Hon, open Extensions › Add › Add a repo… and paste:
 
 ```
 https://raw.githubusercontent.com/mtgims/hon-extensions/main/site/index.json

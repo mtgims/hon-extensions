@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hon extensions</title>
+<meta name="description" content="Sources for Hon, a manga and comics reader. Add them in one click.">
+<style>
+  :root {
+    color-scheme: dark light;
+    --bg: #141518; --raised: #212328; --line: #2c2e34; --text: #ececf0; --soft: #a3a5ad; --accent: #e0607e; --on-accent: #1b0b10;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f7f7f9; --raised: #fff; --line: #e3e3e8; --text: #16171a; --soft: #5d5f66; --accent: #b83a5a; --on-accent: #fff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; }
+  .sub { color: var(--soft); margin: 0 0 28px; }
+  .add { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 24px;
+         background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+  .add:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .or { color: var(--soft); margin: 24px 0 8px; font-size: .9rem; }
+  .address { display: flex; gap: 8px; align-items: center; background: var(--raised); border: 1px solid var(--line);
+             border-radius: 12px; padding: 6px 6px 6px 14px; }
+  .address code { flex: 1; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: .85rem; color: var(--soft); }
+  button { min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line); background: transparent;
+           color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  h2 { font-size: 1.1rem; margin: 40px 0 12px; }
+  ul { list-style: none; margin: 0; padding: 0; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  li { display: flex; gap: 14px; align-items: center; padding: 12px 16px; }
+  li + li { border-top: 1px solid var(--line); }
+  li img { width: 40px; height: 40px; border-radius: 10px; flex: none; background: var(--bg); }
+  li .name { font-weight: 600; }
+  li .meta { color: var(--soft); font-size: .9rem; }
+  .empty { color: var(--soft); }
+  footer { margin-top: 40px; color: var(--soft); font-size: .9rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hon extensions</h1>
+  <p class="sub">Sources for <a href="https://github.com/mtgims/Hon" style="color:inherit">Hon</a>, a manga and comics reader.</p>
+
+  <a class="add" id="add" href="#">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2z"/></svg>
+    Add to Hon
+  </a>
+
+  <p class="or">Or in Hon, Extensions › Add › Add a repo…, with:</p>
+  <div class="address">
+    <code id="url"></code>
+    <button id="copy" type="button">Copy</button>
+  </div>
+
+  <h2 id="count">Extensions</h2>
+  <ul id="list"><li class="empty">Loading…</li></ul>
+
+  <footer>
+    Signed: Hon checks every update against the key it saw when you added the repo.
+    Source, issues and how to write an extension: <a href="https://github.com/mtgims/hon-extensions">github.com/mtgims/hon-extensions</a>.
+  </footer>
+</main>
+<script>
+  const index = 'https://raw.githubusercontent.com/mtgims/hon-extensions/main/site/index.json';
+  document.getElementById('add').href = 'hon://add-repo?url=' + encodeURIComponent(index);
+  document.getElementById('url').textContent = index;
+
+  const copy = document.getElementById('copy');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(index);
+      copy.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(document.getElementById('url'));
+    }
+    setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+  });
+
+  const names = new Intl.DisplayNames(['en'], { type: 'language' });
+  const language = (code) => { try { return names.of(code); } catch { return code; } };
+  const languages = (l) => !l || !l.length ? 'Many languages' : l.length > 3 ? l.length + ' languages' : l.map(language).join(', ');
+
+  fetch(index).then((r) => r.json()).then((repo) => {
+    const list = document.getElementById('list');
+    const exts = [...repo.extensions].sort((a, b) => a.name.localeCompare(b.name));
+    document.getElementById('count').textContent = exts.length + ' extensions';
+    list.replaceChildren(...exts.map((e) => {
+      const li = document.createElement('li');
+      const icon = document.createElement('img');
+      icon.alt = '';
+      if (String(e.icon || '').startsWith('data:image/')) icon.src = e.icon;
+      const text = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = e.name;
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = languages(e.languages) + ' · ' + e.version;
+      text.append(name, meta);
+      li.append(icon, text);
+      return li;
+    }));
+  }).catch(() => {
+    document.getElementById('list').innerHTML = '<li class="empty">The list could not be loaded.</li>';
+  });
+</script>
+</body>
+</html>
