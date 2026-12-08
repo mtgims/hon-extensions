@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 engine=${HON_ENGINE:-../hon/packages/extension_engine}
 
 mkdir -p site
-cp src/nhentai.js src/ehentai.js src/mangadex.js src/comix.js src/mangadot.js src/weebcentral.js src/mangaball.js src/webtoonclub.js src/baetoon.js src/webtoons.js src/atsumaru.js src/kagane.js src/mangafire.js src/olympus.js src/manhwaweb.js src/leercapitulo.js src/inmanga.js src/kumanga.js src/shademanga.js site/
+cp src/nhentai.js src/ehentai.js src/mangadex.js src/comix.js src/mangadot.js src/weebcentral.js src/mangaball.js src/webtoonclub.js src/baetoon.js src/webtoons.js src/atsumaru.js src/kagane.js src/mangafire.js src/olympus.js src/manhwaweb.js src/leercapitulo.js src/inmanga.js src/kumanga.js src/shademanga.js src/mangatv.js src/manhwashot.js src/lectormanga.js src/heavenmanga.js src/zonatmo.js src/tmomanhwa.js site/
 grep -q '^const EX = false;$' src/ehentai.js || { echo 'src/ehentai.js: no "const EX = false;" line' >&2; exit 1; }
 sed 's/^const EX = false;$/const EX = true;/' src/ehentai.js > site/exhentai.js
 

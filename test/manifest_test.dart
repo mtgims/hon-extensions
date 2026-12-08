@@ -10,7 +10,7 @@ void main() {
   final files = {for (final f in Directory('site').listSync().whereType<File>()) if (f.path.endsWith('.js')) f.uri.pathSegments.last: f};
 
   test('the site folder is built', () {
-    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js', 'weebcentral.js', 'mangaball.js', 'webtoonclub.js', 'baetoon.js', 'webtoons.js', 'atsumaru.js', 'kagane.js', 'mangafire.js', 'olympus.js', 'manhwaweb.js', 'leercapitulo.js', 'inmanga.js', 'kumanga.js', 'shademanga.js']));
+    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js', 'weebcentral.js', 'mangaball.js', 'webtoonclub.js', 'baetoon.js', 'webtoons.js', 'atsumaru.js', 'kagane.js', 'mangafire.js', 'olympus.js', 'manhwaweb.js', 'leercapitulo.js', 'inmanga.js', 'kumanga.js', 'shademanga.js', 'mangatv.js', 'manhwashot.js', 'lectormanga.js', 'heavenmanga.js', 'zonatmo.js', 'tmomanhwa.js']));
   });
 
   for (final (file, id, name, link, expected) in [
@@ -40,6 +40,13 @@ void main() {
         'dfc7ecb5-e9b3-4aa5-a61b-a498993cd935'),
     ('kumanga.js', 'com.kumanga', 'KuManga', 'https://www.kumanga.com/manga/13832/saikyou-no-uta', '13832'),
     ('shademanga.js', 'com.shademanga', 'ShadeManga', 'https://shademanga.com/serie/local/103500', '103500'),
+    ('mangatv.js', 'net.mangatv', 'MangaTV', 'https://mangatv.net/manga/32703/solo-leveling', '32703'),
+    ('manhwashot.js', 'lat.manhwashot', 'ManhwaShot', 'https://manhwashot.lat/manga/break-new-world/', 'break-new-world'),
+    ('lectormanga.js', 'lat.lector-mangas', 'Lectormanga', 'https://lector-mangas.lat/comics/tokyo-ghoul-re', 'tokyo-ghoul-re'),
+    ('heavenmanga.js', 'com.heavenmanga', 'HeavenManga', 'https://heavenmanga.com/manga/one-piece', 'one-piece'),
+    ('zonatmo.js', 'to.zonatmo', 'Zonatmo.to', 'https://zonatmo.to/manga/solo-leveling', 'solo-leveling'),
+    ('tmomanhwa.js', 'com.tmomanhwa', 'TmoManhwa', 'https://tmomanhwa.com/manhwa/termine-con-mi-esposo-ahora-ire-a-hacer-dinero/',
+        'termine-con-mi-esposo-ahora-ire-a-hacer-dinero'),
   ]) {
     test(file, () async {
       final m = checkHonManifest(await Extension.readManifest(await files[file]!.readAsString()));
@@ -58,6 +65,12 @@ void main() {
     expect((await links('manhwaweb.js')).idFor('https://manhwaweb.com/manga/ldlive_1781589982404'), 'ldlive_1781589982404');
     expect((await links('shademanga.js')).idFor('https://shademanga.com/adultos/manga/o/1753486388'), 'o1753486388');
     expect((await links('kumanga.js')).idFor('https://www.kumanga.com/mangalist?page=2'), isNull);
+    // A chapter link opens its series.
+    expect((await links('manhwashot.js')).idFor('https://manhwashot.lat/manga/break-new-world/capitulo-1/'), 'break-new-world');
+    expect((await links('tmomanhwa.js')).idFor('https://tmomanhwa.com/manhwa/abc/capitulo-136/'), 'abc');
+    expect((await links('zonatmo.js')).idFor('https://otakuteca.net/manga/solo-leveling/solo-leveling-capitulo-199'), 'solo-leveling');
+    // HeavenManga's reader lives under /manga/ver/<chapter id>, which isn't a series.
+    expect((await links('heavenmanga.js')).idFor('https://heavenmanga.com/manga/ver/662990'), isNull);
   });
 
   test('ShadeManga leaves nothing out unless the user does', () async {
