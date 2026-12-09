@@ -2,8 +2,11 @@
 // BaeToon (baetoon.com): search through the JSON API its pages use, series and chapters from
 // the data its Next.js pages send (React Server Components).
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const SITE = 'https://baetoon.com';
+// Its image servers' Cloudflare challenges Hon's connections that pass as a browser, not an
+// app that says what it is.
+const IMAGE_HEADERS = { 'User-Agent': 'Hon BaeToon extension/' + VERSION };
 const STATUSES = ['ongoing', 'completed'];
 const LIMIT = 24;
 // What the site puts when it doesn't know who made a title.
@@ -48,12 +51,12 @@ function jsonAt(text, from) {
 }
 
 /**
- * Since 2026-12 its image servers' Cloudflare turns away Hon's own connection with a check no
- * real browser is shown, so it can't be passed. Say so instead of a reader of errors.
+ * A check on the image servers can't be passed in a browser Hon shows. Say so instead of a
+ * reader of errors.
  * @param {string} url
  */
 async function imagesRefused(url) {
-  const r = await host.fetch(url, { browserCheck: false });
+  const r = await host.fetch(url, { browserCheck: false, headers: IMAGE_HEADERS });
   return r.status === 403 && (r.headers['cf-mitigated'] || '').toLowerCase() === 'challenge';
 }
 
@@ -176,6 +179,10 @@ var extension = {
     languages: ['en'],
     hosts: ['baetoon.com'],
     fetchHosts: ['poke-black-and-white.net', 'red-and-blue.net'],
+    images: [
+      { host: 'poke-black-and-white.net', headers: IMAGE_HEADERS },
+      { host: 'red-and-blue.net', headers: IMAGE_HEADERS },
+    ],
     // Not documented. Kept well under what a reader does.
     rateLimits: [{ host: 'baetoon.com', requests: 2, seconds: 1 }],
     links: [{ match: '^https?://(?:www\\.)?baetoon\\.com/title-detail/(?:[^/?#]*-)?([0-9a-f]{24})(?:[/?#]|$)', id: '$1' }],
