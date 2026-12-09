@@ -25,21 +25,45 @@ List<File> extensionFiles() {
 
 String stem(File f) => f.uri.pathSegments.last.replaceAll('.js', '');
 
-/// [proxy] null: straight to the sites. Recording: each extension that doesn't fail gets its
-/// tape saved. Replaying: extensions without a tape are left out.
-Future<List<Checkup>> runCheckups(List<File> files, {TapeProxy? proxy}) async {
+/// Workers from HON_JOBS, else [fallback].
+int jobs(int fallback) => int.tryParse(Platform.environment['HON_JOBS'] ?? '') ?? fallback;
+
+/// [proxies] null: straight to the sites. Otherwise each of the [jobs] workers, which check
+/// extensions side by side, gets its own proxy from it. Recording: each extension that doesn't
+/// fail gets its tape saved. Replaying: extensions without a tape are left out.
+Future<List<Checkup>> runCheckups(List<File> files, {Future<TapeProxy> Function()? proxies, int jobs = 1}) async {
   // The binding answers HttpClient requests with 400; covers and pages need the real network.
   HttpOverrides.global = null;
+  final results = List<Checkup?>.filled(files.length, null);
+  var next = 0;
+  int? take() => next < files.length ? next++ : null;
+  await Future.wait([
+    for (var w = 0; w < jobs.clamp(1, files.length.clamp(1, 64)); w++)
+      () async {
+        final proxy = await proxies?.call();
+        try {
+          await _work(files, results, take, proxy);
+        } finally {
+          await proxy?.close();
+        }
+      }(),
+  ]);
+  return results.nonNulls.toList();
+}
+
+Future<void> _work(List<File> files, List<Checkup?> results, int? Function() take, TapeProxy? proxy) async {
   final d = await Directory.systemTemp.createTemp('hon-checkup');
   final hon = await App.create(dataDir: d.path, libraryDir: '${d.path}/lib', secrets: Secrets(null), persist: false);
   final images = proxy?.client();
   if (proxy != null) {
+    // A replay reaches no site, so the sites' rate limits only make it wait.
+    if (!proxy.recording) hon.extensions.rateLimited = false;
     hon.extensions.trustedCertificates = proxy.ca;
     hon.settings.set('net.proxy', proxy.address);
   }
-  final runs = <Checkup>[];
   try {
-    for (final f in files) {
+    for (int? i; (i = take()) != null;) {
+      final f = files[i!];
       final id = await hon.extensions.installCode(await f.readAsString());
       final s = hon.sources[id]! as ExtensionSource;
       Tape? tape;
@@ -71,7 +95,7 @@ Future<List<Checkup>> runCheckups(List<File> files, {TapeProxy? proxy}) async {
         if (res.statusCode >= 400 || bytes.isEmpty) throw Exception('HTTP ${res.statusCode} for $u');
         return s.fixPage(u, bytes);
       });
-      runs.add(c);
+      results[i] = c;
       var line = '${c.name}: ${c.status.name} (${c.took.inSeconds} s)';
       if (proxy != null && proxy.recording && (c.status == CheckStatus.pass || c.status == CheckStatus.warn)) {
         Tape(c.version, DateTime.now().toUtc().toIso8601String(), proxy.takes, const [], c.seed).write(Tape.fileFor(fixtures(), id));
@@ -87,7 +111,6 @@ Future<List<Checkup>> runCheckups(List<File> files, {TapeProxy? proxy}) async {
     images?.close(force: true);
     await d.delete(recursive: true).catchError((_) => d);
   }
-  return runs;
 }
 
 /// Writes build/checkup/<name>.json and .txt and returns the text.
