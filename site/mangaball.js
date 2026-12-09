@@ -1,10 +1,13 @@
 // @ts-check
 // Manga Ball (mangaball.net), through the JSON API its own pages use.
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const SITE = 'https://mangaball.net';
 const API = SITE + '/api/v1';
 const COVERS = 'https://bulbasaur.poke-black-and-white.net/covers/';
+// Its image servers refuse pages without the site as Referer, and their Cloudflare challenges
+// Hon's connections that pass as a browser, not an app that says what it is.
+const IMAGE_HEADERS = { Referer: SITE + '/', 'User-Agent': 'Hon Manga Ball extension/' + VERSION };
 const STATUSES = ['ongoing', 'completed', 'hiatus', 'cancelled'];
 const TYPES = ['manga', 'manhwa', 'manhua', 'comics'];
 const DEMOGRAPHICS = ['shounen', 'shoujo', 'seinen', 'josei'];
@@ -13,12 +16,12 @@ const LANG = { cn: 'zh', jp: 'ja', kr: 'ko' };
 /** @type {Record<string, string>} */
 const CATEGORY = { ja: 'Manga', jp: 'Manga', ko: 'Manhwa', kr: 'Manhwa', cn: 'Manhua', zh: 'Manhua' };
 /**
- * Since 2026-12 its image servers' Cloudflare turns away Hon's own connection with a check no
- * real browser is shown, so it can't be passed. Say so instead of a reader of errors.
+ * A check on the image servers can't be passed in a browser Hon shows. Say so instead of a
+ * reader of errors.
  * @param {string} url
  */
 async function imagesRefused(url) {
-  const r = await host.fetch(url, { browserCheck: false, headers: { Referer: SITE + '/' } });
+  const r = await host.fetch(url, { browserCheck: false, headers: IMAGE_HEADERS });
   return r.status === 403 && (r.headers['cf-mitigated'] || '').toLowerCase() === 'challenge';
 }
 
@@ -159,10 +162,9 @@ var extension = {
     languages: ['en', 'pt-br', 'es', 'fr', 'id', 'vi', 'th', 'zh', 'it', 'ru', 'ar', 'tr', 'de', 'pl'],
     hosts: ['mangaball.net'],
     fetchHosts: ['poke-black-and-white.net', 'red-and-blue.net'],
-    // Its image servers refuse pages without the site as Referer.
     images: [
-      { host: 'red-and-blue.net', headers: { Referer: SITE + '/' } },
-      { host: 'poke-black-and-white.net', headers: { Referer: SITE + '/' } },
+      { host: 'red-and-blue.net', headers: IMAGE_HEADERS },
+      { host: 'poke-black-and-white.net', headers: IMAGE_HEADERS },
     ],
     // Not documented. Kept well under what a reader does.
     rateLimits: [{ host: 'mangaball.net', path: '^/api/', requests: 3, seconds: 1 }],

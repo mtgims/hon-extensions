@@ -2,7 +2,7 @@
 // MangaTV (mangatv.net), from its HTML pages. The reader packs its page list with P.A.C.K.E.R.
 // and encrypts it with AES-GCM; both come undone here without running the site's code.
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SITE = 'https://mangatv.net';
 const REFERER = { Referer: SITE + '/' };
 const TYPES = ['Manga', 'MANHWA', 'Manhua', 'Webtoon', 'Comic', 'Doujinshi', 'One-Shot', 'ONE SHOT', 'Oel', 'Novela'];
@@ -212,8 +212,10 @@ var extension = {
     let urls = [];
     if (blob) {
       const b = JSON.parse(blob);
-      const plain = await host.crypto.decrypt({ algorithm: 'aes-gcm', key: { base64: b.k }, iv: { base64: b.iv }, data: { base64: b.c } });
-      urls = JSON.parse(plain).p || [];
+      const plain = JSON.parse(await host.crypto.decrypt({ algorithm: 'aes-gcm', key: { base64: b.k }, iv: { base64: b.iv }, data: { base64: b.c } }));
+      // "s" lists decoys the site's reader skips: links to nothing, one in every chapter.
+      const skip = new Set(plain.s || []);
+      urls = (plain.p || []).filter((/** @type {string} */ _, /** @type {number} */ i) => !skip.has(i));
     } else {
       // The older reader: a list of base64 links.
       const list = /\[\s*("[^\]]*)\]/.exec(script)?.[1] || '';
