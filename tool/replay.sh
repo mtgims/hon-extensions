@@ -6,7 +6,7 @@
 # Report in build/checkup/replay.txt (and .json). Needs openssl.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-export PATH=$HOME/.local/share/mise/installs/flutter/3.50.1/bin:$PATH
+export PATH=$HOME/.local/share/mise/installs/flutter/3.50.2/bin:$PATH
 only=$(IFS=,; echo "$*")
 mkdir -p build
 HON_ONLY=${only:-} flutter test test/replay_test.dart >build/replay.log 2>&1

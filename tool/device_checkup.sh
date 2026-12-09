@@ -10,7 +10,7 @@
 # tool/replay.sh. This is how sites behind Cloudflare get recorded. Needs openssl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PATH=$HOME/.local/share/mise/installs/flutter/3.50.1/bin:$PATH
+export PATH=$HOME/.local/share/mise/installs/flutter/3.50.2/bin:$PATH
 
 adb=(adb)
 record=0

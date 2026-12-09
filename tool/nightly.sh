@@ -6,7 +6,7 @@
 #   tool/nightly.sh [--no-fix]
 set -uo pipefail
 cd "$(dirname "$0")/.."
-export PATH=$HOME/.local/share/mise/installs/flutter/3.50.1/bin:$PATH
+export PATH=$HOME/.local/share/mise/installs/flutter/3.50.2/bin:$PATH
 export HON_NIGHTLY=1 HON_LIVE=1
 
 day=$(date +%F)

@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: 3.50.1
+  FLUTTER_VERSION: 3.50.2
   HON_LIVE: '1'
 
 jobs:
@@ -29,9 +29,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: hon-extensions }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: mtgims/Hon, token: '${{ secrets.HON_TOKEN }}', path: hon }
       - name: Flutter
         shell: bash
@@ -46,7 +46,7 @@ jobs:
           flutter test test/checkup_test.dart > build-test.log 2>&1 || true
           cat build/checkup/windows.txt || { tail -40 build-test.log; exit 1; }
           python tool/file_issues.py --check build/checkup/windows.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: checkup-windows
@@ -59,9 +59,9 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: hon-extensions }
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: mtgims/Hon, token: '${{ secrets.HON_TOKEN }}', path: hon }
       - name: Flutter
         run: |
@@ -74,7 +74,7 @@ jobs:
           (cd ../hon && flutter pub get)
           tool/ios_checkup.sh || true
           python3 tool/file_issues.py --check build/checkup/ios-simulator.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: checkup-ios
@@ -90,8 +90,8 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { path: reports, pattern: checkup-*, merge-multiple: true }
       - name: Issues
         env:
