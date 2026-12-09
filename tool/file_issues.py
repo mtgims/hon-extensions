@@ -5,7 +5,8 @@ One issue per extension and platform while it fails ("recorded answers" is the o
 Hon or the extension changed, not the site). A run that fails differently adds a
 comment; one that passes closes it. Blocked runs (a browser check that wasn't passed) are
 left alone: they say nothing about the extension. Neither do failures on GitHub's machines that
-are only HTTP 403s (sites refusing datacenter networks).
+are only HTTP 403s (sites refusing datacenter networks), nor ones that only need a hidden page
+where the checkup has no web engine (Linux, and Windows on GitHub).
     tool/file_issues.py build/checkup/*.json
 """
 import json
@@ -27,6 +28,14 @@ def refused(c):
     networks (the local runs, on a home connection, catch real 403 bugs)."""
     fails = failing(c)
     return bool(fails) and all(re.search(r'\b403\b', s['detail'] or '') for s in fails)
+
+
+def no_web_engine(c):
+    """Every failure is a hidden page the device can't run: the checkup on Linux (and Windows on
+    GitHub) has no web engine, so it says nothing about the extension; phones and the iPad do."""
+    fails = failing(c)
+    return bool(fails) and all('needs a web page to run in, and Hon has none on this device' in (s['detail'] or '')
+                               for s in fails)
 
 
 def undecodable(c):
@@ -80,6 +89,12 @@ def main(paths):
             issue = open_issues.get(t)
             if c['status'] == 'fail' and path.endswith('/replay.json') and undecodable(c):
                 continue
+            if c['status'] == 'fail' and no_web_engine(c):
+                if issue is not None:
+                    gh('issue', 'close', str(issue['number']), '--comment',
+                       f"Only fails where Hon has no web engine for {c['name']}'s hidden page, which says nothing about the extension.")
+                    print(f"closed #{issue['number']} (no web engine)")
+                continue
             if c['status'] == 'fail' and ci and refused(c):
                 if issue is not None:
                     gh('issue', 'close', str(issue['number']), '--comment',
@@ -105,7 +120,7 @@ def main(paths):
 def check(paths):
     """For CI: exit 1 when an extension fails for real (not refused, not blocked)."""
     bad = [f"{c['name']} ({p})" for p in paths for c in json.load(open(p))['checkups']
-           if c['status'] == 'fail' and not refused(c)]
+           if c['status'] == 'fail' and not refused(c) and not no_web_engine(c)]
     for b in bad:
         print(f'fails: {b}')
     sys.exit(1 if bad else 0)
