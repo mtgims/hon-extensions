@@ -1,0 +1,11 @@
+[
+  {"file": "mangafoxfun", "id": "fun.mangafox", "name": "MangaFox.fun", "site": "https://mangafox.fun", "source": "mf01", "languages": ["en"], "icon": "mangafoxfun.png"},
+  {"file": "mangakakalotfun", "id": "fun.mangakakalot", "name": "Mangakakalot.fun", "site": "https://mangakakalot.fun", "source": "mn01", "languages": ["en"], "icon": "mangakakalotfun.png"},
+  {"file": "manganel", "id": "me.manganel", "name": "MangaNel", "site": "https://manganel.me", "source": "mn05", "languages": ["en"], "icon": "manganel.png"},
+  {"file": "mangaonlinefun", "id": "fun.mangaonline", "name": "MangaOnline.fun", "site": "https://mangaonline.fun", "source": "m02", "languages": ["en"], "icon": "mangaonlinefun.png"},
+  {"file": "mangapandaonl", "id": "onl.mangapanda", "name": "MangaPanda.onl", "site": "https://mangapanda.onl", "source": "mr02", "languages": ["en"], "icon": "mangapandaonl.png"},
+  {"file": "mangareadersite", "id": "site.mangareader", "name": "MangaReader.site", "site": "https://mangareader.site", "source": "mr01", "languages": ["en"], "icon": "mangareadersite.png"},
+  {"file": "mangatoday", "id": "fun.mangatoday", "name": "MangaToday", "site": "https://mangatoday.fun", "source": "m03", "languages": ["en"], "icon": "mangatoday.png"},
+  {"file": "onemangaco", "id": "co.1manga", "name": "1Manga.co", "site": "https://1manga.co", "source": "mn03", "languages": ["en"], "icon": "onemangaco.png"},
+  {"file": "onemangainfo", "id": "info.onemanga", "name": "OneManga.info", "site": "https://onemanga.info", "source": "mn02", "languages": ["en"], "icon": "onemangainfo.png"}
+]

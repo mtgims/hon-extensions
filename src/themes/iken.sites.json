@@ -1,0 +1,9 @@
+[
+  {"file": "hijalascans", "id": "com.en-hijala", "name": "Hijala Scans", "site": "https://en-hijala.com", "languages": ["en"], "icon": "hijalascans.png"},
+  {"file": "hivescans", "id": "org.hivetoons", "name": "Hive Scans", "site": "https://hivetoons.org", "languages": ["en"], "icon": "hivescans.png"},
+  {"file": "magusmanga", "id": "org.magustoon", "name": "Magus Manga", "site": "https://magustoon.org", "languages": ["en"], "icon": "magusmanga.png"},
+  {"file": "nyxscans", "id": "com.nyxscans", "name": "Nyx Scans", "site": "https://nyxscans.com", "languages": ["en"], "icon": "nyxscans.png"},
+  {"file": "orionscans", "id": "com.orion-scans", "name": "Orion Scans", "site": "https://orion-scans.com", "languages": ["en"], "icon": "orionscans.png"},
+  {"file": "sanascans", "id": "com.sanascans", "name": "Sana Scans", "site": "https://sanascans.com", "languages": ["en"], "icon": "sanascans.png"},
+  {"file": "vortexscans", "id": "org.vortexscans", "name": "Vortex Scans", "site": "https://vortexscans.org", "languages": ["en"], "icon": "vortexscans.png"}
+]
