@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: A problem in Hon itself
+    url: https://github.com/mtgims/Hon/issues/new/choose
+    about: The app, not a site.
+  - name: A security problem
+    url: https://github.com/mtgims/hon-extensions/security/advisories/new
+    about: Report it privately, not in an issue.

@@ -1,0 +1,23 @@
+name: A new source
+description: Ask for a site to be added.
+labels: [source request]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      placeholder: https://example.com
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Languages
+      placeholder: English, Spanish
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: What it has (manga, manhwa, galleries…), whether it needs an account, and any Mihon or Tachiyomi extension for it.

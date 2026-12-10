@@ -1,0 +1,37 @@
+# Contributing to hon-extensions
+
+New sources, fixes and reports are welcome. How extensions work, how to build and test them,
+and how to release one is in the [README](README.md#writing-an-extension); the protocol itself
+is Hon's [`docs/EXTENSIONS.md`](https://github.com/mtgims/Hon/blob/main/docs/EXTENSIONS.md).
+
+## Rules for an extension
+
+- **Nothing hidden.** Show everything the site has. Locked or paid chapters are listed as
+  “Locked: …” and say why when opened, never left out. Anything the site's search can narrow
+  (language, type, adult content) is a filter the user sees and can change, not a setting and
+  not a default the extension picks.
+- **Respect the site.** Declare its rate limits, keep requests to what Hon asks for, and don't
+  work around a site that refuses apps.
+- **Sign-ins** only through the manifest's declared secrets and login cookies: never stored in
+  the extension's storage or sent anywhere but the site's own hosts.
+- **The site's real icon**, never a redrawn look-alike. If none can be fetched, leave it out.
+- **Texts in English**, short; the site's own words for its genres and tags.
+- **Versions** follow [Semantic Versioning](https://semver.org/) (README › Releasing).
+- **Credit** what you learned from: an extension based on Keiyoushi's
+  [extensions-source](https://github.com/keiyoushi/extensions-source) says so in its header and
+  gets a row under Thanks in the README.
+
+## Before a pull request
+
+- `deno check` and `flutter test` pass, and the extension passes Hon's checkup
+  (`tool/checkup.sh <name>`): lists with covers, search, the title page, chapters and pages.
+- Run `git config core.hooksPath .githooks` once. **Never commit recordings**
+  (`fixtures/`, `build/`): they hold sites' pages, images and cookies. Never use `git add -f`
+  or `git push --no-verify` here.
+- `site/` is built by `tool/build.sh` with the repo's key; the maintainer rebuilds it, so a
+  pull request only needs `src/` (and `icons/`).
+
+## Conduct
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Security problems are
+reported privately: see [SECURITY.md](SECURITY.md).
