@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-155 extensions.
+156 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -137,6 +137,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | ManhwaShot | Spanish | manhwashot.lat |
 | ManhwaUS | English | manhwaus.net |
 | ManhwaWeb | Spanish | manhwaweb.com |
+| MHScans | Spanish | mhscans.com |
 | Mist Scans | English | mistscans.to |
 | Monopoly Scan | Spanish | monopolymanhua.com |
 | Mundo Manhwa | Spanish | mundomanhwa.com |
