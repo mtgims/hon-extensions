@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-162 extensions.
+163 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -106,6 +106,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Magus Manga | English | magustoon.org |
 | Manga Ball | 14 languages | mangaball.net |
 | Manga Dass | English | mangadass.com |
+| Manga Demon | English | demonicscans.org |
 | Manga District | English | mangadistrict.com |
 | Manga Eclipse | English | mangaeclipse.com |
 | Manga18Me | English | manga18.me |
