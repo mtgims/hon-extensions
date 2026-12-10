@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-151 extensions.
+153 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -53,6 +53,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | DoujinsHell | Spanish | doujinshell.net |
 | E-Hentai | many | e-hentai.org |
 | Eris Scans | English | erisscans.com |
+| EternalMangas | Spanish | eternalmangas.org |
 | Eva Scans | English | evascans.net |
 | ExHentai | many | exhentai.org |
 | EZmanga | English | ezmanga.org |
@@ -91,6 +92,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | KunManga.co.uk | English | kunmanga.co.uk |
 | Lector Asteria | Spanish | visor.chifa-tong.online |
 | Lectormanga | Spanish | lector-mangas.lat |
+| LectorTMO (unoriginal) | Spanish | lectortmo.vip |
 | LeerCapitulo | Spanish | leercapitulo.co |
 | LHTranslation | English | lhtranslation.net |
 | Lily Manga | English | lilymanga.net |
@@ -281,6 +283,8 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | EZManhwa sites (theme) | [`lib-multisrc/ezmanhwa`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/ezmanhwa) | Each site's API and its endpoints |
 | MangaBox sites (theme) | [`lib-multisrc/mangabox`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangabox) | The search, genre and chapter-list URLs, and where page lists are |
 | MangaTaro sites (theme) | [`lib-multisrc/mangataro`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangataro) | The list, chapter and page endpoints, and the chapter list's token |
+| EternalMangas | [`es/eternalmangas`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/eternalmangas) | Where its pages keep the chapter list |
+| LectorTMO (unoriginal) | [`es/lectortmounoriginal`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/lectortmounoriginal) | The catalogue's AJAX call and its nonce |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |
