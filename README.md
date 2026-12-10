@@ -23,34 +23,117 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-| Extension | Languages |
-| --- | --- |
-| Atsumaru | English |
-| BaeToon | English |
-| Comix | English |
-| E-Hentai | many |
-| ExHentai (needs an E-Hentai account with access) | many |
-| HeavenManga | Spanish |
-| InManga | Spanish |
-| Kagane | 17 languages |
-| KuManga | Spanish |
-| Lectormanga | Spanish |
-| LeerCapitulo | Spanish |
-| Manga Ball | 14 languages |
-| MangaDex | 16 languages |
-| MangaDot | English |
-| MangaFire | 7 languages |
-| MangaTV | Spanish |
-| ManhwaShot | Spanish |
-| ManhwaWeb | Spanish |
-| nHentai | English, Japanese, Chinese |
-| Olympus Scanlation | Spanish |
-| ShadeManga | Spanish |
-| TmoManhwa | Spanish |
-| WebtoonClub | English |
-| WEBTOONS | 7 languages |
-| Weeb Central | English |
-| Zonatmo.to | Spanish |
+102 extensions.
+
+<details>
+<summary>All extensions</summary>
+
+| Extension | Languages | Site |
+| --- | --- | --- |
+| AllPornComic.io | English | allporncomic.io |
+| AP Comics | English | apcomics.org |
+| ApollComics | Spanish | apollcomics.es |
+| Arena Scans | English | arenascan.com |
+| Aster Scans | English | asterscans.com |
+| Athrea Scans | English | athreascans.com |
+| Atsumaru | English | atsu.moe |
+| BaeToon | English | baetoon.com |
+| Bun Manga | English | bunmanga.com |
+| CartoonPorn | English | cartoonporn.to |
+| Cerberus Series | Spanish | legionscans.com |
+| Comix | English | comix.ws |
+| Cucumber Manga | English | cucumbermanga.com |
+| Decadence Scans | English | reader.decadencescans.com |
+| DoujinsHell | Spanish | doujinshell.net |
+| E-Hentai | many | e-hentai.org |
+| Eva Scans | English | evascans.net |
+| ExHentai | many | exhentai.org |
+| Fastest Manga | English | fastestmanga.com |
+| GEDE Comix | English | gedecomix.com |
+| Grabber Zone | English | grabber.zone |
+| Hades no Fansub | Spanish | lectorhades.latamtoon.com |
+| HeavenManga | Spanish | heavenmanga.com |
+| Hentai Desi | English | hentaidesi.com |
+| Hentai1.io | English | hentai1.io |
+| Hentai20.ink | English | hentai20.ink |
+| HentaiDeck | English | hentaideck.com |
+| HentaiXComic | English | hentaixcomic.com |
+| HentaiXDickgirl | English | hentaixdickgirl.com |
+| HM2D | English | doujindistrict.com |
+| Hunlight Comics | English | hunlightcomics.com |
+| InManga | Spanish | inmanga.com |
+| Inmortal Scan | Spanish | scan-inmortal.com |
+| Inventario Oculto | Spanish | inventariooculto.com |
+| Kagane | 17 languages | kagane.moe |
+| Kazoku Den | Spanish | kazokuden.com |
+| Kensscan | English | kensscan.com |
+| King of Shojo | English | kingofshojo.com |
+| Kissmanga.in | English | kissmanga.in |
+| KokoMangas | English | kokomangas.com |
+| KSGroupScans | English | ksgroupscans.com |
+| KuManga | Spanish | kumanga.com |
+| Lectormanga | Spanish | lector-mangas.lat |
+| LeerCapitulo | Spanish | leercapitulo.co |
+| LHTranslation | English | lhtranslation.net |
+| Lily Manga | English | lilymanga.net |
+| Lovesjane Scans | English | lovesjane.site |
+| Madara Scans | English | madarascans.net |
+| Manga Ball | 14 languages | mangaball.net |
+| Manga District | English | mangadistrict.com |
+| Manga Eclipse | English | mangaeclipse.com |
+| MangaCrazy | English | mangacrazy.net |
+| MangaDex | 16 languages | mangadex.org |
+| MangaDot | English | mangadot.net |
+| MangaFire | 7 languages | mangafire.to |
+| Mangaforfree.com | English | mangaforfree.com |
+| MangaForFree.net | English | mangaforfree.net |
+| Mangafree | English | mangafree.info |
+| MangaManiacs | English | mangamaniacs.org |
+| MangaOwl.io | English | mangaowl.io |
+| MangaPark.tv | English | mangapark.tv |
+| MangaRead.org | English | mangaread.org |
+| Mangasushi | English | mangasushi.org |
+| MangaTV | Spanish | mangatv.net |
+| Manhua Plus | English | manhuaplus.com |
+| Manhuanext | English | manhuanext.com |
+| Manhwa Reads | English | manhwareads.com |
+| ManhwaDen | English | manhwaden.com |
+| ManhwaShot | Spanish | manhwashot.lat |
+| ManhwaWeb | Spanish | manhwaweb.com |
+| Monopoly Scan | Spanish | monopolymanhua.com |
+| Mundo Manhwa | Spanish | mundomanhwa.com |
+| nHentai | English, Japanese, Chinese | nhentai.net |
+| nHentai Yaoi | English | nhentaiyaoi.com |
+| OctopusManga | English | octopusmanga.com |
+| Olympus Scanlation | Spanish | olympusxyz.com |
+| Orchisasia | English | orchisasia.org |
+| Paritehaber | English | paritehaber.com |
+| Petrotechsociety | English | petrotechsociety.org |
+| Ragnarok Scanlation | Spanish | ragnarokscanlation.org |
+| RichtoScan | Spanish | r1.richtoon.top |
+| RokariComics | English | rokaricomics.com |
+| Ruby Comics | English | rubycomics.net |
+| Scythe Scans | English | scythescans.com |
+| SeraphicDeviltry | English, Spanish | seraphic-deviltry.com |
+| ShadeManga | Spanish | shademanga.com |
+| Sleepy Translations | English | sleepytranslations.com |
+| Taurus Fansub | Spanish | lectortaurus.com |
+| Thunder Scans | English | en-thunderscans.com |
+| TmoManhwa | Spanish | tmomanhwa.com |
+| Toonizy | English | toonizy.com |
+| Top Manhua | English | mangatop.org |
+| TopComicPorno | Spanish | topcomicporno.com |
+| Uchuujin Projects | Spanish | uchuujinmangas.com |
+| UnderTranslations | Spanish | undertranslations.com |
+| Violet Scans | English | violetmanga.com |
+| WebtoonClub | English | webtoonclub.com |
+| WEBTOONS | 7 languages | webtoons.com |
+| Weeb Central | English | weebcentral.com |
+| YakshaComics | English | yakshacomics.com |
+| Yuri-Online | Spanish | yuri-online.com |
+| Zonatmo.to | Spanish | zonatmo.to |
+
+</details>
 
 ## Reporting a problem
 
@@ -136,6 +219,8 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 
 | Extension | Based on | What |
 |---|---|---|
+| Madara sites (theme) | [`lib-multisrc/madara`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/madara) | How the theme lists, finds chapters and pages; per-site paths and chapter modes |
+| MangaThemesia sites (theme) | [`lib-multisrc/mangathemesia`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangathemesia) | Search parameters, selectors and the reader script; per-site paths |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |

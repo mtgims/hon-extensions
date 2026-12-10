@@ -1,0 +1,17 @@
+[
+  {"file": "arenascans", "id": "com.arenascan", "name": "Arena Scans", "site": "https://arenascan.com", "languages": ["en"], "icon": "arenascans.png"},
+  {"file": "asterscans", "id": "com.asterscans", "name": "Aster Scans", "site": "https://asterscans.com", "languages": ["en"], "icon": "asterscans.png"},
+  {"file": "athreascans", "id": "com.athreascans", "name": "Athrea Scans", "site": "https://athreascans.com", "languages": ["en"], "icon": "athreascans.png"},
+  {"file": "erosscans", "id": "com.scythescans", "name": "Scythe Scans", "site": "https://scythescans.com", "languages": ["en"], "icon": "erosscans.png"},
+  {"file": "evascans", "id": "net.evascans", "name": "Eva Scans", "site": "https://evascans.net", "languages": ["en"], "path": "series", "icon": "evascans.png"},
+  {"file": "hentaideck", "id": "com.hentaideck", "name": "HentaiDeck", "site": "https://hentaideck.com", "languages": ["en"], "about": "Adult manga and doujinshi", "icon": "hentaideck.png"},
+  {"file": "hentaidesi", "id": "com.hentaidesi", "name": "Hentai Desi", "site": "https://hentaidesi.com", "languages": ["en"], "about": "Adult manga and doujinshi", "icon": "hentaidesi.png"},
+  {"file": "kingofshojo", "id": "com.kingofshojo", "name": "King of Shojo", "site": "https://kingofshojo.com", "languages": ["en"], "icon": "kingofshojo.png"},
+  {"file": "madarascans", "id": "net.madarascans", "name": "Madara Scans", "site": "https://madarascans.net", "languages": ["en"], "path": "series", "icon": "madarascans.png"},
+  {"file": "rokaricomics", "id": "com.rokaricomics", "name": "RokariComics", "site": "https://rokaricomics.com", "languages": ["en"], "icon": "rokaricomics.png"},
+  {"file": "thunderscans", "id": "com.en-thunderscans", "name": "Thunder Scans", "site": "https://en-thunderscans.com", "languages": ["en"], "path": "comics", "icon": "thunderscans.png"},
+  {"file": "violetscans", "id": "com.violetmanga", "name": "Violet Scans", "site": "https://violetmanga.com", "languages": ["en"], "path": "comics", "icon": "violetscans.png"},
+  {"file": "cerberusseries", "id": "com.legionscans", "name": "Cerberus Series", "site": "https://legionscans.com/wp", "languages": ["es"], "icon": "cerberusseries.png"},
+  {"file": "uchuujinprojects", "id": "com.uchuujinmangas", "name": "Uchuujin Projects", "site": "https://uchuujinmangas.com", "languages": ["es"], "icon": "uchuujinprojects.png"},
+  {"file": "undertranslations", "id": "com.undertranslations", "name": "UnderTranslations", "site": "https://undertranslations.com", "languages": ["es"], "icon": "undertranslations.png"}
+]

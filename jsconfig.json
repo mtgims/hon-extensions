@@ -1,4 +1,4 @@
 {
   "compilerOptions": { "checkJs": true, "strict": true, "lib": ["ES2023"], "target": "ES2023", "noEmit": true },
-  "include": ["src/*.js", "types/*.d.ts"]
+  "include": ["src/*.js", "src/themes/*.js", "types/*.d.ts"]
 }
