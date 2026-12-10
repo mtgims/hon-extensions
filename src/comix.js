@@ -1,11 +1,12 @@
 // @ts-check
-// Comix (comix.to), after Mihon's Comix extension (keiyoushi/extensions-source, src/en/comix).
+// Comix (comix.ws, formerly comix.to), after Mihon's Comix extension (keiyoushi/extensions-source, src/en/comix).
 // Its API wants every request signed with a key that only the site's own script gives out, in
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.1.2';
-const MIRRORS = ['comix.to', 'comix.ws'];
+const VERSION = '1.1.3';
+// comix.to now only sends people to these (its /user/domain-move page, December 2026).
+const MIRRORS = ['comix.ws', 'comix.li', 'comix.st'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const TYPES = ['manga', 'manhwa', 'manhua', 'other'];
 const STATUSES = [['releasing', 'Releasing'], ['finished', 'Finished'], ['on_hiatus', 'On hiatus'], ['discontinued', 'Discontinued'], ['not_yet_released', 'Not yet released']];
@@ -32,6 +33,7 @@ const CHAPTER_LIMIT = 100;
 const MASK_SIZE = 1024;
 const WAF_CHALLENGE = '/@waf/challenge';
 const WAF_COOKIE = 'waf_pass';
+const MOVED = '/user/domain-move';
 
 function site() {
   const m = String(host.settings.mirror || MIRRORS[0]);
@@ -259,6 +261,7 @@ async function forgetKey() {
 /** A page of the site, passing its check first when it sends us there. @param {string} url */
 async function sitePage(url, retried = false) {
   const r = await host.fetch(url, { headers: { Referer: site() + '/' } });
+  if (pathOf(r.url) === MOVED) throw host.error('site', 'Comix left ' + site().slice('https://'.length) + '. Pick another address in its settings.');
   if (pathOf(r.url) !== WAF_CHALLENGE) {
     if (r.status === 403) throw host.error('blocked', BLOCKED);
     if (!r.ok) throw host.error('site', 'Comix answered ' + r.status + '.');
@@ -270,7 +273,7 @@ async function sitePage(url, retried = false) {
 }
 
 // Cloudflare's block page, or the site's own refusal: nothing to pass, so say why.
-const BLOCKED = 'comix.to refuses connections from this network. That often happens with VPNs: try without one, or another server.';
+const BLOCKED = 'Comix refuses connections from this network. That often happens with VPNs: try without one, or another server.';
 
 async function passCheck() {
   await host.browser.check(site() + WAF_CHALLENGE, { cookies: [WAF_COOKIE] });
@@ -484,9 +487,9 @@ var extension = {
     version: VERSION,
     support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
-    description: 'Search, read and download manga, manhwa and manhua from comix.to, chapter by chapter. On Linux it needs WebKitGTK (webkit2gtk-4.1) for the browser page it reads its key from',
+    description: 'Search, read and download manga, manhwa and manhua from Comix, chapter by chapter. On Linux it needs WebKitGTK (webkit2gtk-4.1) for the browser page it reads its key from',
     icon: '@icon:comix.png',
-    site: 'https://comix.to/',
+    site: 'https://comix.ws/',
     languages: ['en'],
     hosts: MIRRORS,
     settings: [
@@ -502,12 +505,10 @@ var extension = {
     ],
     // As Mihon's extension paces it: 2 a second for the site's pages and API, 5 a second in all.
     rateLimits: [
-      { host: 'comix.to', requests: 2, seconds: 1, path: '^/(?!images/|assets/)' },
-      { host: 'comix.ws', requests: 2, seconds: 1, path: '^/(?!images/|assets/)' },
-      { host: 'comix.to', requests: 5, seconds: 1 },
-      { host: 'comix.ws', requests: 5, seconds: 1 },
+      ...MIRRORS.map((m) => ({ host: m, requests: 2, seconds: 1, path: '^/(?!images/|assets/)' })),
+      ...MIRRORS.map((m) => ({ host: m, requests: 5, seconds: 1 })),
     ],
-    links: [{ match: '^https?://(?:www\\.)?comix\\.(?:to|ws)/title/([a-z0-9]+)(?:-|/|$)', id: '$1' }],
+    links: [{ match: '^https?://(?:www\\.)?comix\\.(?:to|ws|li|st)/title/([a-z0-9]+)(?:-|/|$)', id: '$1' }],
     sorts: [
       { key: 'chapter_updated_at', label: 'Latest update' },
       { key: 'relevance', label: 'Relevance' },

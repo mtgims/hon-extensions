@@ -255,8 +255,8 @@ void main() {
       // Or pass it in your own browser and give its cookie and User-Agent.
       final pass = Platform.environment['HON_COMIX_PASS'], agent = Platform.environment['HON_COMIX_UA'];
       if (pass != null && agent != null) {
-        s.ext.addCookies('https://comix.to/', [{'name': 'waf_pass', 'value': pass, 'domain': 'comix.to', 'secure': true}]);
-        s.ext.setAgent('comix.to', agent);
+        s.ext.addCookies('https://comix.ws/', [{'name': 'waf_pass', 'value': pass, 'domain': 'comix.ws', 'secure': true}]);
+        s.ext.setAgent('comix.ws', agent);
       }
     });
 

@@ -19,7 +19,7 @@ void main() {
     ('exhentai.js', 'org.exhentai', 'ExHentai', 'https://exhentai.org/g/4375930/045c69beff/', '4375930/045c69beff'),
     ('mangadex.js', 'org.mangadex', 'MangaDex', 'https://mangadex.org/title/aa6c76f7-5f5f-46b6-a800-911145f81b9b/sono-bisque-doll',
         'aa6c76f7-5f5f-46b6-a800-911145f81b9b'),
-    ('comix.js', 'to.comix', 'Comix', 'https://comix.to/title/5r8qz-trapped-on-a-remote-island-with-the-male-leads', '5r8qz'),
+    ('comix.js', 'to.comix', 'Comix', 'https://comix.li/title/5r8qz-trapped-on-a-remote-island-with-the-male-leads', '5r8qz'),
     ('mangadot.js', 'net.mangadot', 'MangaDot', 'https://mangadot.net/manga/47', '47'),
     ('weebcentral.js', 'com.weebcentral', 'Weeb Central', 'https://weebcentral.com/series/01J76XYC2K8QWFZZRYYCZMN6EF/witch-hat-atelier',
         '01J76XYC2K8QWFZZRYYCZMN6EF'),
@@ -115,6 +115,8 @@ void main() {
     final links = LinkPatterns(m);
     expect(links.idFor('https://comix.ws/title/e1wlg-the-scandal-maker-has-returned/12-chapter-3'), 'e1wlg');
     expect(links.idFor('https://comix.to/browse'), isNull);
+    expect(links.idFor('https://comix.to/title/e1wlg-old-link'), 'e1wlg');
+    expect([for (final h in m['hosts'] as List) h], ['comix.ws', 'comix.li', 'comix.st']);
   });
 
   test('MangaDot leaves nothing out unless the user does, and says it checks browsers', () async {
