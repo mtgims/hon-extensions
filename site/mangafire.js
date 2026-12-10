@@ -1,9 +1,11 @@
 // @ts-check
 // MangaFire (mangafire.to), through the API its own pages use. Every API address carries a
-// signature its script makes (after Mihon's extension); Cloudflare checks every request, and
+// signature its script makes; Cloudflare checks every request, and
 // the site sometimes asks for its own picture captcha, which Hon shows.
+// The signature is based on Keiyoushi's MangaFire extension for Mihon
+// (https://github.com/keiyoushi/extensions-source, src/all/mangafire), Apache-2.0; rewritten for Hon.
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const SITE = 'https://mangafire.to';
 const LIMIT = 50;
 const LANGUAGES = [['en', 'English'], ['es', 'Español'], ['es-la', 'Español (Latinoamérica)'], ['fr', 'Français'], ['ja', '日本語'], ['pt', 'Português'], ['pt-br', 'Português (Brasil)']];

@@ -120,6 +120,33 @@ A key is made once with `dart run extension_engine:repo keygen <file>` from
 `../hon/packages/extension_engine`. Keep it private and backed up: an index signed with another
 key is refused by everyone who added the repo.
 
+## Thanks
+
+Many of these extensions stand on work by the maintainers and contributors of
+[Keiyoushi's extensions-source](https://github.com/keiyoushi/extensions-source)
+([contributors](https://github.com/keiyoushi/extensions-source/graphs/contributors)), and of
+Tachiyomi's extensions before it. They worked out how these sites behave and keep up with them
+as the sites change. Thank you.
+
+Hon's extensions are written in JavaScript for Hon, but two take more than ideas from theirs:
+
+- **Comix**: how the site key is read, how requests are signed and answers unscrambled, and the
+  filter ids. Based on [`src/en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix).
+- **MangaFire**: the request signature. Based on [`src/all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire).
+
+Those parts are based on code under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as each file's header says.
+
+Rate limits for sites that don't publish one follow theirs: Atsumaru
+([`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru)),
+Kagane ([`all/kagane`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/kagane)),
+KuManga ([`es/kumanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/kumanga)),
+LectorManga ([`es/lectormangalat`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/lectormangalat)),
+LeerCapitulo ([`es/leercapitulo`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/leercapitulo)),
+ShadeManga ([`es/shadowmanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/shadowmanga)),
+WEBTOONS ([`all/webtoons`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/webtoons)) and
+Weeb Central ([`en/weebcentral`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/weebcentral)).
+
 ## License
 
-GPL-3.0
+GPL-3.0. Parts based on Apache-2.0 code keep that license's notice (see Thanks).

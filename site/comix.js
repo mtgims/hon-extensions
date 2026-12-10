@@ -1,10 +1,12 @@
 // @ts-check
-// Comix (comix.ws, formerly comix.to), after Mihon's Comix extension (keiyoushi/extensions-source, src/en/comix).
+// Comix (comix.ws, formerly comix.to).
+// Based on Keiyoushi's Comix extension for Mihon (https://github.com/keiyoushi/extensions-source,
+// src/en/comix), Apache-2.0; rewritten in JavaScript for Hon.
 // Its API wants every request signed with a key that only the site's own script gives out, in
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.1.3';
+const VERSION = '1.1.4';
 // comix.to now only sends people to these (its /user/domain-move page, December 2026).
 const MIRRORS = ['comix.ws', 'comix.li', 'comix.st'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
