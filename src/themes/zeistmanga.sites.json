@@ -1,0 +1,6 @@
+[
+  {"file": "darkroomfansub", "id": "com.blogspot.lector-darkroomfansub", "name": "Dark Room Fansub", "site": "https://lector-darkroomfansub.blogspot.com", "languages": ["es"], "about": "Manga para adultos", "requests": 3},
+  {"file": "datgarscanlation", "id": "com.blogspot.datgarscanlation", "name": "Dat-Gar Scan", "site": "https://datgarscanlation.blogspot.com", "languages": ["es"], "about": "Manga"},
+  {"file": "jentranslation", "id": "com.blogspot.jentranslation11", "name": "JenTranslation", "site": "https://jentranslation11.blogspot.com", "languages": ["es"], "about": "Manga para adultos"},
+  {"file": "kokkokuteiscankt", "id": "com.blogspot.kokkokuteisukyankt", "name": "Kokkokutei Scan KT", "site": "https://kokkokuteisukyankt.blogspot.com", "languages": ["es"], "about": "Manga", "requests": 3}
+]

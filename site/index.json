@@ -185,6 +185,28 @@
       "sha256": "a2647c8d3da6ca0bf41af195cd867a5c23676e9d60dfc282223b7e10aaee34cd"
     },
     {
+      "id": "com.blogspot.lector-darkroomfansub",
+      "name": "Dark Room Fansub",
+      "version": "1.0.0",
+      "description": "Manga para adultos from lector-darkroomfansub.blogspot.com",
+      "languages": [
+        "es"
+      ],
+      "url": "darkroomfansub.js",
+      "sha256": "caad8bd4942ced74336c86963c86f96376ccb8024fe422b6662a7c0f59175983"
+    },
+    {
+      "id": "com.blogspot.datgarscanlation",
+      "name": "Dat-Gar Scan",
+      "version": "1.0.0",
+      "description": "Manga from datgarscanlation.blogspot.com",
+      "languages": [
+        "es"
+      ],
+      "url": "datgarscanlation.js",
+      "sha256": "87a198541633aa306fe4cafce335f6f987da967ff145247f2201d05062a81ad2"
+    },
+    {
       "id": "com.decadencescans.reader",
       "name": "Decadence Scans",
       "version": "1.0.0",
@@ -489,6 +511,17 @@
       "sha256": "6d650d475de3873f3332499d3b8880e3d57e1f72be4cc8c8ec898f02681d66a1"
     },
     {
+      "id": "com.blogspot.jentranslation11",
+      "name": "JenTranslation",
+      "version": "1.0.0",
+      "description": "Manga para adultos from jentranslation11.blogspot.com",
+      "languages": [
+        "es"
+      ],
+      "url": "jentranslation.js",
+      "sha256": "aa871148b12cae82935d871f80935d742d4f050adaccbf968c676abe72b6db9c"
+    },
+    {
       "id": "moe.kagane",
       "name": "Kagane",
       "version": "1.0.1",
@@ -574,6 +607,17 @@
       ],
       "url": "kissmangain.js",
       "sha256": "aa69549944790b50b764fd55c4830d185f3bd5f8b80513a3588e9d530ef56992"
+    },
+    {
+      "id": "com.blogspot.kokkokuteisukyankt",
+      "name": "Kokkokutei Scan KT",
+      "version": "1.0.0",
+      "description": "Manga from kokkokuteisukyankt.blogspot.com",
+      "languages": [
+        "es"
+      ],
+      "url": "kokkokuteiscankt.js",
+      "sha256": "2f65e82a4cd6a5a5434612cecb456afa1d89c1beaed204bf428141d8b1f288ed"
     },
     {
       "id": "com.ksgroupscans",
