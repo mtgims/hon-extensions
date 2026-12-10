@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-153 extensions.
+155 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -50,6 +50,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Dark Room Fansub | Spanish | lector-darkroomfansub.blogspot.com |
 | Dat-Gar Scan | Spanish | datgarscanlation.blogspot.com |
 | Decadence Scans | English | reader.decadencescans.com |
+| DoujinHentai | Spanish | doujinhentai.net |
 | DoujinsHell | Spanish | doujinshell.net |
 | E-Hentai | many | e-hentai.org |
 | Eris Scans | English | erisscans.com |
@@ -166,6 +167,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Taurus Fansub | Spanish | lectortaurus.com |
 | Thunder Scans | English | en-thunderscans.com |
 | TimelessToons | English | timelesstoons.net |
+| TMOHentai (unoriginal) | Spanish | tmohentai.app |
 | TmoManhwa | Spanish | tmomanhwa.com |
 | Toonizy | English | toonizy.com |
 | Top Manhua | English | mangatop.org |
