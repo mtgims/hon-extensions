@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-146 extensions.
+147 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -88,6 +88,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | KuManga | Spanish | kumanga.com |
 | Kun Manga Online | English | kunmanga.online |
 | KunManga.co.uk | English | kunmanga.co.uk |
+| Lector Asteria | Spanish | visor.chifa-tong.online |
 | Lectormanga | Spanish | lector-mangas.lat |
 | LeerCapitulo | Spanish | leercapitulo.co |
 | LHTranslation | English | lhtranslation.net |
@@ -272,6 +273,7 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | ZinManga sites (on the Madara theme) | [`lib-multisrc/zinmangaart`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/zinmangaart) | The chapter API |
 | ZeistManga sites (theme) | [`lib-multisrc/zeistmanga`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/zeistmanga) | Where each Blogger site names its chapter feed |
 | HeanCMS sites (theme) | [`lib-multisrc/heancms`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/heancms) | The API's endpoints and which chapters are paid |
+| MoonlightTL sites (theme) | [`lib-multisrc/moonlighttl`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/moonlighttl) | The API's endpoints |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |

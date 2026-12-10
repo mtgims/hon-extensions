@@ -692,6 +692,17 @@
       "sha256": "561903f30a905bf4e30d938bb08e4b68a531e975e4058b0f4fba96f1a2a451af"
     },
     {
+      "id": "online.chifa-tong.visor",
+      "name": "Lector Asteria",
+      "version": "1.0.0",
+      "description": "Manhwa and manhua in Spanish from visor.chifa-tong.online",
+      "languages": [
+        "es"
+      ],
+      "url": "lectorasteria.js",
+      "sha256": "a02409818e0f3a81eaadd297b301b68bd5c25586d59a4ad475c1de58c26ad16b"
+    },
+    {
       "id": "lat.lector-mangas",
       "name": "Lectormanga",
       "version": "1.0.0",
