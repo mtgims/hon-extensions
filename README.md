@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-165 extensions.
+166 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -162,6 +162,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Petrotechsociety | English | petrotechsociety.org |
 | Qi Scans | English | qimanga.com |
 | Ragnarok Scanlation | Spanish | ragnarokscanlation.org |
+| ReadComicsOnline.lol | English | readcomicsonline.lol |
 | RichtoScan | Spanish | r1.richtoon.top |
 | Ritto | Spanish | ritto.cc |
 | RokariComics | English | rokaricomics.com |
