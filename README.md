@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-157 extensions.
+158 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -165,6 +165,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | SeraphicDeviltry | English, Spanish | seraphic-deviltry.com |
 | ShadeManga | Spanish | shademanga.com |
 | Siren Scans | English | sirenscans.net |
+| SkyMangas | Spanish | skymangas.com |
 | Sleepy Translations | English | sleepytranslations.com |
 | Taurus Fansub | Spanish | lectortaurus.com |
 | Thunder Scans | English | en-thunderscans.com |
