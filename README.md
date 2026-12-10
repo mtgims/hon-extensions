@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-150 extensions.
+151 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -153,6 +153,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Ragnarok Scanlation | Spanish | ragnarokscanlation.org |
 | RichtoScan | Spanish | r1.richtoon.top |
 | RokariComics | English | rokaricomics.com |
+| Rolia Scan | English | roliascan.com |
 | Ruby Comics | English | rubycomics.net |
 | Sana Scans | English | sanascans.com |
 | Scythe Scans | English | scythescans.com |
@@ -279,6 +280,7 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | MoonlightTL sites (theme) | [`lib-multisrc/moonlighttl`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/moonlighttl) | The API's endpoints |
 | EZManhwa sites (theme) | [`lib-multisrc/ezmanhwa`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/ezmanhwa) | Each site's API and its endpoints |
 | MangaBox sites (theme) | [`lib-multisrc/mangabox`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangabox) | The search, genre and chapter-list URLs, and where page lists are |
+| MangaTaro sites (theme) | [`lib-multisrc/mangataro`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangataro) | The list, chapter and page endpoints, and the chapter list's token |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |
