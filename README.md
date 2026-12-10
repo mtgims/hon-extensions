@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-142 extensions.
+144 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -91,6 +91,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | LHTranslation | English | lhtranslation.net |
 | Lily Manga | English | lilymanga.net |
 | Lovesjane Scans | English | lovesjane.site |
+| Lua Scans | English | luacomic.org |
 | Luna Toons | English | lunatoons.net |
 | Madara Scans | English | madarascans.net |
 | Magus Manga | English | magustoon.org |
@@ -137,6 +138,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Nyx Scans | English | nyxscans.com |
 | OctopusManga | English | octopusmanga.com |
 | Olympus Scanlation | Spanish | olympusxyz.com |
+| Omega Scans | English | omegascans.org |
 | OneManga.info | English | onemanga.info |
 | Orchisasia | English | orchisasia.org |
 | Orion Scans | English | orion-scans.com |
@@ -267,6 +269,7 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | YiiMadara sites (theme) | [`lib-multisrc/yiimadara`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/yiimadara) | Where each site keeps its lists, chapters and pages |
 | ZinManga sites (on the Madara theme) | [`lib-multisrc/zinmangaart`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/zinmangaart) | The chapter API |
 | ZeistManga sites (theme) | [`lib-multisrc/zeistmanga`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/zeistmanga) | Where each Blogger site names its chapter feed |
+| HeanCMS sites (theme) | [`lib-multisrc/heancms`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/heancms) | The API's endpoints and which chapters are paid |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |

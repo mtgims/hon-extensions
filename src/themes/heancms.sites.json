@@ -1,0 +1,4 @@
+[
+  {"file": "omegascans", "id": "org.omegascans", "name": "Omega Scans", "site": "https://omegascans.org", "languages": ["en"], "about": "Adult manhwa", "requests": 1, "icon": "omegascans.png"},
+  {"file": "luascans", "id": "org.luacomic", "name": "Lua Scans", "site": "https://luacomic.org", "languages": ["en"], "icon": "luascans.png"}
+]
