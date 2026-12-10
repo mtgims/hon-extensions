@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-166 extensions.
+167 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -45,6 +45,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | CartoonPorn | English | cartoonporn.to |
 | Cerberus Series | Spanish | legionscans.com |
 | ClanManhwa | English | clanmanhwa.com |
+| ComicHubFree | English | comichubfree.com |
 | Comix | English | comix.ws |
 | Cucumber Manga | English | cucumbermanga.com |
 | Danke fürs Lesen | English | danke.moe |
