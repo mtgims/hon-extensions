@@ -149,6 +149,19 @@ const imgFields = (sel) => ({
 /** A blank query, for self-tests. @param {Partial<Hon.Query>} [q] @returns {Hon.Query} */
 const query = (q) => ({ text: '', include: [], exclude: [], sort: '', feed: '', minPages: 0, maxPages: 0, filters: {}, ...q });
 
+/**
+ * Some sites pin a chapter on top of their list: put chapters in number order when the list goes
+ * back by more than a chapter, but leave small steps back (5.4, then 5.11) as the site has them.
+ * @param {Hon.Chapter[]} out oldest first
+ */
+function readingOrder(out) {
+  const numbered = out.filter((ch) => ch.number != null);
+  const jumpsBack = numbered.some((ch, i) => i > 0 && /** @type {number} */ (ch.number) < /** @type {number} */ (numbered[i - 1].number) - 1);
+  if (!jumpsBack || numbered.length < out.length * 0.9) return;
+  const at = new Map(out.map((ch, i) => [ch, i]));
+  out.sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity) || /** @type {number} */ (at.get(a)) - /** @type {number} */ (at.get(b)));
+}
+
 // @ts-check
 // The MangaHub family: one GraphQL API (<site>/graphql) serving several catalogues, each site
 // showing one (x: m01, mf01…). Each site is a line in mangahub.sites.json. Built with what

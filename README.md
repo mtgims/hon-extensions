@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-118 extensions.
+128 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -35,6 +35,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | AP Comics | English | apcomics.org |
 | ApollComics | Spanish | apollcomics.es |
 | Arena Scans | English | arenascan.com |
+| Asmodeus Scans | English | asmotoon.com |
 | Aster Scans | English | asterscans.com |
 | Athrea Scans | English | athreascans.com |
 | Atsumaru | English | atsu.moe |
@@ -47,10 +48,12 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Decadence Scans | English | reader.decadencescans.com |
 | DoujinsHell | Spanish | doujinshell.net |
 | E-Hentai | many | e-hentai.org |
+| Eris Scans | English | erisscans.com |
 | Eva Scans | English | evascans.net |
 | ExHentai | many | exhentai.org |
 | Fastest Manga | English | fastestmanga.com |
 | GEDE Comix | English | gedecomix.com |
+| Genz Toons | English | genztoons.net |
 | Grabber Zone | English | grabber.zone |
 | Hades no Fansub | Spanish | lectorhades.latamtoon.com |
 | HeavenManga | Spanish | heavenmanga.com |
@@ -70,6 +73,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Kagane | 17 languages | kagane.moe |
 | Kazoku Den | Spanish | kazokuden.com |
 | Kensscan | English | kensscan.com |
+| Kewn Scans | English | kewnscans.org |
 | King of Shojo | English | kingofshojo.com |
 | Kissmanga.in | English | kissmanga.in |
 | KokoMangas | English | kokomangas.com |
@@ -80,6 +84,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | LHTranslation | English | lhtranslation.net |
 | Lily Manga | English | lilymanga.net |
 | Lovesjane Scans | English | lovesjane.site |
+| Luna Toons | English | lunatoons.net |
 | Madara Scans | English | madarascans.net |
 | Magus Manga | English | magustoon.org |
 | Manga Ball | 14 languages | mangaball.net |
@@ -111,10 +116,12 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | ManhwaDen | English | manhwaden.com |
 | ManhwaShot | Spanish | manhwashot.lat |
 | ManhwaWeb | Spanish | manhwaweb.com |
+| Mist Scans | English | mistscans.to |
 | Monopoly Scan | Spanish | monopolymanhua.com |
 | Mundo Manhwa | Spanish | mundomanhwa.com |
 | nHentai | English, Japanese, Chinese | nhentai.net |
 | nHentai Yaoi | English | nhentaiyaoi.com |
+| Nyanu Kafe | English | nyanukafe.com |
 | Nyx Scans | English | nyxscans.com |
 | OctopusManga | English | octopusmanga.com |
 | Olympus Scanlation | Spanish | olympusxyz.com |
@@ -131,9 +138,11 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Scythe Scans | English | scythescans.com |
 | SeraphicDeviltry | English, Spanish | seraphic-deviltry.com |
 | ShadeManga | Spanish | shademanga.com |
+| Siren Scans | English | sirenscans.net |
 | Sleepy Translations | English | sleepytranslations.com |
 | Taurus Fansub | Spanish | lectortaurus.com |
 | Thunder Scans | English | en-thunderscans.com |
+| TimelessToons | English | timelesstoons.net |
 | TmoManhwa | Spanish | tmomanhwa.com |
 | Toonizy | English | toonizy.com |
 | Top Manhua | English | mangatop.org |
@@ -145,6 +154,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | WebtoonClub | English | webtoonclub.com |
 | WEBTOONS | 7 languages | webtoons.com |
 | Weeb Central | English | weebcentral.com |
+| Writer Scans | English | writerscans.com |
 | YakshaComics | English | yakshacomics.com |
 | Yuri-Online | Spanish | yuri-online.com |
 | Zonatmo.to | Spanish | zonatmo.to |
@@ -239,6 +249,7 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | MangaThemesia sites (theme) | [`lib-multisrc/mangathemesia`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangathemesia) | Search parameters, selectors and the reader script; per-site paths |
 | Iken sites (theme) | [`lib-multisrc/iken`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/iken) | The API's endpoints and what marks a chapter locked |
 | MangaHub sites (theme) | [`lib-multisrc/mangahub`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangahub) | The GraphQL queries, the access key and how page lists are decrypted |
+| Keyoapp sites (themes) | [`lib-multisrc/keyoapp`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/keyoapp) | Where both versions keep series, chapters and pages, and the page CDN |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |

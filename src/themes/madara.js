@@ -267,14 +267,7 @@ function madara(c) {
       });
     }
     out.reverse();
-    // Some sites pin a chapter on top of the list: put chapters in number order when the site's
-    // order goes back by more than a chapter, but leave small steps back (5.4, then 5.11) alone.
-    const numbered = out.filter((ch) => ch.number != null);
-    const jumpsBack = numbered.some((ch, i) => i > 0 && /** @type {number} */ (ch.number) < /** @type {number} */ (numbered[i - 1].number) - 1);
-    if (jumpsBack && numbered.length >= out.length * 0.9) {
-      const at = new Map(out.map((ch, i) => [ch, i]));
-      out.sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity) || /** @type {number} */ (at.get(a)) - /** @type {number} */ (at.get(b)));
-    }
+    readingOrder(out);
     return out;
   }
 

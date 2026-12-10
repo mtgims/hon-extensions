@@ -1,0 +1,8 @@
+[
+  {"file": "asmotoon", "id": "com.asmotoon", "name": "Asmodeus Scans", "site": "https://asmotoon.com", "languages": ["en"], "icon": "asmotoon.png"},
+  {"file": "genztoons", "id": "net.genztoons", "name": "Genz Toons", "site": "https://genztoons.net", "languages": ["en"], "icon": "genztoons.png"},
+  {"file": "lunatoons", "id": "net.lunatoons", "name": "Luna Toons", "site": "https://lunatoons.net", "languages": ["en"], "about": "Adult manhwa", "icon": "lunatoons.png"},
+  {"file": "mistscans", "id": "to.mistscans", "name": "Mist Scans", "site": "https://mistscans.to", "languages": ["en"], "icon": "mistscans.png"},
+  {"file": "sirenscans", "id": "net.sirenscans", "name": "Siren Scans", "site": "https://sirenscans.net", "languages": ["en"], "icon": "sirenscans.png"},
+  {"file": "timelesstoons", "id": "net.timelesstoons", "name": "TimelessToons", "site": "https://timelesstoons.net", "languages": ["en"], "icon": "timelesstoons.png"}
+]

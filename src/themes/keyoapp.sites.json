@@ -1,0 +1,6 @@
+[
+  {"file": "erisscans", "id": "com.erisscans", "name": "Eris Scans", "site": "https://erisscans.com", "languages": ["en"], "about": "Adult manhwa", "icon": "erisscans.png"},
+  {"file": "kewnscans", "id": "org.kewnscans", "name": "Kewn Scans", "site": "https://kewnscans.org", "languages": ["en"], "icon": "kewnscans.png"},
+  {"file": "nyanukafe", "id": "com.nyanukafe", "name": "Nyanu Kafe", "site": "https://nyanukafe.com", "languages": ["en"], "icon": "nyanukafe.png"},
+  {"file": "writerscans", "id": "com.writerscans", "name": "Writer Scans", "site": "https://writerscans.com", "languages": ["en"], "icon": "writerscans.png"}
+]
