@@ -206,6 +206,17 @@ Use Report a problem on the extension's page in Hon, or [open an issue](../../is
 Say which extension and version, and what you were doing. Every extension is also checked
 daily, and an issue is opened by itself when one stops working.
 
+To ask for a site that isn't here, use [A new source](../../issues/new?template=new-source.yml).
+Problems in Hon itself go to [Hon's issues](https://github.com/mtgims/Hon/issues/new/choose), and
+security problems are reported privately ([SECURITY.md](SECURITY.md)).
+
+## Contributing
+
+New sources and fixes are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules every
+extension follows (nothing hidden, the site's real icon, its rate limits respected, no
+recordings in commits) and what a pull request needs. Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
+
 ## Writing an extension
 
 Extensions are single JavaScript files run in Hon's sandbox. The protocol is described in Hon's
