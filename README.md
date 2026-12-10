@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-159 extensions.
+160 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -59,6 +59,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | ExHentai | many | exhentai.org |
 | EZmanga | English | ezmanga.org |
 | Fastest Manga | English | fastestmanga.com |
+| Flame Comics | English | flamecomics.xyz |
 | GEDE Comix | English | gedecomix.com |
 | Genz Toons | English | genztoons.net |
 | Grabber Zone | English | grabber.zone |
