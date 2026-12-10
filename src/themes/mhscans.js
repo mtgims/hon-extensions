@@ -65,7 +65,7 @@ function mhscans(c) {
       site: SITE + '/',
       languages: c.languages,
       hosts: [BARE],
-      rateLimits: [{ host: BARE, requests: 1, seconds: 2, path: '^/(?!uploads/|wp-content/)' }],
+      rateLimits: [{ host: BARE, requests: 3, seconds: 1, path: '^/(?!uploads/|wp-content/)' }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/comics/([^/?#]+)', id: '$1' }],
       sorts: [
         { key: 'updated', label: 'Latest update' },
@@ -125,23 +125,24 @@ function mhscans(c) {
       /** @type {Hon.Chapter[]} */
       const chapters = [];
       const XHR = { 'X-Requested-With': 'XMLHttpRequest', Referer: url };
-      let pages = 1;
-      for (let page = 1; page <= pages && page <= 100; page++) {
-        const cr = await get(url + '/chapters', { page }, XHR);
-        if (page === 1) pages = Number(cr.headers['x-pages'] || 1) || 1;
-        for (const row of await cr.select('a[data-chapter-num]', { href: '@href', num: '@data-chapter-num', label: '@data-chapter-label', name: '[data-cl-title]', date: '[data-cl-title] + div > span' })) {
-          const name = clean(row.name || row.label);
-          const free = /\/leer\/([^/?#]+)/.exec(String(row.href || ''))?.[1];
-          const n = Number(row.num);
-          chapters.push({
-            id: free || 'locked-' + row.num,
-            title: free ? name : 'Locked: ' + name,
-            number: Number.isFinite(n) ? n : chapterNumber(name, ''),
-            posted: parseDate(row.date, 'mdy'),
-            language: c.languages[0],
-          });
-        }
-      }
+      /** @param {ExtensionHost.Response} cr @returns {Promise<Hon.Chapter[]>} */
+      const rowsOf = async (cr) => (await cr.select('a[data-chapter-num]', { href: '@href', num: '@data-chapter-num', label: '@data-chapter-label', name: '[data-cl-title]', date: '[data-cl-title] + div > span' })).map((row) => {
+        const name = clean(row.name || row.label);
+        const free = /\/leer\/([^/?#]+)/.exec(String(row.href || ''))?.[1];
+        const n = Number(row.num);
+        return {
+          id: free || 'locked-' + row.num,
+          title: free ? name : 'Locked: ' + name,
+          number: Number.isFinite(n) ? n : chapterNumber(name, ''),
+          posted: parseDate(row.date, 'mdy'),
+          language: c.languages[0],
+        };
+      });
+      const first = await get(url + '/chapters', { page: 1 }, XHR);
+      const pages = Math.min(100, Number(first.headers['x-pages'] || 1) || 1);
+      chapters.push(...await rowsOf(first));
+      const rest = await Promise.all(Array.from({ length: pages - 1 }, async (_, i) => rowsOf(await get(url + '/chapters', { page: i + 2 }, XHR))));
+      for (const list of rest) chapters.push(...list);
       chapters.sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
       return {
         id,
