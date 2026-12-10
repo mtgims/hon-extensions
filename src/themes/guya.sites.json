@@ -1,0 +1,4 @@
+[
+  {"file": "dankefurslesen", "id": "moe.danke", "name": "Danke fürs Lesen", "site": "https://danke.moe", "languages": ["en"], "icon": "dankefurslesen.png"},
+  {"file": "hachirumi", "id": "com.hachirumi", "name": "Hachirumi", "site": "https://hachirumi.com", "languages": ["en"], "icon": "hachirumi.png"}
+]

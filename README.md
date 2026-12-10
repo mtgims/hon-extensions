@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-144 extensions.
+146 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -46,6 +46,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | ClanManhwa | English | clanmanhwa.com |
 | Comix | English | comix.ws |
 | Cucumber Manga | English | cucumbermanga.com |
+| Danke fürs Lesen | English | danke.moe |
 | Dark Room Fansub | Spanish | lector-darkroomfansub.blogspot.com |
 | Dat-Gar Scan | Spanish | datgarscanlation.blogspot.com |
 | Decadence Scans | English | reader.decadencescans.com |
@@ -58,6 +59,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | GEDE Comix | English | gedecomix.com |
 | Genz Toons | English | genztoons.net |
 | Grabber Zone | English | grabber.zone |
+| Hachirumi | English | hachirumi.com |
 | Hades no Fansub | Spanish | lectorhades.latamtoon.com |
 | HeavenManga | Spanish | heavenmanga.com |
 | Hentai Desi | English | hentaidesi.com |
