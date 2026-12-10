@@ -296,6 +296,18 @@
       "sha256": "93e7d93ae8a5f82ad82efae58e58c1e9e3f76f2b5ca53e81681b7f641ef2d88d"
     },
     {
+      "id": "org.ezmanga",
+      "name": "EZmanga",
+      "version": "1.0.0",
+      "description": "Manhwa and manhua from ezmanga.org",
+      "languages": [
+        "en"
+      ],
+      "icon": "data:image/webp;base64,UklGRtwDAABXRUJQVlA4INADAACQFgCdASpgAGAAPlEmkEYjoiGhJlJI0HAKCWMA1AgzbK4wB4ifSA8x/6zdRT0AP2j6wD0APKq/ar4If2i/Zb2ls1L/qvVN6Gv017JZUf8t8wG8Z/iB8FviA5AbItqjl9/87yffQ/++9wb+R/0z/eerv64PRA/TNgAYfl0ZUPgvVS1vpb1umkehfK47aCzB0AP506jWcKai9d4usBRaB7TDTYUQR29ze+pz0Pzf0SOL4eLx/mjlgyEu9pLtigAA/v4198CUKAAAff6lBcRxnBbv6+FaHrG/JQuB7QNP9vgE+JcweFkRkAXzv6v9s2ApvXFktxK4g6p5n7haJdpRexr10kOriQ/6KlBB1HGDjuFcgt6N/4qhVXZMG1wevDNJJEMhN/ejHnPXYP+XyeCpn/U8Yu4Eq3EufFn9Mg64CMDfylEVe8rua0HfOY5N7bSjPXr8avaVaxcSCQgoPwNpxsQW06Y5XmuABIf67JqPvxz8xINnPux/mi8gfXbHdoFft73O8AOW/JWJIjef8L2afz2CCoHLUF85nk0kS9Dl5pC+M1Kq845AbuhxmVOdKVDLar/Ay/IwsL5gkZisc07nhObg5ip8xbYIfU0xatFVYn0lxfQTkZDrT0i6/bfTCfBvpS4G4p+/VRpFoIfTr/zQAcYgVV1G7pFl3kkau6erDukuTEWQvjx+MKyqyktTgNirkzh0HV+uZUalhlSZhqmXJZvx//IPWvk0g8AJgv4zv91sUnGBCOKKO35tqY82H+A/Vi1R/K5+umbBC5fLR0bUt3Pwd5DI+z2Ed0Do0wQJbMjxtD0L/eK+iN5bl1+vcmj4y38APR5kGf/2nMBoU70eDC4KgpP4Ifl9p9tYdH8JPMfdMPmK2/9P3hOU8/89/qQ5rqMBPnrQSRfSDs6IEd1dcmK751UTfP+nWiVgixRuqphmmpyq9hBofyS6yWOD6GH9G7kfWYm0nSkcNVU5vavBKer07kVQOhkwLod/0U7kWexJcQ8WKO6thmd1HhD5Ii1S4kbXU7IhkOh6AN/X66xYTVSRRtgO0YRJYargaxlL1QCJP1goZx64UmqjGw/UzlHA7KgdQFQWLFnRKvpgukT273066Hi9vSyP1wwziA8AG69WM/2C/z3Fc5rz+cTYkSwNX7dYlDZ2sk/dTuoXM1ZCXr5Pec2LUdnzG1qRV4VWdk1v4oZBEhSH5CCvu8SUvF/di6v/e1vUvUbRSzYJryCGOu9NZLviKt++PAskjWsyj2jMcCKogYiR4rwa7G+I/FJ04ccFy5gqomy95xAUXsoAAAAA",
+      "url": "ezmanga.js",
+      "sha256": "c3ffd2106065f75449fe4864fd15f1d2294de3c5b7f681477179318150455275"
+    },
+    {
       "id": "com.fastestmanga",
       "name": "Fastest Manga",
       "version": "1.0.0",
@@ -1442,6 +1454,18 @@
       "icon": "data:image/webp;base64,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",
       "url": "petrotechsociety.js",
       "sha256": "c753b857189b8c1608b0089d9b7c9d30388cd693d3d4306088d2dbfe25cf3496"
+    },
+    {
+      "id": "com.qimanga",
+      "name": "Qi Scans",
+      "version": "1.0.0",
+      "description": "Manhwa and manhua from qimanga.com",
+      "languages": [
+        "en"
+      ],
+      "icon": "data:image/webp;base64,UklGRjADAABXRUJQVlA4ICQDAABwEQCdASpgAGAAPlEmkUWjoiGUC4yYOAUEsoA74hQrwOABtgPMB+pvUA8mb1Rv8B7AHoAdJVMhvxmzN3u/4POU/4reB4AdxV/lOQzjS9DPP+9PewIRFXDGrze5iEHpvONAe0VOQsjVrdtxLoCohXVJETqpJgMOI/eo3RNnOSmF//qmOuDrPYnMaPtZHq/M2EFeb3coAP79GZZ0jgA655VGr50LpiUAu2kf/5bkAyowaa9Jw8YeXFzYZh8qL+Xi6NTE6b3P0fn9bH8xwJcOsRmZt52cVlIN6z2IOK5bMFni9ksvr5PP4+VK6HOQiFmh+0HLqGKQvL4G9c/kJq1xiZGN7ik/3lPSyyfK2aFz3snO8ywO4epQU77Zdicum/q+br1jfPlK/9SXe32VK1cqJctaUls69d/PVpQK5nLjBZzvZSLR2Hg/J4/H0gVMgy8bn91jbP8Y8rNIYPDqvxB1CGlCGsgWhe4F2kAbR7GbjF1S7tjEboc/7NMWcO3G577hhSy8LujP4bxDrwQhXMRzx3+maJQWuHY8nZMtwb311hdljcXify1fBC3Zfmmpk7itmMoaF3qrSKce5uv3+jUhoZIQMKR/5tSFc4OD6ToWFb8hoIslIwWPr9DcXFH4HPNqJiE7JmS3wMgx1cj70VGZQ0asTEBXFz9uzmb9jrrq0XSioNG+oJ+huziCCXNdUlBnBKYXQps4U/Wa8q1AsRWXf1mIU1dpIRQKELyHM2hsHvM3XUkjI/9+5Hq/97CYLhePv9fHWa2QdPBEJl9YLP+YP/OP6DIf1Xupd/WYmrh1epf7/gquu3Us8JgoEdlWAnq2uMl8VG6utdUPUYuG11CBV2xmRi0fCwG6gveFxfKy/G4Xc9igOcZv1VsO5gRMF1G7VvPzLsHfV+f+ceZmH+tThgYLAcrIN5D8iXtcJtvENpViVh0zRi1z4tdkJwEkVdpcv8XHSmN7OaTG8FPVX7IUU9rS8Tc+OXq7n+n/GrL5v7kJvB92MBB9FPpsscd1ELRHL5VWYVNRTiWOOiYD5gPy+n/FWqX6rxZHZ1orUmlqMBMfwAAAAAA=",
+      "url": "qiscans.js",
+      "sha256": "c5de91542d256dc3b60e75a924563c8c1e4a06f71392d86f559d0c254cd518b0"
     },
     {
       "id": "org.ragnarokscanlation",
