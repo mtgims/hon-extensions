@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-160 extensions.
+161 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -37,6 +37,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Arena Scans | English | arenascan.com |
 | Asmodeus Scans | English | asmotoon.com |
 | Aster Scans | English | asterscans.com |
+| Asura Scans | English | asurascans.com |
 | Athrea Scans | English | athreascans.com |
 | Atsumaru | English | atsu.moe |
 | BaeToon | English | baetoon.com |
