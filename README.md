@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-156 extensions.
+157 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -156,6 +156,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Qi Scans | English | qimanga.com |
 | Ragnarok Scanlation | Spanish | ragnarokscanlation.org |
 | RichtoScan | Spanish | r1.richtoon.top |
+| Ritto | Spanish | ritto.cc |
 | RokariComics | English | rokaricomics.com |
 | Rolia Scan | English | roliascan.com |
 | Ruby Comics | English | rubycomics.net |

@@ -1551,6 +1551,18 @@
       "sha256": "25318f3547ede95280ba1a4fb690eb45e05e00da674c1772926cc89202d16a20"
     },
     {
+      "id": "cc.ritto",
+      "name": "Ritto",
+      "version": "1.0.0",
+      "description": "Manga, manhwa and manhua in Spanish from ritto.cc",
+      "languages": [
+        "es"
+      ],
+      "icon": "data:image/webp;base64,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",
+      "url": "ritto.js",
+      "sha256": "27427dd1efd265224daef1e51301138bf2011a4bc0c0f30961fe2dc208ff9c35"
+    },
+    {
       "id": "com.rokaricomics",
       "name": "RokariComics",
       "version": "1.0.0",
