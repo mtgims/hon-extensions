@@ -128,24 +128,26 @@ Many of these extensions stand on work by the maintainers and contributors of
 Tachiyomi's extensions before it. They worked out how these sites behave and keep up with them
 as the sites change. Thank you.
 
-Hon's extensions are written in JavaScript for Hon, but two take more than ideas from theirs:
+Hon's extensions are written in JavaScript for Hon. Where one is based on their code, its
+header says so; that code is under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-- **Comix**: how the site key is read, how requests are signed and answers unscrambled, and the
-  filter ids. Based on [`src/en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix).
-- **MangaFire**: the request signature. Based on [`src/all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire).
+<details>
+<summary>What comes from where</summary>
 
-Those parts are based on code under the
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as each file's header says.
+| Extension | Based on | What |
+|---|---|---|
+| Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
+| MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
+| Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |
+| Kagane | [`all/kagane`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/kagane) | Rate limit |
+| KuManga | [`es/kumanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/kumanga) | Rate limit |
+| LectorManga | [`es/lectormangalat`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/lectormangalat) | Rate limit |
+| LeerCapitulo | [`es/leercapitulo`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/leercapitulo) | Rate limit |
+| ShadeManga | [`es/shadowmanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/shadowmanga) | Rate limit |
+| WEBTOONS | [`all/webtoons`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/webtoons) | Rate limit |
+| Weeb Central | [`en/weebcentral`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/weebcentral) | Rate limit |
 
-Rate limits for sites that don't publish one follow theirs: Atsumaru
-([`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru)),
-Kagane ([`all/kagane`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/kagane)),
-KuManga ([`es/kumanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/kumanga)),
-LectorManga ([`es/lectormangalat`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/lectormangalat)),
-LeerCapitulo ([`es/leercapitulo`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/leercapitulo)),
-ShadeManga ([`es/shadowmanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/shadowmanga)),
-WEBTOONS ([`all/webtoons`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/webtoons)) and
-Weeb Central ([`en/weebcentral`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/weebcentral)).
+</details>
 
 ## License
 
