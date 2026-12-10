@@ -1083,6 +1083,18 @@
       "sha256": "0ec2585b51bef3e2c68f03dd48bfb6cf7d8015c4d5500083d70339e4d9054735"
     },
     {
+      "id": "com.mangakatana",
+      "name": "MangaKatana",
+      "version": "1.0.0",
+      "description": "Manga, manhwa and manhua in English from mangakatana.com",
+      "languages": [
+        "en"
+      ],
+      "icon": "data:image/webp;base64,UklGRv4BAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSDwAAAABYFNr25L3FzwFQehGAgp4BGqw08E3d+ZfJqaImIBP+7eo0yvEhBZYI6ICgFpECSC4REw+4vUTOkbf7x1WUDggnAEAAPAHAJ0BKiAAIAA+TRyMRCKhoRv6rAAoBMS2AE6Zcbgb0D8cqmi7Z7gDeAN4mJUb40PoNWPIqPyrdpe01kVgA2C0U9z/O3xOgAD8xmaJjhUNxXtg/vkuZ2tQX+a8/+BZ9Nizv5IFbmsf/Ir4f+DHsBr/frO+Z//qmcq5akyC3R+rVchtYX830R5bf/4Ut3YCtA/msh/F/rkFgM8U//10U6cE5t/PmiX4gJHvf/JN5lrPxN71gLhPrn+3SmVm9IbILDhwEhqbaSCX4TxLiroD0junk2OYEfNar1D9acDAm895EGTdaqkf7TZot6/zs6Qm3Lyw7I3G/HZA4Q3YP1c4ZtJhnPYf7xeCitG+8hsxK9XqD+i/0cVdQ6wQ3uP/7/l88xt5PPWMd/5vPZerBzk4bnG19b9U9Hwia9BT8UN4fEOIsPZpNkrL/AzZtPki48Ziu+zqcE9GWExXlynf4tTnz/8Bu4IBwoyWrXSlEudOYHtOhP9OR2jWzlCMLcWdUUKU00Q8BxrW4kKSq3cLYBiSP9dXS97L7mpSiQAAAAA=",
+      "url": "mangakatana.js",
+      "sha256": "78a22ac3913218853241c8f56621252dda188c5d4e8f8392d3d8b4ca1251018f"
+    },
+    {
       "id": "org.mangamaniacs",
       "name": "MangaManiacs",
       "version": "1.0.0",
