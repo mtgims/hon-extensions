@@ -188,6 +188,8 @@ const MADARA_REVISION = 0;
  * @property {number} [requests]  a second, default 2
  * @property {string[]} [moreHosts]  other hosts it fetches from (images, a CDN)
  * @property {boolean} [pagedChapters]  its AJAX chapter list comes in pages (?t=2…)
+ * @property {string} [searchPath]  where its search page is, under the site (e.g. /home)
+ * @property {boolean} [chapterApi]  chapters come from /api/comics/<slug>/chapters (ZinManga's sites)
  */
 
 /** @param {MadaraSite} c @returns {Hon.Extension<number>} */
@@ -197,6 +199,7 @@ function madara(c) {
   const BARE = HOST.replace(/^www\./, '');
   // A site under a folder (https://host/en) keeps it in its links.
   const FOLDER = SITE.replace(/^https?:\/\/[^/]+/, '');
+  const SEARCH = (c.searchPath || '') + '/';
   const PATH = c.path || 'manga';
   const ES = c.languages[0] === 'es';
   const ORDER = c.dateOrder || (ES ? 'dmy' : 'mdy');
@@ -343,7 +346,7 @@ function madara(c) {
     const { genres, people } = await terms(q);
     if (genres.length) { p['genre[]'] = genres; p.op = '1'; }
     for (const [taxonomy, name] of people) p[taxonomy === 'wp-manga-author' ? 'author' : 'artist'] = name;
-    const r = await get(SITE + '/' + (page > 1 ? 'page/' + page + '/' : ''), { query: p });
+    const r = await get(SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : ''), { query: p });
     const items = await cards(r);
     const more = (await r.select('.wp-pagenavi a.nextpostslink, a.next.page-numbers, .nav-previous a, .navigation-ajax #navigation-ajax')).length > 0;
     return { items, next: more && items.length ? page + 1 : null };
@@ -354,7 +357,7 @@ function madara(c) {
     /** @type {Record<string, string> | null} */
     const kept = await host.cache.get('genres');
     if (kept) return kept;
-    const r = await get(SITE + '/', { query: { s: '', post_type: 'wp-manga' } });
+    const r = await get(SITE + SEARCH, { query: { s: '', post_type: 'wp-manga' } });
     const boxes = await r.select('.checkbox-group .checkbox, .genres .checkbox', { value: 'input@value', label: 'label' });
     /** @type {Record<string, string>} */
     const out = {};
@@ -394,6 +397,7 @@ function madara(c) {
 
   /** @param {string} id @param {ExtensionHost.Response} page */
   async function chapterList(id, page) {
+    if (c.chapterApi) return apiChapters(id);
     // The AJAX list is the whole one where a site has it; a series page may show only a few.
     /** @type {Awaited<ReturnType<typeof chapterRows>>} */
     let rows = [];
@@ -430,6 +434,34 @@ function madara(c) {
         language: c.languages[0],
       });
     }
+    out.reverse();
+    readingOrder(out);
+    return out;
+  }
+
+  /** ZinManga's sites: /api/comics/<slug>/chapters, 100 a page, newest first. @param {string} id */
+  async function apiChapters(id) {
+    /** @type {any[]} */
+    const raw = [];
+    for (let page = 1, last = 1; page <= last && page <= 100; page++) {
+      const r = await host.fetch(SITE + '/api/comics/' + id + '/chapters', { query: { per_page: 100, order: 'desc', page }, headers: { ...XHR, Accept: 'application/json' } });
+      if (!r.ok) throw host.error('site', c.name + ' answered ' + r.status + ' for the chapter list.');
+      const d = (await r.json()).data || {};
+      raw.push(...(d.chapters || []));
+      last = Number(d.last_page) || 1;
+    }
+    /** @type {Hon.Chapter[]} */
+    const out = raw.map((ch) => {
+      const name = clean(ch.chapter_name);
+      const n = Number(ch.chapter_num);
+      return {
+        id: String(ch.chapter_slug),
+        title: name,
+        number: ch.chapter_num != null && Number.isFinite(n) ? n : chapterNumber(name, String(ch.chapter_slug)),
+        posted: ch.updated_at ? String(ch.updated_at).slice(0, 10) : undefined,
+        language: c.languages[0],
+      };
+    });
     out.reverse();
     readingOrder(out);
     return out;

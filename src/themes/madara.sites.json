@@ -59,5 +59,10 @@
   {"file": "richtoscan", "id": "top.richtoon.r1", "name": "RichtoScan", "site": "https://r1.richtoon.top", "languages": ["es"]},
   {"file": "taurusfansub", "id": "com.lectortaurus", "name": "Taurus Fansub", "site": "https://lectortaurus.com", "languages": ["es"], "icon": "taurusfansub.png"},
   {"file": "topcomicporno", "id": "com.topcomicporno", "name": "TopComicPorno", "site": "https://topcomicporno.com", "languages": ["es"], "about": "Adult comics", "icon": "topcomicporno.png"},
-  {"file": "yurionline", "id": "com.yuri-online", "name": "Yuri-Online", "site": "https://yuri-online.com", "languages": ["es"], "icon": "yurionline.png"}
+  {"file": "yurionline", "id": "com.yuri-online", "name": "Yuri-Online", "site": "https://yuri-online.com", "languages": ["es"], "icon": "yurionline.png"},
+  {"file": "clanmanhwa", "id": "com.clanmanhwa", "name": "ClanManhwa", "site": "https://www.clanmanhwa.com", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "clanmanhwa.png"},
+  {"file": "kunmangacouk", "id": "uk.co.kunmanga", "name": "KunManga.co.uk", "site": "https://www.kunmanga.co.uk", "languages": ["en"], "listing": "search", "searchPath": "/home", "chapterApi": true, "icon": "kunmangacouk.png"},
+  {"file": "kunmangaonline", "id": "online.kunmanga", "name": "Kun Manga Online", "site": "https://www.kunmanga.online", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "kunmangaonline.png"},
+  {"file": "zinmangaart", "id": "art.zinmanga", "name": "ZinManga.art", "site": "https://www.zinmanga.art", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "zinmangaart.png"},
+  {"file": "zinmanganet", "id": "net.zinmanga", "name": "Zinmanga.net", "site": "https://www.zinmanga.net", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "zinmanganet.png"}
 ]

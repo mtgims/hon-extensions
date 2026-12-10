@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-128 extensions.
+138 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -43,6 +43,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Bun Manga | English | bunmanga.com |
 | CartoonPorn | English | cartoonporn.to |
 | Cerberus Series | Spanish | legionscans.com |
+| ClanManhwa | English | clanmanhwa.com |
 | Comix | English | comix.ws |
 | Cucumber Manga | English | cucumbermanga.com |
 | Decadence Scans | English | reader.decadencescans.com |
@@ -79,6 +80,8 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | KokoMangas | English | kokomangas.com |
 | KSGroupScans | English | ksgroupscans.com |
 | KuManga | Spanish | kumanga.com |
+| Kun Manga Online | English | kunmanga.online |
+| KunManga.co.uk | English | kunmanga.co.uk |
 | Lectormanga | Spanish | lector-mangas.lat |
 | LeerCapitulo | Spanish | leercapitulo.co |
 | LHTranslation | English | lhtranslation.net |
@@ -88,10 +91,13 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Madara Scans | English | madarascans.net |
 | Magus Manga | English | magustoon.org |
 | Manga Ball | 14 languages | mangaball.net |
+| Manga Dass | English | mangadass.com |
 | Manga District | English | mangadistrict.com |
 | Manga Eclipse | English | mangaeclipse.com |
+| Manga18Me | English | manga18.me |
 | MangaCrazy | English | mangacrazy.net |
 | MangaDex | 16 languages | mangadex.org |
+| MangaDNA | English | mangadna.com |
 | MangaDot | English | mangadot.net |
 | MangaFire | 7 languages | mangafire.to |
 | Mangaforfree.com | English | mangaforfree.com |
@@ -113,8 +119,10 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Manhua Plus | English | manhuaplus.com |
 | Manhuanext | English | manhuanext.com |
 | Manhwa Reads | English | manhwareads.com |
+| Manhwa18.cc | English | manhwa18.cc |
 | ManhwaDen | English | manhwaden.com |
 | ManhwaShot | Spanish | manhwashot.lat |
+| ManhwaUS | English | manhwaus.net |
 | ManhwaWeb | Spanish | manhwaweb.com |
 | Mist Scans | English | mistscans.to |
 | Monopoly Scan | Spanish | monopolymanhua.com |
@@ -157,6 +165,8 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Writer Scans | English | writerscans.com |
 | YakshaComics | English | yakshacomics.com |
 | Yuri-Online | Spanish | yuri-online.com |
+| ZinManga.art | English | zinmanga.art |
+| Zinmanga.net | English | zinmanga.net |
 | Zonatmo.to | Spanish | zonatmo.to |
 
 </details>
@@ -250,6 +260,8 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | Iken sites (theme) | [`lib-multisrc/iken`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/iken) | The API's endpoints and what marks a chapter locked |
 | MangaHub sites (theme) | [`lib-multisrc/mangahub`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangahub) | The GraphQL queries, the access key and how page lists are decrypted |
 | Keyoapp sites (themes) | [`lib-multisrc/keyoapp`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/keyoapp) | Where both versions keep series, chapters and pages, and the page CDN |
+| YiiMadara sites (theme) | [`lib-multisrc/yiimadara`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/yiimadara) | Where each site keeps its lists, chapters and pages |
+| ZinManga sites (on the Madara theme) | [`lib-multisrc/zinmangaart`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/zinmangaart) | The chapter API |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |

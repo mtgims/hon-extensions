@@ -1,0 +1,7 @@
+[
+  {"file": "manga18me", "id": "me.manga18", "name": "Manga18Me", "site": "https://manga18.me", "languages": ["en"], "about": "Adult manhwa", "icon": "manga18me.png"},
+  {"file": "mangadna", "id": "com.mangadna", "name": "MangaDNA", "site": "https://mangadna.com", "languages": ["en"], "pageSegment": true, "icon": "mangadna.png"},
+  {"file": "manhwa18cc", "id": "cc.manhwa18", "name": "Manhwa18.cc", "site": "https://manhwa18.cc", "languages": ["en"], "about": "Adult manhwa", "path": "webtoon", "directory": "webtoons", "icon": "manhwa18cc.png"},
+  {"file": "mangadass", "id": "com.mangadass", "name": "Manga Dass", "site": "https://mangadass.com", "languages": ["en"], "icon": "mangadass.png"},
+  {"file": "manhwaus", "id": "net.manhwaus", "name": "ManhwaUS", "site": "https://manhwaus.net", "languages": ["en"], "about": "Adult manhwa", "path": "webtoon", "directory": "webtoons", "pageSegment": true, "slash": true, "searchParam": "s", "icon": "manhwaus.png"}
+]
