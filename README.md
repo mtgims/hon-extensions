@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-149 extensions.
+150 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -104,6 +104,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Manga District | English | mangadistrict.com |
 | Manga Eclipse | English | mangaeclipse.com |
 | Manga18Me | English | manga18.me |
+| Mangabat | English | mangabats.com |
 | MangaCrazy | English | mangacrazy.net |
 | MangaDex | 16 languages | mangadex.org |
 | MangaDNA | English | mangadna.com |
@@ -277,6 +278,7 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | HeanCMS sites (theme) | [`lib-multisrc/heancms`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/heancms) | The API's endpoints and which chapters are paid |
 | MoonlightTL sites (theme) | [`lib-multisrc/moonlighttl`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/moonlighttl) | The API's endpoints |
 | EZManhwa sites (theme) | [`lib-multisrc/ezmanhwa`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/ezmanhwa) | Each site's API and its endpoints |
+| MangaBox sites (theme) | [`lib-multisrc/mangabox`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangabox) | The search, genre and chapter-list URLs, and where page lists are |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |
