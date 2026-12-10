@@ -487,6 +487,18 @@
       "sha256": "483a96a770ddaa1da9e9c959100eda2fb8733f5ea19b2aa97ddef569e1d420c0"
     },
     {
+      "id": "net.hentaiforce",
+      "name": "HentaiForce",
+      "version": "1.0.0",
+      "description": "Hentai doujinshi, manga and CG sets from hentaiforce.net",
+      "languages": [
+        "en"
+      ],
+      "icon": "data:image/webp;base64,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",
+      "url": "hentaiforce.js",
+      "sha256": "db5f1eded4dd975cb9d92b4263e872838534a355111259bd5b23c456aad5416e"
+    },
+    {
       "id": "com.hentaixcomic",
       "name": "HentaiXComic",
       "version": "1.0.0",

@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-163 extensions.
+164 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -71,6 +71,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | Hentai1.io | English | hentai1.io |
 | Hentai20.ink | English | hentai20.ink |
 | HentaiDeck | English | hentaideck.com |
+| HentaiForce | English | hentaiforce.net |
 | HentaiXComic | English | hentaixcomic.com |
 | HentaiXDickgirl | English | hentaixdickgirl.com |
 | Hijala Scans | English | en-hijala.com |
