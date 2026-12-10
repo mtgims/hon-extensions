@@ -23,7 +23,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 
 ## Extensions
 
-161 extensions.
+162 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -117,6 +117,7 @@ repo is signed: Hon remembers its key when you add it and refuses an index signe
 | MangaFire | 7 languages | mangafire.to |
 | Mangaforfree.com | English | mangaforfree.com |
 | MangaForFree.net | English | mangaforfree.net |
+| MangaFox | English | fanfox.net |
 | MangaFox.fun | English | mangafox.fun |
 | Mangafree | English | mangafree.info |
 | Mangakakalot.fun | English | mangakakalot.fun |

@@ -1071,6 +1071,17 @@
       "sha256": "ddba264d78f618a1247582c6f33ae279b21f68c7014e720d9e42ab984a79891f"
     },
     {
+      "id": "net.fanfox",
+      "name": "MangaFox",
+      "version": "1.0.0",
+      "description": "Manga in English from fanfox.net",
+      "languages": [
+        "en"
+      ],
+      "url": "mangafox.js",
+      "sha256": "58ea7f99256197180351ffeaff0e458ad928cbbc7e5e79988c0fd0d8b64c27ed"
+    },
+    {
       "id": "fun.mangafox",
       "name": "MangaFox.fun",
       "version": "1.0.0",
