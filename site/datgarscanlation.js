@@ -414,4 +414,6 @@ function zeistmanga(c) {
   };
 }
 
-var extension = zeistmanga({"file": "datgarscanlation", "id": "com.blogspot.datgarscanlation", "name": "Dat-Gar Scan", "site": "https://datgarscanlation.blogspot.com", "languages": ["es"], "about": "Manga"});
+var theme = { manifest: {"id": "zeistmanga", "name": "ZeistManga", "version": "1.0.0", "fields": []}, extension: zeistmanga };
+
+;var extension = theme.extension({"id":"com.blogspot.datgarscanlation","name":"Dat-Gar Scan","site":"https://datgarscanlation.blogspot.com","languages":["es"],"about":"Manga","version":"1.0.0"});

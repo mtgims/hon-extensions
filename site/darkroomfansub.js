@@ -414,4 +414,6 @@ function zeistmanga(c) {
   };
 }
 
-var extension = zeistmanga({"file": "darkroomfansub", "id": "com.blogspot.lector-darkroomfansub", "name": "Dark Room Fansub", "site": "https://lector-darkroomfansub.blogspot.com", "languages": ["es"], "about": "Manga para adultos", "requests": 3});
+var theme = { manifest: {"id": "zeistmanga", "name": "ZeistManga", "version": "1.0.0", "fields": []}, extension: zeistmanga };
+
+;var extension = theme.extension({"id":"com.blogspot.lector-darkroomfansub","name":"Dark Room Fansub","site":"https://lector-darkroomfansub.blogspot.com","languages":["es"],"about":"Manga para adultos","requests":3,"version":"1.0.0"});

@@ -21,6 +21,11 @@ https://raw.githubusercontent.com/mtgims/hon-extensions/main/site/index.json
 Its extensions are then listed to install, and Hon updates them as new versions come out. The
 repo is signed: Hon remembers its key when you add it and refuses an index signed with another.
 
+Many sites run the same software (Madara, MangaThemesia, Keyoapp and others). From Hon 1.4 they
+share one copy of their theme's code, and Extensions › Add › Add a site… adds a site that isn't
+listed here on one of these themes: give its address, and Hon checks it lists something before
+keeping it.
+
 ## Extensions
 
 167 extensions.
@@ -224,6 +229,14 @@ Extensions are single JavaScript files run in Hon's sandbox. The protocol is des
 
 `src/` has the extensions, `icons/` their icons (a manifest refers to one as
 `'@icon:name.png'`), and `site/` is the repo Hon reads, written by the build.
+
+Sites on a shared theme are a line each in `src/themes/<theme>.sites.json`; the theme's code is
+`src/themes/<theme>.js` on top of `common.js`. A site's version is `1.<THEME>_REVISION.<rev>`:
+raise the theme's revision when its code changes, and a site's `rev` when only its line does.
+`tool/themes.py` writes each site's file, and for the themes in its `SHARED` list also
+`site/themes/` (the theme once, and its sites), which the signed build lists so Hon 1.4 keeps one
+copy. A theme that users may add sites to reads everything site-specific from its config and
+names any other option a user's site may set in `SHARED`.
 
 You need Hon checked out next to this folder (`../hon`), Flutter, and Deno.
 

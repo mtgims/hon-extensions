@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 0;
+const MADARA_REVISION = 1;
 
 /**
  * @typedef {object} MadaraSite
@@ -229,11 +229,15 @@ function madara(c) {
     return m ? upperEscapes(m[1]) : undefined;
   }
 
-  /** Cards from either list: the AJAX one's tiles or the search page's rows. @param {ExtensionHost.Response} r */
-  async function cards(r) {
+  /**
+   * Cards from either list: the AJAX one's tiles or the search page's rows.
+   * @param {ExtensionHost.Response} r @param {Map<string, string | undefined>} [dates] gets each newest chapter's date
+   */
+  async function cards(r, dates) {
     const base = SITE + '/';
     const rows = await r.select('div.page-item-detail, div.manga__item, div.c-tabs-item__content', {
       href: '.post-title a@href', title: '.post-title a', href2: 'a@href', title2: 'a@title', ...imgFields('img'),
+      posted: '.post-on', ago: '.post-on a@title',
     });
     /** @type {Map<string, Hon.Item>} */
     const seen = new Map();
@@ -243,20 +247,21 @@ function madara(c) {
       const title = clean(row.title || row.title2);
       if (!title) continue;
       const thumb = bestImage(row, base);
+      if (dates) dates.set(id, parseDate(row.ago || row.posted, ORDER));
       seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: thumb ? { url: thumb, headers: { Referer: base } } : undefined });
     }
     return [...seen.values()];
   }
 
   /**
-   * @param {Hon.Query} q @param {number} page
+   * @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates]
    * @returns {Promise<Hon.Page<number>>}
    */
-  async function list(q, page) {
+  async function list(q, page, dates) {
     /** @type {string | null} */
     let how = c.listing || (await host.cache.get('listing'));
     if (!how || how === 'ajax') {
-      const items = await ajaxList(q, page);
+      const items = await ajaxList(q, page, dates);
       if (items.length || how === 'ajax') {
         if (!how) await host.cache.set('listing', 'ajax', 86400);
         return { items, next: items.length >= PER_PAGE ? page + 1 : null };
@@ -264,7 +269,7 @@ function madara(c) {
       // An empty first page can mean the site's AJAX list is off: try the search page once.
       if (page > 1) return { items, next: null };
     }
-    const found = await searchPage(q, page);
+    const found = await searchPage(q, page, dates);
     if (!how && found.items.length) await host.cache.set('listing', 'search', 86400);
     return found;
   }
@@ -277,8 +282,8 @@ function madara(c) {
     return q.sort || (q.text.trim() ? '' : 'latest');
   }
 
-  /** @param {Hon.Query} q @param {number} page */
-  async function ajaxList(q, page) {
+  /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] */
+  async function ajaxList(q, page, dates) {
     /** @type {Record<string, string | number>} */
     const f = {
       action: 'madara_load_more', page: page - 1, template: 'madara-core/content/content-archive',
@@ -330,11 +335,11 @@ function madara(c) {
       if (r.status === 400 || r.status === 404 || r.status === 403) return [];
       checked(r);
     }
-    return cards(r);
+    return cards(r, dates);
   }
 
-  /** @param {Hon.Query} q @param {number} page @returns {Promise<Hon.Page<number>>} */
-  async function searchPage(q, page) {
+  /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] @returns {Promise<Hon.Page<number>>} */
+  async function searchPage(q, page, dates) {
     /** @type {Record<string, string | string[]>} */
     const p = { s: q.text.trim(), post_type: 'wp-manga' };
     const sort = sortOf(q);
@@ -347,7 +352,7 @@ function madara(c) {
     if (genres.length) { p['genre[]'] = genres; p.op = '1'; }
     for (const [taxonomy, name] of people) p[taxonomy === 'wp-manga-author' ? 'author' : 'artist'] = name;
     const r = await get(SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : ''), { query: p });
-    const items = await cards(r);
+    const items = await cards(r, dates);
     const more = (await r.select('.wp-pagenavi a.nextpostslink, a.next.page-numbers, .nav-previous a, .navigation-ajax #navigation-ajax')).length > 0;
     return { items, next: more && items.length ? page + 1 : null };
   }
@@ -596,6 +601,14 @@ function madara(c) {
       return urls.map((u) => ({ url: u.trim(), headers: { Referer: SITE + '/' } }));
     },
 
+    // The latest list is newest update first, and its cards show the newest chapter's date.
+    async updates(_, cursor) {
+      /** @type {Map<string, string | undefined>} */
+      const dates = new Map();
+      const r = await list(query({ feed: 'latest' }), cursor || 1, dates);
+      return { items: r.items.map((i) => ({ id: i.id, updated: dates.get(i.id) })), next: r.next };
+    },
+
     async suggest(text) {
       const t = tagName(text);
       const all = Object.keys(await genreList());
@@ -630,4 +643,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var extension = madara({"file": "mangareadorg", "id": "org.mangaread", "name": "MangaRead.org", "site": "https://www.mangaread.org", "languages": ["en"], "icon": "data:image/webp;base64,UklGRrwDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSOgAAAABgLpt2/FX/v3DbCMbyUhGthe9tGgr2vbS0o5fnKMZf2lO9vb5+94nIiYAqo0BQWm5aQFGsHVM6ts3f3Acxz1NxVsyCF//41T+maK1eC5xmsfs1ehDrjmGJ7EqCp84pn+lCn4vHOOfFBnPfY75rbukiSOcAGD/SPHnB9RwpL3AAc2t0ZcjjsykKquj6hyhGpij2uijWqulakijynD8IgqHiebaiEyabsB4QfHhCyCNoh0A9CPszmwlsN5ldeUHeed9Nh9hULZdYGFOgFp97rWmXW9otK25UPXTbgnt+pCqic2zN8lVJJQBVlA4IK4CAAAwDgCdASogACAAPlEgjUQjoiEUBqg4BQS2AE6ZQjrzznhCXd4AG2Au1X0AP1V9L79o/hO/bP9gPakpf7078hsly90rgZYHa2eff9N4ZfnTZwPpb2Cf1X6u/oZ/sAeMZTsghYX4eoN0zEE3VA4qYLszz4qhoqbprWwwAAD+8NjYkmjsrYP3ey2rMUsYrMdB1L+OmKjYRgr8fNBYmT4InF4/9vf2R/ZvxqPhbEnppziPQhnbAZ1bm+clZcf0WfYFNBfsnF1CrDObIMkC6zFuJmTHnW0lEULeXJ/3/D14IhIZPME9/tDlw/7Hm+pf4i7DXr7LKGYvOhH/k2/3zQnM1aV8pd99Wy/ri5+CkH+9V2gfWMUg29kfyXnVsH9tOQZB1+f3Pklqs9XB1TW795RWIvs0k9udtKVbGqYQd1PXl5cTmLVJcZrKUzSKZKZGKiDnvBlPGR6IEpxYv7rGv/SvhjoxZcST9QusEbphyDFzhynalCkB5wV8q4Cbd47/J4QRdRCfIOHZJnIB5omfHq+BXSEs6IgJLfYmwGsBOSIcCNHckF27eA3Ytr61+Y42cNoFjaJXjM5NA+b4J7Ic8/Kyk3RP9X0h0w4FsenPalQw1lZlIDmn752g76ezvMlOQOy6v8XfLhcfcdSMxcQOh9XR99b79beCPomJY2mwfzDd4G8fGJYv0yuUWHVRflvWBof/GLUfL4lxLY37+Al4uuvO1CHX9o+U9V9+YqAiWRy6hfDfDN89sSTPSKjmw1SDY6/+iNnPLl5gCEzydn5z5FQYHitxhVb7nJPksIVM5SQR2Dq2LFRSQ3RYv1KfMpvWkPHUYJcxXUrDWnVZIzskMSY6++ycztLoyL2YcpUdIJ8zl+nn2/n5SfqeOsLnQoff8iMXREeuSr/9199f7ySeTWAAAA=="});
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.1.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+
+;var extension = theme.extension({"id":"org.mangaread","name":"MangaRead.org","site":"https://www.mangaread.org","languages":["en"],"icon":"data:image/webp;base64,UklGRrwDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSOgAAAABgLpt2/FX/v3DbCMbyUhGthe9tGgr2vbS0o5fnKMZf2lO9vb5+94nIiYAqo0BQWm5aQFGsHVM6ts3f3Acxz1NxVsyCF//41T+maK1eC5xmsfs1ehDrjmGJ7EqCp84pn+lCn4vHOOfFBnPfY75rbukiSOcAGD/SPHnB9RwpL3AAc2t0ZcjjsykKquj6hyhGpij2uijWqulakijynD8IgqHiebaiEyabsB4QfHhCyCNoh0A9CPszmwlsN5ldeUHeed9Nh9hULZdYGFOgFp97rWmXW9otK25UPXTbgnt+pCqic2zN8lVJJQBVlA4IK4CAAAwDgCdASogACAAPlEgjUQjoiEUBqg4BQS2AE6ZQjrzznhCXd4AG2Au1X0AP1V9L79o/hO/bP9gPakpf7078hsly90rgZYHa2eff9N4ZfnTZwPpb2Cf1X6u/oZ/sAeMZTsghYX4eoN0zEE3VA4qYLszz4qhoqbprWwwAAD+8NjYkmjsrYP3ey2rMUsYrMdB1L+OmKjYRgr8fNBYmT4InF4/9vf2R/ZvxqPhbEnppziPQhnbAZ1bm+clZcf0WfYFNBfsnF1CrDObIMkC6zFuJmTHnW0lEULeXJ/3/D14IhIZPME9/tDlw/7Hm+pf4i7DXr7LKGYvOhH/k2/3zQnM1aV8pd99Wy/ri5+CkH+9V2gfWMUg29kfyXnVsH9tOQZB1+f3Pklqs9XB1TW795RWIvs0k9udtKVbGqYQd1PXl5cTmLVJcZrKUzSKZKZGKiDnvBlPGR6IEpxYv7rGv/SvhjoxZcST9QusEbphyDFzhynalCkB5wV8q4Cbd47/J4QRdRCfIOHZJnIB5omfHq+BXSEs6IgJLfYmwGsBOSIcCNHckF27eA3Ytr61+Y42cNoFjaJXjM5NA+b4J7Ic8/Kyk3RP9X0h0w4FsenPalQw1lZlIDmn752g76ezvMlOQOy6v8XfLhcfcdSMxcQOh9XR99b79beCPomJY2mwfzDd4G8fGJYv0yuUWHVRflvWBof/GLUfL4lxLY37+Al4uuvO1CHX9o+U9V9+YqAiWRy6hfDfDN89sSTPSKjmw1SDY6/+iNnPLl5gCEzydn5z5FQYHitxhVb7nJPksIVM5SQR2Dq2LFRSQ3RYv1KfMpvWkPHUYJcxXUrDWnVZIzskMSY6++ycztLoyL2YcpUdIJ8zl+nn2/n5SfqeOsLnQoff8iMXREeuSr/9199f7ySeTWAAAA==","version":"1.1.0"});

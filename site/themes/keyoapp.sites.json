@@ -1,0 +1,47 @@
+[
+ {
+  "file": "erisscans",
+  "id": "com.erisscans",
+  "name": "Eris Scans",
+  "site": "https://erisscans.com",
+  "languages": [
+   "en"
+  ],
+  "about": "Adult manhwa",
+  "icon": "data:image/webp;base64,UklGRmwCAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSKkAAAABgGNt2zHnWcPERpeTBVhVKqNL5V7LmCq2KmsDxjKmi23fgw8zS4iICZC1NHgcCh0FS+RZfIBzr8jR/o7nW4ul8RfC4XDYwk+9pOxHCNsNHrKlZQi7DZaU+eMVNr7T+vALA3RPJWJiNxFbcYWB9fF4AIY7AeLpSPkC8HsPaNrAATAspV4bYACcJ0mq/bQ43ypk1j34XFfLnrPyZ/tZSJdn4dDG2el6f46sAFZQOCCcAQAA0AkAnQEqFAAUAD5RJI9Fo6IhFAQAOAUEsgBOmUI4GFWEgeoDCitMv3kesS87VzAc69/VeQ75q/6PuAfxz+s+kd1EH6khtHBJbwUpghqt4sIg/vq355UAAP7zUuQQ+rKltTVfejYl8fwzfll9XUnS4KEAnabu5rpXDosg+gn3D38mbFcetPl1HwfIDbflEKGDXzopUn47YL2xZ9uNMyo/73vLSZDZ7z9iZk/61NNjAqigUPuEQy93S319qLZbRVBEYb47Af0mqNfiMVQ54eTEQHm2diPxEL7P5mKq1jvtANXfl9+3+SqVvMSsItVsDAAybI/zekJLU9LWB5oX6NRZH0t+ov4nP9ZK2S8gbtj7v/WWoidadm7dDtvefXqVKdKfuEZLqj3P+pWHPf04deg91bb3I4qYKVxy7wT5cotzbmoMl+Ks/gxor/spOe7Rovz7xaoVq6VFL+FMq/lkr7UK/Ji0zZablXDUCAwYA+Ek9yVwrNrvRkMqiSgjItvBMpJ/kxTUx5625esdXfr7LQTXF03mpDI66mZlDgAAAA==",
+  "version": "1.0.0"
+ },
+ {
+  "file": "kewnscans",
+  "id": "org.kewnscans",
+  "name": "Kewn Scans",
+  "site": "https://kewnscans.org",
+  "languages": [
+   "en"
+  ],
+  "icon": "data:image/webp;base64,UklGRmICAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSOQAAAABkBxJsmo7c877X8zoEzPjiiUjvgmCNYMFDBYws3aMDrwzp0pw5UNETEBEqbH02J1fvX+/tn9hjEpElFoOfhVR/LA7aokSMy7YM5GeDU8NXHCcOEgfezxqHLEBCqik22P5B7sCyL/pi7nHbIIq+G+6/YapA4OQXvghoqCAkj7ooqjiP3bfp4qC8q/dd1/tqKiCkN69YsL/FJqnD9hUARQx3bjovX1AUUkfzox9tg4qgL27JmqcdJwgKNmcihqlnpBs2Xu21KkoEaXG5reiis9WRI2IKKOYu/3yo/fv7p/fMDNGJQJWUDggWAEAADAJAJ0BKhQAFAA+USSORaOiIRQEADgFBLYATplqmBvJfxV4YMbl5AGES/4D+AeoBqkHoAfpn6WnsbftV6SpM8BS11wKUM5ZU9qS+dM41lVA4ZgA9kJPaM/OEATfyoHsdCsezs0c4salH3Eq8uq48h6kwum/LbWTJUUyUyJmOvEmGQFiXEhw7416dnnouziOVI9AbGs//Q5Zwd1x+YW4VAxNmBibmq42//yazxq8f8Rd/ot6SNKjWNeTEf4VEvjP3Z5bOHRbZ9fUeBXWEWvs5kZO7+lWOWlQR8ej3Nol1+AAmw/3MmVG09UYZhmm+WSvQu982Vh/X9chopNef/xhB+EYLTS5ARgPPjFC2VrEH4cD9M47vudK4LD7pkxbMx0zxT71Xl3fx//5/yctfjvXd/2S/3fSIKg6a7uv3qQpJ+8J4dCuj9exPLW//lPoHytlNVWJohpUoAAA",
+  "version": "1.0.0"
+ },
+ {
+  "file": "nyanukafe",
+  "id": "com.nyanukafe",
+  "name": "Nyanu Kafe",
+  "site": "https://nyanukafe.com",
+  "languages": [
+   "en"
+  ],
+  "icon": "data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAQBQCdASoUABQAPlEkjkWjoiEUBAA4BQS2AF2XgTwD8gOQM0A4h0iCQeLSqe30AtIAAPxTCMqfOGs/rD/s1e7WMTzGf/g1grqI5xX/gughG11WNw8pX86LUbVpl3qgGgmLDn0Q/pg6PepHeGKHu3fL6SR4Z+3KLOR/s5B2QI+g26URX9yRkzJ3+YHbd6TSSYl5//ql/2l+v4rlc0Qy97hpeGax4eXmIoeulLfn3y937mUDUtpl/brr9mt1ec4DO9IGyHgAAAA=",
+  "version": "1.0.0"
+ },
+ {
+  "file": "writerscans",
+  "id": "com.writerscans",
+  "name": "Writer Scans",
+  "site": "https://writerscans.com",
+  "languages": [
+   "en"
+  ],
+  "icon": "data:image/webp;base64,UklGRjIDAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSNkAAAABgGJr2yLknX+gQXOHpAuA7BZJ7g6NDbgkSB7dpRItORtwp7n+/3wvOsMSImICACgLEeX9U2Pt5cFQFn7aiBx9pJDC0xZ/KAA2sm4ojjZGOw43w6BgI/eNWvir88GDYFiIvqChyw8uwsIwNV0b5iP2juJlFTU0dC98jB6g9kBh3gqNF4fli/9R0kftQcjUAjqebgMCLynuNMeAVn64EnlPBvy2qF3IB7ugFOIOqY38EG04qQAoxK5RKMYI6fT6WBYABd+KbUOSD/MpUBZ+KgU7qaC5Pi8EUBYAAFZQOCAyAgAAcA0AnQEqFAAUAD5RIoxEo6IhFAaoOAUEtgbYAhyrDvE+u/hLyBmxPaX9gMpZ42/zPmr0AHmA/Tf+6byr1oHoAfqr6VX+O/s3wefsp+zPsmmwzZbJmqeffYA/UP/ecA1+qoZabd28WZmOr/6Gdt6V1blq4QAA4n204E7Cp/q+awuAv5hEDZv22Iw372U36mJ7/2AYzH57LBY//ZLZt+14cnO13f/fdvP83HwCZyo9JC5GVvjvNv4mVCpT5n/EBHddj/j/iP/3/1Hwl1qHGR5b3av73SPntBnx/xj9UdhMcchoM1Of+e1buk9PeQPxpLcv/TEOuwAuXRPb5vl2oZ17Ya5/piu/47/hx5McrvIeGDJMrD7DzQ/t+kg21BX0pD+JR/oSd+cAAhRAbgf/024MEAGlgGp491b9+QONwLX069PtDplT7MI5Y9KH6+Nr7k69nZ/L/ks/5/HurL8J9RcqWJmoC5a7kqt7klugHnKbi+9L61QztR1CPbX7/kOFLnvY6vwV9P37wHOMx7rr4gapnJb57140BVm595PP/oUZjljA5Fg9Sj9/WOHYfndex/jUHNtscD6wfvoJLnfY1gH2cVfabVKgVbzea3FyUbN43/nV9f8+IKB/UeZW1ZNr7ZPH+/LPgCGfvmB0vsZCBGp99LqwTGYMJFb/jLwqp+YydlexLfyuS/Br/guiAxU7nXYxILUJM/y34dkOkIflge/iSya/npfahs+smvAaSzB4gAAAAA==",
+  "version": "1.0.0"
+ }
+]

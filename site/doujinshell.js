@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 0;
+const MADARA_REVISION = 1;
 
 /**
  * @typedef {object} MadaraSite
@@ -229,11 +229,15 @@ function madara(c) {
     return m ? upperEscapes(m[1]) : undefined;
   }
 
-  /** Cards from either list: the AJAX one's tiles or the search page's rows. @param {ExtensionHost.Response} r */
-  async function cards(r) {
+  /**
+   * Cards from either list: the AJAX one's tiles or the search page's rows.
+   * @param {ExtensionHost.Response} r @param {Map<string, string | undefined>} [dates] gets each newest chapter's date
+   */
+  async function cards(r, dates) {
     const base = SITE + '/';
     const rows = await r.select('div.page-item-detail, div.manga__item, div.c-tabs-item__content', {
       href: '.post-title a@href', title: '.post-title a', href2: 'a@href', title2: 'a@title', ...imgFields('img'),
+      posted: '.post-on', ago: '.post-on a@title',
     });
     /** @type {Map<string, Hon.Item>} */
     const seen = new Map();
@@ -243,20 +247,21 @@ function madara(c) {
       const title = clean(row.title || row.title2);
       if (!title) continue;
       const thumb = bestImage(row, base);
+      if (dates) dates.set(id, parseDate(row.ago || row.posted, ORDER));
       seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: thumb ? { url: thumb, headers: { Referer: base } } : undefined });
     }
     return [...seen.values()];
   }
 
   /**
-   * @param {Hon.Query} q @param {number} page
+   * @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates]
    * @returns {Promise<Hon.Page<number>>}
    */
-  async function list(q, page) {
+  async function list(q, page, dates) {
     /** @type {string | null} */
     let how = c.listing || (await host.cache.get('listing'));
     if (!how || how === 'ajax') {
-      const items = await ajaxList(q, page);
+      const items = await ajaxList(q, page, dates);
       if (items.length || how === 'ajax') {
         if (!how) await host.cache.set('listing', 'ajax', 86400);
         return { items, next: items.length >= PER_PAGE ? page + 1 : null };
@@ -264,7 +269,7 @@ function madara(c) {
       // An empty first page can mean the site's AJAX list is off: try the search page once.
       if (page > 1) return { items, next: null };
     }
-    const found = await searchPage(q, page);
+    const found = await searchPage(q, page, dates);
     if (!how && found.items.length) await host.cache.set('listing', 'search', 86400);
     return found;
   }
@@ -277,8 +282,8 @@ function madara(c) {
     return q.sort || (q.text.trim() ? '' : 'latest');
   }
 
-  /** @param {Hon.Query} q @param {number} page */
-  async function ajaxList(q, page) {
+  /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] */
+  async function ajaxList(q, page, dates) {
     /** @type {Record<string, string | number>} */
     const f = {
       action: 'madara_load_more', page: page - 1, template: 'madara-core/content/content-archive',
@@ -330,11 +335,11 @@ function madara(c) {
       if (r.status === 400 || r.status === 404 || r.status === 403) return [];
       checked(r);
     }
-    return cards(r);
+    return cards(r, dates);
   }
 
-  /** @param {Hon.Query} q @param {number} page @returns {Promise<Hon.Page<number>>} */
-  async function searchPage(q, page) {
+  /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] @returns {Promise<Hon.Page<number>>} */
+  async function searchPage(q, page, dates) {
     /** @type {Record<string, string | string[]>} */
     const p = { s: q.text.trim(), post_type: 'wp-manga' };
     const sort = sortOf(q);
@@ -347,7 +352,7 @@ function madara(c) {
     if (genres.length) { p['genre[]'] = genres; p.op = '1'; }
     for (const [taxonomy, name] of people) p[taxonomy === 'wp-manga-author' ? 'author' : 'artist'] = name;
     const r = await get(SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : ''), { query: p });
-    const items = await cards(r);
+    const items = await cards(r, dates);
     const more = (await r.select('.wp-pagenavi a.nextpostslink, a.next.page-numbers, .nav-previous a, .navigation-ajax #navigation-ajax')).length > 0;
     return { items, next: more && items.length ? page + 1 : null };
   }
@@ -596,6 +601,14 @@ function madara(c) {
       return urls.map((u) => ({ url: u.trim(), headers: { Referer: SITE + '/' } }));
     },
 
+    // The latest list is newest update first, and its cards show the newest chapter's date.
+    async updates(_, cursor) {
+      /** @type {Map<string, string | undefined>} */
+      const dates = new Map();
+      const r = await list(query({ feed: 'latest' }), cursor || 1, dates);
+      return { items: r.items.map((i) => ({ id: i.id, updated: dates.get(i.id) })), next: r.next };
+    },
+
     async suggest(text) {
       const t = tagName(text);
       const all = Object.keys(await genreList());
@@ -630,4 +643,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var extension = madara({"file": "doujinshell", "id": "net.doujinshell", "name": "DoujinsHell", "site": "https://doujinshell.net", "languages": ["es"], "path": "doujin", "about": "Adult manhwa in Spanish", "icon": "data:image/webp;base64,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"});
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.1.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+
+;var extension = theme.extension({"id":"net.doujinshell","name":"DoujinsHell","site":"https://doujinshell.net","languages":["es"],"path":"doujin","about":"Adult manhwa in Spanish","icon":"data:image/webp;base64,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","version":"1.1.0"});

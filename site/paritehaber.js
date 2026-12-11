@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 0;
+const MADARA_REVISION = 1;
 
 /**
  * @typedef {object} MadaraSite
@@ -229,11 +229,15 @@ function madara(c) {
     return m ? upperEscapes(m[1]) : undefined;
   }
 
-  /** Cards from either list: the AJAX one's tiles or the search page's rows. @param {ExtensionHost.Response} r */
-  async function cards(r) {
+  /**
+   * Cards from either list: the AJAX one's tiles or the search page's rows.
+   * @param {ExtensionHost.Response} r @param {Map<string, string | undefined>} [dates] gets each newest chapter's date
+   */
+  async function cards(r, dates) {
     const base = SITE + '/';
     const rows = await r.select('div.page-item-detail, div.manga__item, div.c-tabs-item__content', {
       href: '.post-title a@href', title: '.post-title a', href2: 'a@href', title2: 'a@title', ...imgFields('img'),
+      posted: '.post-on', ago: '.post-on a@title',
     });
     /** @type {Map<string, Hon.Item>} */
     const seen = new Map();
@@ -243,20 +247,21 @@ function madara(c) {
       const title = clean(row.title || row.title2);
       if (!title) continue;
       const thumb = bestImage(row, base);
+      if (dates) dates.set(id, parseDate(row.ago || row.posted, ORDER));
       seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: thumb ? { url: thumb, headers: { Referer: base } } : undefined });
     }
     return [...seen.values()];
   }
 
   /**
-   * @param {Hon.Query} q @param {number} page
+   * @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates]
    * @returns {Promise<Hon.Page<number>>}
    */
-  async function list(q, page) {
+  async function list(q, page, dates) {
     /** @type {string | null} */
     let how = c.listing || (await host.cache.get('listing'));
     if (!how || how === 'ajax') {
-      const items = await ajaxList(q, page);
+      const items = await ajaxList(q, page, dates);
       if (items.length || how === 'ajax') {
         if (!how) await host.cache.set('listing', 'ajax', 86400);
         return { items, next: items.length >= PER_PAGE ? page + 1 : null };
@@ -264,7 +269,7 @@ function madara(c) {
       // An empty first page can mean the site's AJAX list is off: try the search page once.
       if (page > 1) return { items, next: null };
     }
-    const found = await searchPage(q, page);
+    const found = await searchPage(q, page, dates);
     if (!how && found.items.length) await host.cache.set('listing', 'search', 86400);
     return found;
   }
@@ -277,8 +282,8 @@ function madara(c) {
     return q.sort || (q.text.trim() ? '' : 'latest');
   }
 
-  /** @param {Hon.Query} q @param {number} page */
-  async function ajaxList(q, page) {
+  /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] */
+  async function ajaxList(q, page, dates) {
     /** @type {Record<string, string | number>} */
     const f = {
       action: 'madara_load_more', page: page - 1, template: 'madara-core/content/content-archive',
@@ -330,11 +335,11 @@ function madara(c) {
       if (r.status === 400 || r.status === 404 || r.status === 403) return [];
       checked(r);
     }
-    return cards(r);
+    return cards(r, dates);
   }
 
-  /** @param {Hon.Query} q @param {number} page @returns {Promise<Hon.Page<number>>} */
-  async function searchPage(q, page) {
+  /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] @returns {Promise<Hon.Page<number>>} */
+  async function searchPage(q, page, dates) {
     /** @type {Record<string, string | string[]>} */
     const p = { s: q.text.trim(), post_type: 'wp-manga' };
     const sort = sortOf(q);
@@ -347,7 +352,7 @@ function madara(c) {
     if (genres.length) { p['genre[]'] = genres; p.op = '1'; }
     for (const [taxonomy, name] of people) p[taxonomy === 'wp-manga-author' ? 'author' : 'artist'] = name;
     const r = await get(SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : ''), { query: p });
-    const items = await cards(r);
+    const items = await cards(r, dates);
     const more = (await r.select('.wp-pagenavi a.nextpostslink, a.next.page-numbers, .nav-previous a, .navigation-ajax #navigation-ajax')).length > 0;
     return { items, next: more && items.length ? page + 1 : null };
   }
@@ -596,6 +601,14 @@ function madara(c) {
       return urls.map((u) => ({ url: u.trim(), headers: { Referer: SITE + '/' } }));
     },
 
+    // The latest list is newest update first, and its cards show the newest chapter's date.
+    async updates(_, cursor) {
+      /** @type {Map<string, string | undefined>} */
+      const dates = new Map();
+      const r = await list(query({ feed: 'latest' }), cursor || 1, dates);
+      return { items: r.items.map((i) => ({ id: i.id, updated: dates.get(i.id) })), next: r.next };
+    },
+
     async suggest(text) {
       const t = tagName(text);
       const all = Object.keys(await genreList());
@@ -630,4 +643,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var extension = madara({"file": "paritehaber", "id": "com.paritehaber", "name": "Paritehaber", "site": "https://www.paritehaber.com", "languages": ["en"], "about": "Adult manhwa", "icon": "data:image/webp;base64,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"});
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.1.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+
+;var extension = theme.extension({"id":"com.paritehaber","name":"Paritehaber","site":"https://www.paritehaber.com","languages":["en"],"about":"Adult manhwa","icon":"data:image/webp;base64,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","version":"1.1.0"});

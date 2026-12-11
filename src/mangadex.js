@@ -4,7 +4,7 @@
 
 const SITE = 'https://mangadex.org';
 const API = 'https://api.mangadex.org';
-const VERSION = '1.1.3';
+const VERSION = '1.2.0';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 // MangaDex's tag groups, as Hon namespaces.
 const GROUPS = ['genre', 'theme', 'format', 'content'];
@@ -329,6 +329,30 @@ var extension = {
     if (s?.follows) item.favorites = s.follows;
     if (!item.chapters.length) item.description = (await whyNoChapters(id, j.data)) + (item.description ? '\n\n' + item.description : '');
     return item;
+  },
+
+  /** Chapters newest first, each naming its series. @param {{ since: number }} _ @param {number | null} cursor */
+  async updates(_, cursor) {
+    const offset = cursor || 0, limit = 100;
+    const j = await api('/chapter', {
+      query: {
+        limit,
+        offset,
+        'translatedLanguage[]': languages(),
+        'contentRating[]': RATINGS,
+        'order[readableAt]': 'desc',
+        includeExternalUrl: host.settings.external ? 1 : 0,
+        includeUnavailable: 0,
+      },
+    });
+    /** @type {Array<{ id: string, updated: string }>} */
+    const items = [];
+    for (const c of /** @type {Entity[]} */ (j.data)) {
+      const m = related(c, 'manga')[0];
+      if (m) items.push({ id: m.id, updated: c.attributes.readableAt || c.attributes.publishAt });
+    }
+    const next = offset + limit;
+    return { items, next: next < Math.min(j.total, 10000) ? next : null };
   },
 
   /** @param {{ id: string, chapter: string | null }} req @returns {Promise<Hon.Image[]>} */

@@ -414,4 +414,6 @@ function zeistmanga(c) {
   };
 }
 
-var extension = zeistmanga({"file": "jentranslation", "id": "com.blogspot.jentranslation11", "name": "JenTranslation", "site": "https://jentranslation11.blogspot.com", "languages": ["es"], "about": "Manga para adultos"});
+var theme = { manifest: {"id": "zeistmanga", "name": "ZeistManga", "version": "1.0.0", "fields": []}, extension: zeistmanga };
+
+;var extension = theme.extension({"id":"com.blogspot.jentranslation11","name":"JenTranslation","site":"https://jentranslation11.blogspot.com","languages":["es"],"about":"Manga para adultos","version":"1.0.0"});

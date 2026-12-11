@@ -414,4 +414,6 @@ function zeistmanga(c) {
   };
 }
 
-var extension = zeistmanga({"file": "kokkokuteiscankt", "id": "com.blogspot.kokkokuteisukyankt", "name": "Kokkokutei Scan KT", "site": "https://kokkokuteisukyankt.blogspot.com", "languages": ["es"], "about": "Manga", "requests": 3});
+var theme = { manifest: {"id": "zeistmanga", "name": "ZeistManga", "version": "1.0.0", "fields": []}, extension: zeistmanga };
+
+;var extension = theme.extension({"id":"com.blogspot.kokkokuteisukyankt","name":"Kokkokutei Scan KT","site":"https://kokkokuteisukyankt.blogspot.com","languages":["es"],"about":"Manga","requests":3,"version":"1.0.0"});

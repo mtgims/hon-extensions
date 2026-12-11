@@ -352,4 +352,4 @@ function moonlighttl(c) {
   };
 }
 
-var extension = moonlighttl({"file": "lectorasteria", "id": "online.chifa-tong.visor", "name": "Lector Asteria", "site": "https://visor.chifa-tong.online", "languages": ["es"], "moreHosts": ["lectorasteria.com"]});
+var extension = moonlighttl({"file": "lectorasteria", "id": "online.chifa-tong.visor", "name": "Lector Asteria", "site": "https://visor.chifa-tong.online", "languages": ["es"], "moreHosts": ["lectorasteria.com"], "version": "1.0.0"});

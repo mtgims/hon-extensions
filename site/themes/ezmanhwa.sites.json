@@ -1,0 +1,26 @@
+[
+ {
+  "file": "ezmanga",
+  "id": "org.ezmanga",
+  "name": "EZmanga",
+  "site": "https://ezmanga.org",
+  "api": "https://vapi.ezmanga.org/api/v1",
+  "languages": [
+   "en"
+  ],
+  "icon": "data:image/webp;base64,UklGRtwDAABXRUJQVlA4INADAACQFgCdASpgAGAAPlEmkEYjoiGhJlJI0HAKCWMA1AgzbK4wB4ifSA8x/6zdRT0AP2j6wD0APKq/ar4If2i/Zb2ls1L/qvVN6Gv017JZUf8t8wG8Z/iB8FviA5AbItqjl9/87yffQ/++9wb+R/0z/eerv64PRA/TNgAYfl0ZUPgvVS1vpb1umkehfK47aCzB0AP506jWcKai9d4usBRaB7TDTYUQR29ze+pz0Pzf0SOL4eLx/mjlgyEu9pLtigAA/v4198CUKAAAff6lBcRxnBbv6+FaHrG/JQuB7QNP9vgE+JcweFkRkAXzv6v9s2ApvXFktxK4g6p5n7haJdpRexr10kOriQ/6KlBB1HGDjuFcgt6N/4qhVXZMG1wevDNJJEMhN/ejHnPXYP+XyeCpn/U8Yu4Eq3EufFn9Mg64CMDfylEVe8rua0HfOY5N7bSjPXr8avaVaxcSCQgoPwNpxsQW06Y5XmuABIf67JqPvxz8xINnPux/mi8gfXbHdoFft73O8AOW/JWJIjef8L2afz2CCoHLUF85nk0kS9Dl5pC+M1Kq845AbuhxmVOdKVDLar/Ay/IwsL5gkZisc07nhObg5ip8xbYIfU0xatFVYn0lxfQTkZDrT0i6/bfTCfBvpS4G4p+/VRpFoIfTr/zQAcYgVV1G7pFl3kkau6erDukuTEWQvjx+MKyqyktTgNirkzh0HV+uZUalhlSZhqmXJZvx//IPWvk0g8AJgv4zv91sUnGBCOKKO35tqY82H+A/Vi1R/K5+umbBC5fLR0bUt3Pwd5DI+z2Ed0Do0wQJbMjxtD0L/eK+iN5bl1+vcmj4y38APR5kGf/2nMBoU70eDC4KgpP4Ifl9p9tYdH8JPMfdMPmK2/9P3hOU8/89/qQ5rqMBPnrQSRfSDs6IEd1dcmK751UTfP+nWiVgixRuqphmmpyq9hBofyS6yWOD6GH9G7kfWYm0nSkcNVU5vavBKer07kVQOhkwLod/0U7kWexJcQ8WKO6thmd1HhD5Ii1S4kbXU7IhkOh6AN/X66xYTVSRRtgO0YRJYargaxlL1QCJP1goZx64UmqjGw/UzlHA7KgdQFQWLFnRKvpgukT273066Hi9vSyP1wwziA8AG69WM/2C/z3Fc5rz+cTYkSwNX7dYlDZ2sk/dTuoXM1ZCXr5Pec2LUdnzG1qRV4VWdk1v4oZBEhSH5CCvu8SUvF/di6v/e1vUvUbRSzYJryCGOu9NZLviKt++PAskjWsyj2jMcCKogYiR4rwa7G+I/FJ04ccFy5gqomy95xAUXsoAAAAA",
+  "version": "1.0.0"
+ },
+ {
+  "file": "qiscans",
+  "id": "com.qimanga",
+  "name": "Qi Scans",
+  "site": "https://qimanga.com",
+  "api": "https://api.qimanga.com/api/v1",
+  "languages": [
+   "en"
+  ],
+  "icon": "data:image/webp;base64,UklGRjADAABXRUJQVlA4ICQDAABwEQCdASpgAGAAPlEmkUWjoiGUC4yYOAUEsoA74hQrwOABtgPMB+pvUA8mb1Rv8B7AHoAdJVMhvxmzN3u/4POU/4reB4AdxV/lOQzjS9DPP+9PewIRFXDGrze5iEHpvONAe0VOQsjVrdtxLoCohXVJETqpJgMOI/eo3RNnOSmF//qmOuDrPYnMaPtZHq/M2EFeb3coAP79GZZ0jgA655VGr50LpiUAu2kf/5bkAyowaa9Jw8YeXFzYZh8qL+Xi6NTE6b3P0fn9bH8xwJcOsRmZt52cVlIN6z2IOK5bMFni9ksvr5PP4+VK6HOQiFmh+0HLqGKQvL4G9c/kJq1xiZGN7ik/3lPSyyfK2aFz3snO8ywO4epQU77Zdicum/q+br1jfPlK/9SXe32VK1cqJctaUls69d/PVpQK5nLjBZzvZSLR2Hg/J4/H0gVMgy8bn91jbP8Y8rNIYPDqvxB1CGlCGsgWhe4F2kAbR7GbjF1S7tjEboc/7NMWcO3G577hhSy8LujP4bxDrwQhXMRzx3+maJQWuHY8nZMtwb311hdljcXify1fBC3Zfmmpk7itmMoaF3qrSKce5uv3+jUhoZIQMKR/5tSFc4OD6ToWFb8hoIslIwWPr9DcXFH4HPNqJiE7JmS3wMgx1cj70VGZQ0asTEBXFz9uzmb9jrrq0XSioNG+oJ+huziCCXNdUlBnBKYXQps4U/Wa8q1AsRWXf1mIU1dpIRQKELyHM2hsHvM3XUkjI/9+5Hq/97CYLhePv9fHWa2QdPBEJl9YLP+YP/OP6DIf1Xupd/WYmrh1epf7/gquu3Us8JgoEdlWAnq2uMl8VG6utdUPUYuG11CBV2xmRi0fCwG6gveFxfKy/G4Xc9igOcZv1VsO5gRMF1G7VvPzLsHfV+f+ceZmH+tThgYLAcrIN5D8iXtcJtvENpViVh0zRi1z4tdkJwEkVdpcv8XHSmN7OaTG8FPVX7IUU9rS8Tc+OXq7n+n/GrL5v7kJvB92MBB9FPpsscd1ELRHL5VWYVNRTiWOOiYD5gPy+n/FWqX6rxZHZ1orUmlqMBMfwAAAAAA=",
+  "version": "1.0.0"
+ }
+]

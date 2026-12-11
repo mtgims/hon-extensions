@@ -355,4 +355,4 @@ function mangafox(c) {
   };
 }
 
-var extension = mangafox({"file": "mangafox", "id": "net.fanfox", "name": "MangaFox", "site": "https://fanfox.net", "languages": ["en"], "moreHosts": ["mfcdn.net", "mangafox.me"]});
+var extension = mangafox({"file": "mangafox", "id": "net.fanfox", "name": "MangaFox", "site": "https://fanfox.net", "languages": ["en"], "moreHosts": ["mfcdn.net", "mangafox.me"], "version": "1.0.0"});
