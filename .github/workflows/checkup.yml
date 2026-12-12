@@ -1,9 +1,8 @@
-# Hon's checkup of every extension on Windows and in an iPhone simulator, the platforms the
-# local daily run (tool/nightly.sh: Linux and an Android phone) doesn't cover. Daily, and on
-# pull requests that change an extension. Failures become issues (tool/file_issues.py); sites
-# that block GitHub's machines show as blocked and are left alone.
-#
-# Hon's repo is private: HON_TOKEN is a fine-grained token with read-only Contents on it.
+# Hon's checkup of the extensions on Windows and in an iPhone simulator, the platforms the
+# local daily run (tool/nightly.sh: Linux and an Android phone) doesn't cover. Daily for every
+# extension, split in parts that each fit the time limits; on pull requests only for the
+# extensions they change. Failures become issues (tool/file_issues.py); sites that block
+# GitHub's machines show as blocked and are left alone.
 name: Checkup
 
 on:
@@ -25,14 +24,45 @@ env:
   HON_LIVE: '1'
 
 jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 2 }
+      - name: Extensions to check
+        id: parts
+        env:
+          PR: ${{ github.event_name == 'pull_request' }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os, pathlib, subprocess
+          names = sorted(p.stem for p in pathlib.Path('site').glob('*.js'))
+          if os.environ['PR'] == 'true':
+              # The merge commit's first parent is the base branch.
+              changed = subprocess.run(['git', 'diff', '--name-only', 'HEAD^1', 'HEAD'], capture_output=True, text=True, check=True).stdout.split()
+              names = [n for n in names if f'site/{n}.js' in changed]
+          n = min(5, len(names))
+          print('parts=' + json.dumps([{'part': i + 1, 'names': ' '.join(names[i::n])} for i in range(n)]))
+          PY
+          cat "$GITHUB_OUTPUT"
+
   windows:
+    needs: select
+    if: needs.select.outputs.parts != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.select.outputs.parts) }}
+    name: windows (${{ matrix.part }})
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with: { path: hon-extensions }
       - uses: actions/checkout@v7
-        with: { repository: mtgims/Hon, token: '${{ secrets.HON_TOKEN }}', path: hon }
+        with: { repository: mtgims/Hon, path: hon }
       - name: Flutter
         shell: bash
         run: |
@@ -43,18 +73,31 @@ jobs:
         working-directory: hon-extensions
         run: |
           flutter --disable-analytics
-          flutter test test/checkup_test.dart > build-test.log 2>&1 || true
+          HON_ONLY=$(echo $NAMES | tr ' ' ,) flutter test test/checkup_test.dart > build-test.log 2>&1 || true
           cat build/checkup/windows.txt || { tail -40 build-test.log; exit 1; }
-          python tool/file_issues.py --check build/checkup/windows.json
+          # One report per part, so they don't overwrite each other in the issues job.
+          mv build/checkup/windows.json build/checkup/windows-$PART.json
+          mv build/checkup/windows.txt build/checkup/windows-$PART.txt
+          python tool/file_issues.py --check build/checkup/windows-$PART.json
+        env:
+          NAMES: ${{ matrix.names }}
+          PART: ${{ matrix.part }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: checkup-windows
+          name: checkup-windows-${{ matrix.part }}
           path: hon-extensions/build/checkup/*
           if-no-files-found: warn
           retention-days: 14
 
   ios:
+    needs: select
+    if: needs.select.outputs.parts != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.select.outputs.parts) }}
+    name: ios (${{ matrix.part }})
     # Intel: GitHub's arm64 Macs often had no capacity (Hon's build.yml).
     runs-on: macos-15-intel
     timeout-minutes: 90
@@ -62,7 +105,7 @@ jobs:
       - uses: actions/checkout@v7
         with: { path: hon-extensions }
       - uses: actions/checkout@v7
-        with: { repository: mtgims/Hon, token: '${{ secrets.HON_TOKEN }}', path: hon }
+        with: { repository: mtgims/Hon, path: hon }
       - name: Flutter
         run: |
           git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -72,12 +115,17 @@ jobs:
         run: |
           flutter --disable-analytics
           (cd ../hon && flutter pub get)
-          tool/ios_checkup.sh || true
-          python3 tool/file_issues.py --check build/checkup/ios-simulator.json
+          tool/ios_checkup.sh $NAMES || true
+          mv build/checkup/ios-simulator.json build/checkup/ios-simulator-$PART.json
+          mv build/checkup/ios-simulator.txt build/checkup/ios-simulator-$PART.txt
+          python3 tool/file_issues.py --check build/checkup/ios-simulator-$PART.json
+        env:
+          NAMES: ${{ matrix.names }}
+          PART: ${{ matrix.part }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: checkup-ios
+          name: checkup-ios-${{ matrix.part }}
           path: hon-extensions/build/checkup/*
           if-no-files-found: warn
           retention-days: 14
