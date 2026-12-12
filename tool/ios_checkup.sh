@@ -25,21 +25,31 @@ for runtime, devs in json.load(sys.stdin)["devices"].items():
     for d in devs:
         if "iOS" in runtime and d["name"].startswith("iPhone"):
             print(d["udid"]); sys.exit()')
-xcrun simctl boot "$device" 2>/dev/null || true
-xcrun simctl bootstatus "$device" -b >/dev/null
-xcrun simctl install "$device" "$app"
+# simctl can hang on GitHub's Macs (a run once sat 80 minutes in it), so every call gets a
+# limit, and a simulator that doesn't come up is erased and booted once more.
+limit() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
+up() {
+  limit 60 xcrun simctl boot "$device" 2>/dev/null || true
+  limit 600 xcrun simctl bootstatus "$device" -b >/dev/null && limit 300 xcrun simctl install "$device" "$app"
+}
+if ! up; then
+  echo "Simulator didn't come up; erasing it and trying once more" >&2
+  limit 120 xcrun simctl shutdown "$device" 2>/dev/null || true
+  limit 300 xcrun simctl erase "$device"
+  up
+fi
 
 # A first start makes the app's folders; the request goes beside its settings.
-xcrun simctl launch "$device" $bundle >/dev/null
+limit 120 xcrun simctl launch "$device" $bundle >/dev/null
 sleep 15
-xcrun simctl terminate "$device" $bundle || true
-dir="$(xcrun simctl get_app_container "$device" $bundle data)/Library/Application Support"
+limit 60 xcrun simctl terminate "$device" $bundle || true
+dir="$(limit 60 xcrun simctl get_app_container "$device" $bundle data)/Library/Application Support"
 mkdir -p "$dir/checkup"
 cp "${files[@]}" "$dir/checkup/"
 names=$(printf '"checkup/%s",' "${files[@]##*/}")
 echo "{\"files\": [${names%,}]}" > "$dir/checkup-request.json"
 rm -f "$dir/checkup-report.json" "$dir/checkup-report.txt"
-xcrun simctl launch "$device" $bundle >/dev/null
+limit 120 xcrun simctl launch "$device" $bundle >/dev/null
 
 start=$(date +%s)
 until [[ -f $dir/checkup-report.json ]]; do
