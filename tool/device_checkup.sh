@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runs Hon's checkup of the built extensions (site/*.js) on a phone over adb, without
 # installing them over what the phone has, and pulls the report into build/checkup/.
-#   tool/device_checkup.sh [-s SERIAL] [--record] [name|file.js ...]     names: weebcentral mangadex …
-# Needs Hon with the checkup (1.x, session 23 on) on the phone, and the phone on the network
-# the sites should be tested from.
+#   tool/device_checkup.sh [-s SERIAL] [--record] [--app test|hon] [name|file.js ...]     names: weebcentral mangadex …
+# Runs in Hon Test (io.reader.hon.test, Hon's tool/test_apk.sh) unless --app hon asks for the
+# installed Hon, whose data folder it then writes into. Needs the phone on the network the
+# sites should be tested from.
 # --record (Hon with recorded checkups, session 25 on): the extensions' traffic goes through the
 # tape proxy on this PC (adb reverse), with what the phone's browser did for them (passed
 # checks, hidden pages), and each one that doesn't fail is saved to fixtures/ for
@@ -14,14 +15,21 @@ export PATH=$HOME/.local/share/mise/installs/flutter/3.50.2/bin:$PATH
 
 adb=(adb)
 record=0
+app=test
 while [[ ${1:-} == -* ]]; do
   case $1 in
     -s) adb+=(-s "$2"); shift 2 ;;
     --record) record=1; shift ;;
+    --app) app=$2; shift 2 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
-pkg=io.reader.hon
+case $app in
+  test) pkg=io.reader.hon.test ;;
+  hon) pkg=io.reader.hon ;;
+  *) echo "--app is test or hon" >&2; exit 2 ;;
+esac
+"${adb[@]}" shell pm path "$pkg" >/dev/null 2>&1 || { echo "$pkg isn't installed on the phone" >&2; exit 1; }
 dir=/sdcard/Android/data/$pkg/files
 timeout=${HON_CHECKUP_TIMEOUT:-2400}
 
@@ -75,7 +83,7 @@ rm -f build/checkup-request.json
 "${adb[@]}" shell svc power stayon usb
 "${adb[@]}" shell input keyevent KEYCODE_WAKEUP
 "${adb[@]}" shell cmd deviceidle tempwhitelist -d $(( timeout * 1000 )) $pkg >/dev/null
-"${adb[@]}" shell am start -n "$pkg/.MainActivity" --ez checkup true >/dev/null
+"${adb[@]}" shell am start -n "$pkg/io.reader.hon.MainActivity" --ez checkup true >/dev/null
 
 start=$(date +%s)
 until "${adb[@]}" shell "test -f $dir/checkup-report.json" 2>/dev/null; do
