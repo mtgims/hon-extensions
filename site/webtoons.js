@@ -2,7 +2,7 @@
 // WEBTOONS (webtoons.com), the official site: Originals and Canvas, in each language the site
 // has. Lists come from its pages, episodes from the API its mobile pages use.
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const SITE = 'https://www.webtoons.com';
 const MOBILE = 'https://m.webtoons.com';
 const LANGUAGES = [
@@ -204,7 +204,7 @@ var extension = {
 
     const ranking = /** @type {Record<string, string>} */ ({ trending: 'trending', popular: 'popular', originals: 'originals', canvas: 'canvas' })[q.feed];
     if (ranking) return { items: await cards(await page('ranking/' + ranking)), next: null };
-    if (q.feed === 'today') day = DAYS[(new Date().getDay() + 6) % 7];
+    if (q.feed === 'today') day = 'today';
     if (q.feed === 'completed') day = 'complete';
     if (q.feed === 'canvasNew') {
       const r = await page('canvas/list', { genreTab: 'ALL', sortOrder: 'UPDATE', page: at > 1 ? at : null });
@@ -237,7 +237,9 @@ var extension = {
       return { items: keep(await cards(r)), next: (await more(r)) ? at + 1 : null };
     }
     if (day && kind === 'originals' && !genre) {
-      return { items: keep(await cards(await page('originals/' + day, { sortOrder: sort || 'UPDATE' }))), next: null };
+      // Without a day the site lists its own today's.
+      const path = day === 'today' ? 'originals' : 'originals/' + day;
+      return { items: keep(await cards(await page(path, { sortOrder: sort || 'UPDATE' }))), next: null };
     }
     if (genre && kind === 'canvas' && !genre.canvas) throw host.error('site', 'Canvas has no genre "' + genre.name + '".');
     if (kind === 'canvas' || (genre && !genre.originals)) {

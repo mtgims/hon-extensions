@@ -3361,7 +3361,7 @@
     {
       "id": "com.webtoons",
       "name": "WEBTOONS",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "description": "Read and download Originals and Canvas series from webtoons.com, the official site, in English and six more languages",
       "languages": [
         "en",
@@ -3374,7 +3374,7 @@
       ],
       "icon": "data:image/webp;base64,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",
       "url": "webtoons.js",
-      "sha256": "d0611e740f1c410cba22fe8b91634f2b5239ba0f8ec19669a43e877bfa061032"
+      "sha256": "721c0d5b68f7e0365ce481ac73efa9608ba80251edcf901760df664db9802d72"
     },
     {
       "id": "com.weebcentral",
