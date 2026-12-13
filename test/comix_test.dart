@@ -68,6 +68,35 @@ void main() {
     expect(await run('ago', ['soon']), isNull);
   });
 
+  group('the site\'s key', () {
+    final key = {'kid': 'k1', 'inner': <int>[1], 'outer': <int>[2], 'mask': <int>[3], 'build': 'b'};
+    Future<Extension> started(MemoryStorage storage) async {
+      final code = '${await File('site/comix.js').readAsString()}\n'
+          'extension.internal = function (name, args) { return comixInternals[name].apply(null, args); };';
+      // A new cache, as after a restart of the app; no web page to read a key from.
+      final x = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache(), storage: storage);
+      addTearDown(x.dispose);
+      return x;
+    }
+
+    test('a key read today is used again after a restart, without the hidden page', () async {
+      final storage = MemoryStorage();
+      final until = DateTime.now().add(const Duration(hours: 5)).millisecondsSinceEpoch;
+      await storage.write('to.comix', {'key:https://comix.ws': {'key': key, 'until': until}});
+      final x = await started(storage);
+      expect(await x.call('internal', ['siteKey', []]), key);
+    });
+
+    test('a forgotten key is gone from the disk too', () async {
+      final storage = MemoryStorage();
+      final until = DateTime.now().add(const Duration(hours: 5)).millisecondsSinceEpoch;
+      await storage.write('to.comix', {'key:https://comix.ws': {'key': key, 'until': until}});
+      final x = await started(storage);
+      await x.call('internal', ['forgetKey', []]);
+      expect(await storage.read('to.comix'), isEmpty);
+    });
+  });
+
   test('one copy per chapter: official, then the official group, votes, newest', () async {
     Map<String, Object?> c(String id, num n, {bool official = false, int? group, int votes = 0}) =>
         {'id': id, 'number': n, 'official': official, 'groupId': group, 'votes': votes};

@@ -6,7 +6,7 @@
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.1.4';
+const VERSION = '1.1.5';
 // comix.to now only sends people to these (its /user/domain-move page, December 2026).
 const MIRRORS = ['comix.ws', 'comix.li', 'comix.st'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
@@ -207,11 +207,22 @@ const FIND_KEY = `(() => {
 /** @type {Promise<SiteKey> | null} */
 let reading = null;
 
-/** The site's current key: kept while the app runs, read again when the site retires it. */
+// A key is good for a day. It's kept on disk too, so a new start of the app doesn't need the
+// hidden page again; one the site retired meanwhile is noticed at the first call and replaced.
+const KEY_DAY = 86400;
+
+/** The site's current key: kept for a day, read again when the site retires it. */
 async function siteKey() {
   /** @type {SiteKey | null} */
   const kept = await host.cache.get('key:' + site());
   if (kept) return kept;
+  /** @type {{ key: SiteKey, until: number } | null} */
+  const saved = await host.storage.get('key:' + site());
+  const left = saved ? Math.floor((saved.until - Date.now()) / 1000) : 0;
+  if (saved && left > 60) {
+    await host.cache.set('key:' + site(), /** @type {any} */ (saved.key), left);
+    return saved.key;
+  }
   /** @type {string | null} */
   const failed = await host.cache.get('keyFailed:' + site());
   if (typeof failed === 'string') throw host.error('site', failed + ' Try again in a minute.');
@@ -244,7 +255,8 @@ async function readKey() {
     const m = got.material;
     /** @type {SiteKey} */
     const key = { kid: got.kid, inner: words(m, 0), outer: words(m, 32), mask: m.slice(64, 64 + MASK_SIZE), build };
-    await host.cache.set('key:' + site(), /** @type {any} */ (key), 86400);
+    await host.cache.set('key:' + site(), /** @type {any} */ (key), KEY_DAY);
+    await host.storage.set('key:' + site(), /** @type {any} */ ({ key, until: Date.now() + KEY_DAY * 1000 }));
     return key;
   } catch (e) {
     const err = /** @type {ExtensionHost.HostError} */ (e);
@@ -258,6 +270,7 @@ async function readKey() {
 
 async function forgetKey() {
   await host.cache.set('key:' + site(), null, 1);
+  await host.storage.remove('key:' + site());
 }
 
 /** A page of the site, passing its check first when it sends us there. @param {string} url */
@@ -680,4 +693,4 @@ var extension = {
 };
 
 // For the offline tests: the signing and unmasking, without the site.
-var comixInternals = { compress, canonical, sign, unmask, words, base64url, ago, deduplicate, resolve, pathOf, utf8 };
+var comixInternals = { compress, canonical, sign, unmask, words, base64url, ago, deduplicate, resolve, pathOf, utf8, siteKey, forgetKey };

@@ -437,14 +437,14 @@
     {
       "id": "to.comix",
       "name": "Comix",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "description": "Search, read and download manga, manhwa and manhua from Comix, chapter by chapter. On Linux it needs WebKitGTK (webkit2gtk-4.1) for the browser page it reads its key from",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "comix.js",
-      "sha256": "3d2d589bea44d0d2a222074daedbd2bf9f1e06a844912cb93f0c1e843a7b7672"
+      "sha256": "3a12b31d952f28664ceb4c9bddf327e2716bddba35817e72be094d9046256357"
     },
     {
       "id": "com.cucumbermanga",
