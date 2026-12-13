@@ -112,31 +112,12 @@ rm -f build/checkup-request.json
 # screen may go off.
 "${adb[@]}" shell am start -n "$pkg/io.reader.hon.MainActivity" --ez checkup true >/dev/null
 
-# Hon writes checkup-partial.* after each extension and checkup-report.* when done.
-checked() {
-  "${adb[@]}" exec-out cat "$dir/checkup-partial.json" 2>/dev/null |
-    python3 -c 'import json, sys
-try: print(len(json.load(sys.stdin)["checkups"]))
-except Exception: print(0)'
-}
-start=$(date +%s) last=$(date +%s) done_n=0 report=checkup-report
-until "${adb[@]}" shell "test -f $dir/checkup-report.json" 2>/dev/null; do
-  n=$(checked)
-  if (( n != done_n )); then
-    done_n=$n last=$(date +%s)
-    echo "$n of ${#files[@]} checked" >&2
-  elif (( $(date +%s) - last > stall )); then
-    if (( done_n == 0 )); then
-      echo "Nothing checked in ${stall}s. Is Hon on the phone new enough, and did it start?" >&2
-      exit 1
-    fi
-    echo "Nothing more checked in ${stall}s: keeping the $done_n that were" >&2
-    report=checkup-partial
-    break
-  fi
-  sleep 10
-done
-sleep 2
+read_file() { "${adb[@]}" exec-out cat "$dir/$1" 2>/dev/null; }
+# Only a clear answer that it's gone counts: a phone that doesn't answer adb is not Hon quitting.
+hon_running() { [[ $("${adb[@]}" shell "pidof $pkg >/dev/null && echo up || echo down" 2>/dev/null | tr -d '\r') != down ]]; }
+. tool/checkup_wait.sh
+start=$(date +%s)
+checkup_wait ${#files[@]} "$stall" || [[ $? == 2 ]] || exit 1
 
 out=build/checkup
 mkdir -p "$out"

@@ -3,10 +3,12 @@
 # tool/device_checkup.sh does on an Android phone. For CI's Mac (.github/workflows/checkup.yml);
 # needs Xcode and Hon checked out at ../hon.
 #   tool/ios_checkup.sh [name|file.js ...]
+# HON_CHECKUP_TIMEOUT: seconds with no extension finished before the run is stopped and what it
+# checked kept (default 600). Exits 1 for a run cut off, with its partial report in place.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 bundle=io.reader.hon
-timeout=${HON_CHECKUP_TIMEOUT:-2400}
+stall=${HON_CHECKUP_TIMEOUT:-600}
 
 files=()
 if [[ $# -gt 0 ]]; then
@@ -39,31 +41,28 @@ if ! up; then
   up
 fi
 
-# A first start makes the app's folders; the request goes beside its settings.
-limit 120 xcrun simctl launch "$device" $bundle >/dev/null
-sleep 15
-limit 60 xcrun simctl terminate "$device" $bundle || true
+# The request goes beside Hon's settings, in a folder its first start would make: made here, so
+# that first start is the checkup.
 dir="$(limit 60 xcrun simctl get_app_container "$device" $bundle data)/Library/Application Support"
 mkdir -p "$dir/checkup"
+rm -f "$dir"/checkup/* "$dir"/checkup-report.* "$dir"/checkup-partial.*
 cp "${files[@]}" "$dir/checkup/"
 names=$(printf '"checkup/%s",' "${files[@]##*/}")
 echo "{\"files\": [${names%,}]}" > "$dir/checkup-request.json"
-rm -f "$dir/checkup-report.json" "$dir/checkup-report.txt"
-limit 120 xcrun simctl launch "$device" $bundle >/dev/null
+# "io.reader.hon: 12345": simulator apps are processes of this Mac.
+pid=$(limit 120 xcrun simctl launch "$device" $bundle | sed -n 's/.*: *\([0-9][0-9]*\)$/\1/p')
+[[ -n $pid ]] || { echo "Hon didn't start in the simulator" >&2; exit 1; }
 
-start=$(date +%s)
-until [[ -f $dir/checkup-report.json ]]; do
-  if (( $(date +%s) - start > timeout )); then
-    echo "No report after ${timeout}s" >&2
-    ls -la "$dir" >&2
-    exit 1
-  fi
-  sleep 10
-done
-sleep 2
+read_file() { cat "$dir/$1" 2>/dev/null; }
+hon_running() { kill -0 "$pid" 2>/dev/null; }
+. tool/checkup_wait.sh
+result=0
+checkup_wait ${#files[@]} "$stall" || result=$?
+(( result != 1 )) || { ls -la "$dir" >&2; exit 1; }
 
 out=build/checkup
 mkdir -p "$out"
-cp "$dir/checkup-report.json" "$out/ios-simulator.json"
-cp "$dir/checkup-report.txt" "$out/ios-simulator.txt"
+cp "$dir/$report.json" "$out/ios-simulator.json"
+cp "$dir/$report.txt" "$out/ios-simulator.txt"
 cat "$out/ios-simulator.txt"
+(( result == 0 ))
