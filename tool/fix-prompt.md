@@ -11,10 +11,11 @@ recorded from the site earlier, offline. The site didn't change there; Hon or th
 `tool/replay.sh <name>` reproduces it in seconds and lists requests that weren't recorded
 (the extension now asks for something it didn't before). If the cause is in `../hon`, use
 `needs-owner`.
-Issues from Windows or iOS come from GitHub Actions (`.github/workflows/checkup.yml`); the
-nightly run covers Linux and the phone. Read the report in the issue, reproduce what you can
-here, and after a fix let the pull request's own checkup show it on those platforms
-(`gh pr checks`).
+Other checkup issues list each platform the extension fails on: Linux and the phone from the
+nightly run here, Windows and iOS from GitHub Actions (`.github/workflows/checkup.yml`). A
+Windows or iOS failure is listed only when it also fails here, or when it failed the same way on
+two GitHub runs while passing here. Read the reports in the issue, reproduce what you can here,
+and after a fix let the pull request's own checkup show it on those platforms (`gh pr checks`).
 
 For each one:
 

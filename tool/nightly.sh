@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Once a day while the computer is on (tool/systemd/hon-checkup.timer): build, check every extension
-# on recorded answers, then live on Linux (recording them again) and on the phone if one is plugged in, turn failures into GitHub issues, then let
+# on recorded answers, then live on Linux (recording them again) and on the phone if one is plugged in,
+# fetch the day's GitHub checkup (Windows, iOS), turn failures into GitHub issues, then let
 # Claude Code work through the open issues and open pull requests. It never pushes to main or
 # merges anything.
 #   tool/nightly.sh [--no-fix]
@@ -38,9 +39,18 @@ else
   echo "No phone connected"
 fi
 
+# GitHub's run of the last day, if there was one: judged next to these runs from home.
+run=$(gh run list --workflow checkup.yml --branch main --status completed --limit 10 --json databaseId,event,createdAt \
+  --jq '[.[] | select(.event != "pull_request")] | first | select(.createdAt > (now - 30*3600 | todate)) | .databaseId' 2>/dev/null)
+if [[ -n $run ]]; then
+  gh run download "$run" -p 'checkup-*' -D build/checkup/ci >/dev/null || echo "Couldn't fetch GitHub's checkup $run"
+else
+  echo "No GitHub checkup in the last day"
+fi
+
 shopt -s nullglob
-reports=(build/checkup/*.json)
-(( ${#reports[@]} )) && tool/file_issues.py "${reports[@]}"
+reports=(build/checkup/*.json build/checkup/ci/*/*.json)
+(( ${#reports[@]} )) && tool/file_issues.py --state build/nightly/ci-streaks.json "${reports[@]}"
 
 [[ ${1:-} == --no-fix ]] && { touch "build/nightly/$day.done"; exit 0; }
 open=$(gh issue list --state open --json number --jq length)

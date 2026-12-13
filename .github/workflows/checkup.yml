@@ -1,8 +1,9 @@
 # Hon's checkup of the extensions on Windows and in an iPhone simulator, the platforms the
 # local daily run (tool/nightly.sh: Linux and an Android phone) doesn't cover. Daily for every
 # extension, split in parts that each fit the time limits; on pull requests only for the
-# extensions they change. Failures become issues (tool/file_issues.py); sites that block
-# GitHub's machines show as blocked and are left alone.
+# extensions they change. The reports are kept as artifacts; the PC's nightly run
+# (tool/nightly.sh) reads them next to its own runs on a home connection and files issues from
+# all of them (tool/file_issues.py), since many sites refuse or challenge GitHub's networks.
 name: Checkup
 
 on:
@@ -129,22 +130,3 @@ jobs:
           path: hon-extensions/build/checkup/*
           if-no-files-found: warn
           retention-days: 14
-
-  issues:
-    # Only the daily runs file issues; a pull request's results are in its checks.
-    if: ${{ always() && github.event_name != 'pull_request' }}
-    needs: [windows, ios]
-    runs-on: ubuntu-latest
-    permissions:
-      issues: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with: { path: reports, pattern: checkup-*, merge-multiple: true }
-      - name: Issues
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          shopt -s nullglob
-          reports=(reports/*.json)
-          (( ${#reports[@]} )) && python3 tool/file_issues.py "${reports[@]}"
