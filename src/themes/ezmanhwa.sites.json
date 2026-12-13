@@ -1,4 +1,5 @@
 [
   {"file": "ezmanga", "id": "org.ezmanga", "name": "EZmanga", "site": "https://ezmanga.org", "api": "https://vapi.ezmanga.org/api/v1", "languages": ["en"], "icon": "ezmanga.png"},
-  {"file": "qiscans", "id": "com.qimanga", "name": "Qi Scans", "site": "https://qimanga.com", "api": "https://api.qimanga.com/api/v1", "languages": ["en"], "icon": "qiscans.png"}
+  {"file": "qiscans", "id": "com.qimanga", "name": "Qi Scans", "site": "https://qimanga.com", "api": "https://api.qimanga.com/api/v1", "languages": ["en"], "icon": "qiscans.png"},
+  {"file": "magusmanga", "id": "org.magustoon", "name": "Magus Manga", "site": "https://magustoon.org", "api": "https://api.magustoon.org/api/v1", "languages": ["en"], "rev": 1, "icon": "magusmanga.png"}
 ]

@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 1;
+const MADARA_REVISION = 2;
 
 /**
  * @typedef {object} MadaraSite
@@ -400,9 +400,32 @@ function madara(c) {
     });
   }
 
+  /**
+   * Chapters a site shows only after a round of ad links (the "velnio" plugin): the series page
+   * lists their addresses for its own script. Their slugs, for this series.
+   * @param {ExtensionHost.Response} page @param {string} id
+   */
+  async function adGated(page, id) {
+    const m = /window\.VelnioChaptersUI\s*=\s*(\{.*?\});/.exec(await page.text());
+    /** @type {Set<string>} */
+    const out = new Set();
+    if (!m) return out;
+    try {
+      for (const u of JSON.parse(m[1]).chapters || []) {
+        const at = String(u).indexOf('/' + id + '/');
+        const slug = at < 0 ? '' : String(u).slice(at + id.length + 2).replace(/[/?#].*$/, '');
+        if (slug) out.add(upperEscapes(slug));
+      }
+    } catch {
+      // Not the shape it had: nothing marked.
+    }
+    return out;
+  }
+
   /** @param {string} id @param {ExtensionHost.Response} page */
   async function chapterList(id, page) {
     if (c.chapterApi) return apiChapters(id);
+    const gated = await adGated(page, id);
     // The AJAX list is the whole one where a site has it; a series page may show only a few.
     /** @type {Awaited<ReturnType<typeof chapterRows>>} */
     let rows = [];
@@ -431,9 +454,10 @@ function madara(c) {
       if (!slug || seen.has(slug)) continue;
       seen.add(slug);
       const name = clean(row.name);
+      const ads = gated.has(upperEscapes(slug));
       out.push({
         id: upperEscapes(slug),
-        title: name,
+        title: ads ? (name ? name + ' · Behind ads' : 'Behind ads') : name,
         number: chapterNumber(name, slug),
         posted: parseDate(row.ago || row.date || row.alt, ORDER),
         language: c.languages[0],
@@ -596,7 +620,12 @@ function madara(c) {
         const u = bestImage({ src: i.src, data: i.data, lazy: i.lazy }, url, 100000);
         if (u && !urls.includes(u)) urls.push(u);
       }
-      if (!urls.length) urls = await unprotect(await r.text());
+      if (!urls.length) {
+        const html = await r.text();
+        // A plugin that shows a chapter only after a round of ad links, in a browser, on every visit.
+        if (/class="velnio-gate"/.test(html)) throw host.error('site', c.name + ' shows this chapter only after its ad steps, in a browser.');
+        urls = await unprotect(html);
+      }
       if (!urls.length) throw host.error('site', c.name + ' has no pages for this chapter.');
       return urls.map((u) => ({ url: u.trim(), headers: { Referer: SITE + '/' } }));
     },
@@ -620,18 +649,22 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        // Some chapters can be paid or empty: one of the first, a middle and the newest must open.
-        for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
-          try {
-            if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
-          } catch (e) {
-            // the next one
+        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
+        // and the newest chapter of one of the three latest series must open.
+        let last = 'no chapters';
+        for (const listed of r.items.slice(0, 3)) {
+          const item = await this.item(listed.id);
+          const ch = item.chapters || [];
+          if (!ch.length) continue;
+          for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
+            try {
+              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+            } catch (e) {
+              last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
+            }
           }
         }
-        throw new Error('no chapter opens');
+        throw new Error(last);
       },
     },
   };
@@ -643,6 +676,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.1.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.2.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.nhentaiyaoi","name":"nHentai Yaoi","site":"https://nhentaiyaoi.com","languages":["en"],"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqYDAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSJQAAAABVwAUiD91L4aISIOzatuy5qHB+9CAlwa8NsAIRhhG0DWYEWaDndUEPV/7v4j+TwAuLekx/v33Y0Iu15KQx4YIN11LeHAaphmAkPQNT7qKquoPCLnMTwCk7iQBSLAY9cCUy7JUqrapng6QZJ0dOkzvFRCqmfW1RSWr3B+ay2v9AgjJLDc6U++q/uBh+lRUM2tYVJ4GVlA4IOwCAADwEwCdASpgAGAAPk0ejUQioaGZXVUQKATEsQBnNjIjXk+V5/C/hvoUUY8qumv4l/+ApXD0OUGTD2ymxOmVi6nxtEBL3SwXgtRtTKWAD2uFmu3djt8sHAZD3EelJHg+KcsqJTQ2LULPYQw2Cw6FHYCCbN2SfFtL6IUadtvu/KShihWhVj30TUDWmjKZiQi7mmY5rtLoFl2Zy20pC/bhCIDvqiCEz9AWpAAA/vtol/ZZm1Hr/k1SsXsHun3lkERAut+1kL5hBZW4EIUYSzeBrBAK4en6PY7UIvrzKYKXltGGhDy74Faio6Len6kllY2MuKS0Lts+ON54v6eXWCjA+7gmC9jLi+xDUMI6hIpqZjoLXfW/hfyNmg4/8QWOQ9U6QC/Vfr7b172k7nVERQ90OmJ6ay46U3Ye4+65ZQ7kelEJqbQ/yS3OawCvM1HlDZIWOU/+Z1+u70wpG3cMohVDfi8fw5MEuocNJA+RtySOhLC6lyuOfHG4Wk5ZYqLF6E0pY7YwnD9Bnn19kfFqekqywEzL0Io8nb9JzyfVYN7e/BKvbbMl1iglwLkWVzV/YSlOJ/6Sdrnhp9unOb/EsEwZfMyP49/+GGhL57i1ubgD81QoLrKkElVMhELFHAlW+S9v73JiXRU9MzViV+gM9mm5LjCSvyS5N2JtzrkEQ96zLpghKAnlP4HfU9yn2Z4qnPxs27UIbrxQ1G0vv9Jd7a4xzAF7xlToW5vrEwVbANFCjmKyNhHuYKyYPjTO2sznO55RB4E4ljajJdABQg+77MllMLnbN9JeanZN/53Q1kw2bnwSR6tZ3wwWwMAe8Xi8/Xp57UX9uQ3X19zMMd/9yCkZEVXtomHXw89L2kypHQUqPhmZ8YySdLcB4pMhKejMprNmRH0iAatbq/ooMOZGmxEHXxVS9XV/l0T2dwkoYcz/pl2rdiUoctAFcgNYoH2iHY4ap9+8QEljMQnKiMrkvWbPdi8F0Wao9BktcMcAVYAA","version":"1.1.0"});
+;var extension = theme.extension({"id":"com.nhentaiyaoi","name":"nHentai Yaoi","site":"https://nhentaiyaoi.com","languages":["en"],"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqYDAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSJQAAAABVwAUiD91L4aISIOzatuy5qHB+9CAlwa8NsAIRhhG0DWYEWaDndUEPV/7v4j+TwAuLekx/v33Y0Iu15KQx4YIN11LeHAaphmAkPQNT7qKquoPCLnMTwCk7iQBSLAY9cCUy7JUqrapng6QZJ0dOkzvFRCqmfW1RSWr3B+ay2v9AgjJLDc6U++q/uBh+lRUM2tYVJ4GVlA4IOwCAADwEwCdASpgAGAAPk0ejUQioaGZXVUQKATEsQBnNjIjXk+V5/C/hvoUUY8qumv4l/+ApXD0OUGTD2ymxOmVi6nxtEBL3SwXgtRtTKWAD2uFmu3djt8sHAZD3EelJHg+KcsqJTQ2LULPYQw2Cw6FHYCCbN2SfFtL6IUadtvu/KShihWhVj30TUDWmjKZiQi7mmY5rtLoFl2Zy20pC/bhCIDvqiCEz9AWpAAA/vtol/ZZm1Hr/k1SsXsHun3lkERAut+1kL5hBZW4EIUYSzeBrBAK4en6PY7UIvrzKYKXltGGhDy74Faio6Len6kllY2MuKS0Lts+ON54v6eXWCjA+7gmC9jLi+xDUMI6hIpqZjoLXfW/hfyNmg4/8QWOQ9U6QC/Vfr7b172k7nVERQ90OmJ6ay46U3Ye4+65ZQ7kelEJqbQ/yS3OawCvM1HlDZIWOU/+Z1+u70wpG3cMohVDfi8fw5MEuocNJA+RtySOhLC6lyuOfHG4Wk5ZYqLF6E0pY7YwnD9Bnn19kfFqekqywEzL0Io8nb9JzyfVYN7e/BKvbbMl1iglwLkWVzV/YSlOJ/6Sdrnhp9unOb/EsEwZfMyP49/+GGhL57i1ubgD81QoLrKkElVMhELFHAlW+S9v73JiXRU9MzViV+gM9mm5LjCSvyS5N2JtzrkEQ96zLpghKAnlP4HfU9yn2Z4qnPxs27UIbrxQ1G0vv9Jd7a4xzAF7xlToW5vrEwVbANFCjmKyNhHuYKyYPjTO2sznO55RB4E4ljajJdABQg+77MllMLnbN9JeanZN/53Q1kw2bnwSR6tZ3wwWwMAe8Xi8/Xp57UX9uQ3X19zMMd/9yCkZEVXtomHXw89L2kypHQUqPhmZ8YySdLcB4pMhKejMprNmRH0iAatbq/ooMOZGmxEHXxVS9XV/l0T2dwkoYcz/pl2rdiUoctAFcgNYoH2iHY4ap9+8QEljMQnKiMrkvWbPdi8F0Wao9BktcMcAVYAA","version":"1.2.0"});

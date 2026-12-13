@@ -1,10 +1,13 @@
 // @ts-check
-// ManhwaShot (manhwashot.lat), from its HTML pages and the Next.js data in them.
+// ManhwaShot (manhwashot.lat), from the JSON each page carries for its client-side app.
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SITE = 'https://manhwashot.lat';
 const TYPES = [['adult', '+18'], ['bl', 'BL'], ['shoujo', 'Shoujo'], ['manga', 'Manga']];
 const STATUSES = [['on-going', 'Ongoing'], ['end', 'Finished'], ['on-hold', 'On hold'], ['canceled', 'Cancelled'], ['upcoming', 'Upcoming']];
+// Status tags keep the site's Spanish words, as they were when they came from its pages.
+/** @type {Record<string, string>} */
+const STATUS_TAGS = { 'on-going': 'en emisión', end: 'completado', 'on-hold': 'en pausa', canceled: 'cancelado', upcoming: 'próximamente' };
 /** @type {Record<string, string>} */
 const LOCKS = { login: 'needs signing in on the site', vip: 'VIP', pago: 'paid VIP' };
 
@@ -16,9 +19,28 @@ async function checked(r) {
   throw host.error('site', 'ManhwaShot answered ' + r.status + '.');
 }
 
-/** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] @param {Record<string, string>} [headers] */
-async function get(path, query, headers) {
-  return checked(await host.fetch(SITE + path, { query, headers }));
+/** The page's data: the site sends no HTML content, only this JSON for its app. @param {string} html */
+function initialData(html) {
+  const open = /<script[^>]*\bid="initial-data"[^>]*>/.exec(html);
+  if (!open) return null;
+  const start = open.index + open[0].length, end = html.indexOf('</script>', start);
+  try {
+    const d = JSON.parse(html.slice(start, end < 0 ? undefined : end));
+    return d && typeof d === 'object' ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+/** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] @returns {Promise<Record<string, any>>} */
+async function pageData(path, query) {
+  const d = initialData(await (await checked(await host.fetch(SITE + path, { query }))).text());
+  if (!d) throw host.error('site', 'ManhwaShot changed its pages; this extension needs an update.');
+  if (d.page === 'error') {
+    if (d.error?.code === 404) throw host.error('notFound', 'Not on ManhwaShot (removed, or a wrong link).');
+    throw host.error('site', 'ManhwaShot answered ' + (d.error?.code || 'with an error') + '.');
+  }
+  return d;
 }
 
 /** @param {string} s */
@@ -33,48 +55,32 @@ function cover(src) {
   return base + '?' + [...keep, 'f=webp'].join('&');
 }
 
-/** "/manga/slug/" → "slug". @param {string | null | undefined} href */
-const slugOf = (href) => /\/manga\/([^/?#]+)/.exec(String(href || ''))?.[1];
+/** @param {any} row @returns {Hon.Item | null} */
+function card(row) {
+  const slug = String(row?.slug || '');
+  if (!slug) return null;
+  return { id: slug, title: String(row.title || '').trim(), thumb: cover(row.cover), url: SITE + '/manga/' + slug + '/', kind: 'series' };
+}
 
-/** The site's genres as slug → name, from its catalog page. @returns {Promise<Record<string, string>>} */
+/** @param {any[] | undefined} rows */
+const cards = (rows) => /** @type {Hon.Item[]} */ ((rows || []).map(card).filter(Boolean));
+
+/** The site's genres as slug → name. @returns {Promise<Record<string, string>>} */
 async function genres() {
   const cached = await host.cache.get('genres');
-  if (cached && typeof cached === 'object') return /** @type {Record<string, string>} */ (cached);
-  const r = await get('/explorar/');
+  if (cached && typeof cached === 'object' && Object.keys(cached).length) return /** @type {Record<string, string>} */ (cached);
   /** @type {Record<string, string>} */
   const all = {};
-  for (const g of await r.select('a.exp-genre', { href: '@href', name: '' })) {
-    const slug = /[?&]genero=([^&]+)/.exec(String(g.href || ''))?.[1];
-    if (slug) all[decodeURIComponent(slug)] = String(g.name || '').trim();
-  }
+  for (const g of (await pageData('/explorar/')).genreList || []) if (g?.slug) all[String(g.slug)] = String(g.name || g.slug).trim();
   await host.cache.set('genres', all, 86400);
   return all;
 }
 
-/** @param {string} path @param {number} page @param {Record<string, any>} [query] @returns {Promise<Hon.Page<number>>} */
-async function list(path, page, query) {
-  const r = await get(path + (page > 1 ? 'page/' + page + '/' : ''), query);
-  const rows = await r.select('.series-grid .s-card', { href: 'a.s-card-title@href', self: '@href', title: '.s-card-title', img: 'img@src' });
-  /** @type {Hon.Item[]} */
-  const items = [];
-  for (const row of rows) {
-    const slug = slugOf(row.href || row.self);
-    if (!slug) continue;
-    items.push({ id: slug, title: String(row.title || '').trim(), thumb: cover(row.img), url: SITE + '/manga/' + slug + '/', kind: 'series' });
-  }
-  const more = (await r.select('.pager a.pager-btn', { text: '' })).some((a) => String(a.text || '').includes('Siguiente'));
-  return { items, next: more && items.length ? page + 1 : null };
-}
-
-/** A JSON object written into the page's Next.js data, as `"key":{…}`. @param {string} html @param {string} key */
-function nextData(html, key) {
-  const m = new RegExp('\\\\"' + key + '\\\\":(\\{[^{}]*\\})').exec(html);
-  if (!m) return {};
-  try {
-    return JSON.parse(m[1].replace(/\\"/g, '"'));
-  } catch {
-    return {};
-  }
+/** @param {string} path @param {number} n @param {Record<string, any>} [query] @returns {Promise<Hon.Page<number>>} */
+async function list(path, n, query) {
+  const d = await pageData(path + (n > 1 ? 'page/' + n + '/' : ''), query);
+  const items = cards(d.items);
+  return { items, next: items.length && Number(d.pages) > n ? n + 1 : null };
 }
 
 /** @type {Hon.Extension<number>} */
@@ -115,16 +121,7 @@ var extension = {
     const page = cursor || 1;
     if (q.feed === 'latest') return list('/ultimas-actualizaciones/', page);
     if (q.feed === 'popular') {
-      const r = await get('/ranking/');
-      // Week, month and all time, in that order.
-      const panels = await r.select('div[role="tabpanel"]', { hrefs: ['a.trx-row@href'], names: ['a.trx-row .trx-row-name'], imgs: ['a.trx-row img@src'] });
-      const last = panels[panels.length - 1];
-      /** @type {Hon.Item[]} */
-      const items = (last?.hrefs || []).flatMap((href, i) => {
-        const slug = slugOf(href);
-        return slug ? [{ id: slug, title: String(last.names[i] || '').trim(), thumb: cover(last.imgs[i]), url: SITE + '/manga/' + slug + '/', kind: /** @type {const} */ ('series') }] : [];
-      });
-      return { items };
+      return { items: cards((await pageData('/ranking/')).all) };
     }
     const type = String(q.filters?.type || ''), status = String(q.filters?.status || ''), text = q.text.trim();
     const picked = [];
@@ -151,25 +148,20 @@ var extension = {
 
   /** @param {string} id @returns {Promise<Hon.Item>} */
   async item(id) {
-    const r = await get('/manga/' + id + '/');
-    const html = await r.text();
-    const [d] = await r.select('body', {
-      title: 'h1.series-title', cover: '.series-cover img@src', alts: '.series-alt-titles', status: '.series-badges a[href*="estado="]',
-      // The first paragraph is the same text on every series.
-      synopsis: '.series-desc.rd-syn',
-    });
-    if (!d?.title) throw host.error('notFound', 'Not on ManhwaShot (removed, or a wrong link).');
-    const tags = (await r.select('.series-genres a.genre-tag', { name: '' })).map((g) => 'tag:' + tagName(g.name || ''));
-    if (d.status) tags.push('status:' + tagName(d.status));
-    const alts = String(d.alts || '').replace(/^\s*Títulos alternativos:\s*/i, '').split(' · ').map((x) => x.trim()).filter((x) => x && x !== String(d.title).trim());
-    const synopsis = String(d.synopsis || '').trim();
-    const dates = nextData(html, 'dates'), levels = nextData(html, 'levels');
-    const rows = await r.select('.chapters-grid a.ch-row', { href: '@href', name: '.ch-num' });
+    const d = await pageData('/manga/' + id + '/');
+    const m = d.m;
+    if (!m?.title) throw host.error('notFound', 'Not on ManhwaShot (removed, or a wrong link).');
+    const title = String(m.title).trim();
+    const tags = (m.genres || []).map((/** @type {any} */ g) => 'tag:' + tagName(g?.name || g?.slug));
+    if (STATUS_TAGS[m.status]) tags.push('status:' + STATUS_TAGS[m.status]);
+    const alts = String(m.altTitles || '').split(',').map((x) => x.trim()).filter((x) => x && x !== title);
+    const synopsis = String(m.description || '').trim();
+    const dates = d.chDates && typeof d.chDates === 'object' ? d.chDates : {};
+    const levels = d.chLevels && typeof d.chLevels === 'object' && !Array.isArray(d.chLevels) ? d.chLevels : {};
     /** @type {Hon.Chapter[]} */
     const chapters = [];
-    for (const row of rows.reverse()) {
-      const num = /capitulo-([^/?#]+)/.exec(String(row.href || ''))?.[1];
-      if (!num) continue;
+    for (const c of [...(d.chapters || [])].reverse()) {
+      const num = String(c);
       const lock = LOCKS[levels[num]];
       const n = Number(num);
       chapters.push({
@@ -182,9 +174,9 @@ var extension = {
     }
     return {
       id,
-      title: String(d.title).trim(),
+      title,
       altTitle: alts[0],
-      thumb: cover(d.cover),
+      thumb: cover(m.cover),
       url: SITE + '/manga/' + id + '/',
       kind: 'series',
       tags: [...new Set(tags)],
@@ -196,13 +188,9 @@ var extension = {
   /** @param {{ id: string, chapter: string | null }} req @returns {Promise<Hon.Image[]>} */
   async pages(req) {
     if (!req.chapter) throw host.error('site', 'Pick a chapter of this series.');
-    const text = await (await get('/manga/' + req.id + '/capitulo-' + req.chapter + '/', undefined, { RSC: '1' })).text();
-    const at = text.indexOf('"images":[');
-    if (at < 0) throw host.error('site', 'ManhwaShot changed its reader; this extension needs an update.');
-    const end = text.indexOf(']', at);
-    /** @type {string[]} */
-    const images = JSON.parse(text.slice(at + 9, end + 1));
-    if (/"locked":true/.test(text.slice(end, end + 40)) || !images.length) {
+    const d = await pageData('/manga/' + req.id + '/capitulo-' + req.chapter + '/');
+    const images = (Array.isArray(d.images) ? d.images : []).filter((/** @type {any} */ u) => typeof u === 'string' && u);
+    if (d.allowed === false || !images.length) {
       throw host.error('site', 'This chapter is locked on ManhwaShot (for signed-in or VIP readers).');
     }
     return images;
@@ -235,4 +223,4 @@ var extension = {
 };
 
 // For the offline tests.
-var manhwashotInternals = { cover, nextData };
+var manhwashotInternals = { cover, initialData };

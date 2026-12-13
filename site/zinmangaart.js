@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 1;
+const MADARA_REVISION = 2;
 
 /**
  * @typedef {object} MadaraSite
@@ -400,9 +400,32 @@ function madara(c) {
     });
   }
 
+  /**
+   * Chapters a site shows only after a round of ad links (the "velnio" plugin): the series page
+   * lists their addresses for its own script. Their slugs, for this series.
+   * @param {ExtensionHost.Response} page @param {string} id
+   */
+  async function adGated(page, id) {
+    const m = /window\.VelnioChaptersUI\s*=\s*(\{.*?\});/.exec(await page.text());
+    /** @type {Set<string>} */
+    const out = new Set();
+    if (!m) return out;
+    try {
+      for (const u of JSON.parse(m[1]).chapters || []) {
+        const at = String(u).indexOf('/' + id + '/');
+        const slug = at < 0 ? '' : String(u).slice(at + id.length + 2).replace(/[/?#].*$/, '');
+        if (slug) out.add(upperEscapes(slug));
+      }
+    } catch {
+      // Not the shape it had: nothing marked.
+    }
+    return out;
+  }
+
   /** @param {string} id @param {ExtensionHost.Response} page */
   async function chapterList(id, page) {
     if (c.chapterApi) return apiChapters(id);
+    const gated = await adGated(page, id);
     // The AJAX list is the whole one where a site has it; a series page may show only a few.
     /** @type {Awaited<ReturnType<typeof chapterRows>>} */
     let rows = [];
@@ -431,9 +454,10 @@ function madara(c) {
       if (!slug || seen.has(slug)) continue;
       seen.add(slug);
       const name = clean(row.name);
+      const ads = gated.has(upperEscapes(slug));
       out.push({
         id: upperEscapes(slug),
-        title: name,
+        title: ads ? (name ? name + ' · Behind ads' : 'Behind ads') : name,
         number: chapterNumber(name, slug),
         posted: parseDate(row.ago || row.date || row.alt, ORDER),
         language: c.languages[0],
@@ -596,7 +620,12 @@ function madara(c) {
         const u = bestImage({ src: i.src, data: i.data, lazy: i.lazy }, url, 100000);
         if (u && !urls.includes(u)) urls.push(u);
       }
-      if (!urls.length) urls = await unprotect(await r.text());
+      if (!urls.length) {
+        const html = await r.text();
+        // A plugin that shows a chapter only after a round of ad links, in a browser, on every visit.
+        if (/class="velnio-gate"/.test(html)) throw host.error('site', c.name + ' shows this chapter only after its ad steps, in a browser.');
+        urls = await unprotect(html);
+      }
       if (!urls.length) throw host.error('site', c.name + ' has no pages for this chapter.');
       return urls.map((u) => ({ url: u.trim(), headers: { Referer: SITE + '/' } }));
     },
@@ -620,18 +649,22 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        // Some chapters can be paid or empty: one of the first, a middle and the newest must open.
-        for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
-          try {
-            if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
-          } catch (e) {
-            // the next one
+        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
+        // and the newest chapter of one of the three latest series must open.
+        let last = 'no chapters';
+        for (const listed of r.items.slice(0, 3)) {
+          const item = await this.item(listed.id);
+          const ch = item.chapters || [];
+          if (!ch.length) continue;
+          for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
+            try {
+              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+            } catch (e) {
+              last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
+            }
           }
         }
-        throw new Error('no chapter opens');
+        throw new Error(last);
       },
     },
   };
@@ -643,6 +676,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.1.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.2.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"art.zinmanga","name":"ZinManga.art","site":"https://www.zinmanga.art","languages":["en"],"listing":"search","chapterApi":true,"icon":"data:image/webp;base64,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","version":"1.1.0"});
+;var extension = theme.extension({"id":"art.zinmanga","name":"ZinManga.art","site":"https://www.zinmanga.art","languages":["en"],"listing":"search","chapterApi":true,"icon":"data:image/webp;base64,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","version":"1.2.0"});

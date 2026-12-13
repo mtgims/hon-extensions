@@ -23,13 +23,20 @@ void main() {
     expect(await e.call('internal', ['unpack', ['no packer here']]), isNull);
   });
 
-  test('ManhwaShot: chapter dates from the page\'s Next.js data', () async {
+  test('ManhwaShot: a page\'s data from the JSON its app reads', () async {
     final e = await _load('manhwashot.js', 'manhwashotInternals');
     addTearDown(e.dispose);
-    const html = r'self.__next_f.push([1,"x:{\"slug\":\"a\",\"dates\":{\"1\":1796688034,\"2.5\":1796688043},\"levels\":{\"2.5\":\"vip\"}}"])';
-    expect(await e.call('internal', ['nextData', [html, 'dates']]), {'1': 1796688034, '2.5': 1796688043});
-    expect(await e.call('internal', ['nextData', [html, 'levels']]), {'2.5': 'vip'});
-    expect(await e.call('internal', ['nextData', [html, 'missing']]), <String, Object?>{});
+    const html = '<body><div id="app-root"></div><script type="application/json" id="initial-data">'
+        r'{"page":"series","chapters":[2.5,1],"chDates":{"1":1796688034,"2.5":1796688043},"note":"a <\/b>"}'
+        '</script><script>x()</script></body>';
+    expect(await e.call('internal', ['initialData', [html]]), {
+      'page': 'series',
+      'chapters': [2.5, 1],
+      'chDates': {'1': 1796688034, '2.5': 1796688043},
+      'note': 'a </b>',
+    });
+    expect(await e.call('internal', ['initialData', ['<html><body>old page</body></html>']]), null);
+    expect(await e.call('internal', ['initialData', ['<script id="initial-data">{broken</script>']]), null);
     expect(await e.call('internal', ['cover', ['https://img.manhwashot.lat/a.jpg?v=2&amp;w=360&amp;f=webp']]), 'https://img.manhwashot.lat/a.jpg?v=2&f=webp');
   });
 
