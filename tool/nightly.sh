@@ -2,8 +2,8 @@
 # Once a day while the computer is on (tool/systemd/hon-checkup.timer): build, check every extension
 # on recorded answers, then live on Linux (recording them again) and on the phone if one is plugged in,
 # fetch the day's GitHub checkup (Windows, iOS), turn failures into GitHub issues, then let
-# Claude Code work through the open issues and open pull requests. It never pushes to main or
-# merges anything.
+# Claude Code work through the open issues and open pull requests (those last steps only when gh
+# can log in without asking: tool/github_ready.sh). It never pushes to main or merges anything.
 #   tool/nightly.sh [--no-fix]
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -37,6 +37,26 @@ if adb get-state >/dev/null 2>&1; then
   cat build/checkup/android-*.txt 2>/dev/null
 else
   echo "No phone connected"
+fi
+
+# Its own token when there is one: fine-grained, this repo's issues, pull requests, branches and
+# runs only, so the unattended fixer can't reach further, and no keyring is needed.
+token=$HOME/.config/hon/nightly-gh-token
+if [[ -f $token ]]; then
+  if [[ $(stat -c %a "$token") != 600 ]]; then
+    echo "$token can be read by others: not used (chmod 600 it)"
+  else
+    GH_TOKEN=$(<"$token")
+    export GH_TOKEN
+  fi
+fi
+
+# Everything below needs gh. Without it (a locked keyring would ask for its password and wait)
+# the runs from home above still happened; their issues wait for the next run.
+if ! why=$(tool/github_ready.sh); then
+  echo "GitHub steps skipped: $why"
+  touch "build/nightly/$day.done"
+  exit 0
 fi
 
 # GitHub's run of the last day, if there was one: judged next to these runs from home.
