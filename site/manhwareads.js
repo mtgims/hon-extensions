@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 2;
+const MADARA_REVISION = 3;
 
 /**
  * @typedef {object} MadaraSite
@@ -338,6 +338,23 @@ function madara(c) {
     return cards(r, dates);
   }
 
+  /** A series page's title (empty when it isn't one) and cover. @param {ExtensionHost.Response} r */
+  async function seriesHead(r) {
+    const [d] = await r.select('html', {
+      title: TITLE,
+      ogImage: 'meta[property="og:image"]@content',
+      ...imgFields('div.summary_image img'),
+      description: 'div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary',
+    });
+    const titleHtml = (await r.select(TITLE))[0]?.html || '';
+    const ogTitle = (await r.select('meta[property="og:title"]', { v: '@content' }))[0]?.v;
+    const h1 = (await r.select('.profile-manga h1, .summary_content h1, h1'))[0]?.html || '';
+    const title = textOf(titleHtml.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, '')) || clean(d?.title) || textOf(h1.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, ''))
+      || clean(String(ogTitle || '').replace(/\s+[-–|]\s+[^-–|]*$/, ''));
+    const cover = bestImage(d || {}, SITE + '/', 1000) || d?.ogImage || undefined;
+    return { d, title, cover };
+  }
+
   /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] @returns {Promise<Hon.Page<number>>} */
   async function searchPage(q, page, dates) {
     /** @type {Record<string, string | string[]>} */
@@ -351,7 +368,15 @@ function madara(c) {
     const { genres, people } = await terms(q);
     if (genres.length) { p['genre[]'] = genres; p.op = '1'; }
     for (const [taxonomy, name] of people) p[taxonomy === 'wp-manga-author' ? 'author' : 'artist'] = name;
-    const r = await get(SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : ''), { query: p });
+    const at = SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : '');
+    const r = await get(at, { query: p });
+    // Some sites send a search with one match straight to that series' page.
+    const only = r.url.replace(/[?#].*$/, '') !== at ? idOf(r.url) : undefined;
+    if (only) {
+      const { title, cover } = await seriesHead(r);
+      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined }] : [];
+      return { items, next: null };
+    }
     const items = await cards(r, dates);
     const more = (await r.select('.wp-pagenavi a.nextpostslink, a.next.page-numbers, .nav-previous a, .navigation-ajax #navigation-ajax')).length > 0;
     return { items, next: more && items.length ? page + 1 : null };
@@ -556,24 +581,19 @@ function madara(c) {
     },
 
     async search(q, cursor) {
-      return list(q, cursor || 1);
+      const found = await list(q, cursor || 1);
+      // Titles show curled quotes. Sites that keep them straight find nothing with those, and
+      // others keep them curled: the straight ones only after nothing was found.
+      const straight = q.text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+      if (found.items.length || cursor || straight === q.text) return found;
+      return list({ ...q, text: straight }, 1);
     },
 
     async item(id) {
       // Some sites answer 404 with the series page in it.
       const r = await host.fetch(seriesUrl(id), { headers: { Referer: SITE + '/' } });
       if (!r.ok && !(r.status === 404 && (await r.select('div.post-title, h1.post-title, li.wp-manga-chapter, #manga-chapters-holder')).length)) checked(r);
-      const [d] = await r.select('html', {
-        title: TITLE,
-        ogImage: 'meta[property="og:image"]@content',
-        ...imgFields('div.summary_image img'),
-        description: 'div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary',
-      });
-      const titleHtml = (await r.select(TITLE))[0]?.html || '';
-      const ogTitle = (await r.select('meta[property="og:title"]', { v: '@content' }))[0]?.v;
-      const h1 = (await r.select('.profile-manga h1, .summary_content h1, h1'))[0]?.html || '';
-      const title = textOf(titleHtml.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, '')) || clean(d?.title) || textOf(h1.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, ''))
-        || clean(String(ogTitle || '').replace(/\s+[-–|]\s+[^-–|]*$/, ''));
+      const { d, title, cover } = await seriesHead(r);
       if (!title) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
       const facts = await r.select('div.post-content_item', { k: '.summary-heading', v: '.summary-content', links: ['.summary-content a'] });
       /** @param {RegExp} re */
@@ -589,7 +609,6 @@ function madara(c) {
       if (type && !updating.test(type)) tags.push('type:' + tagName(type));
       if (status && !updating.test(status)) tags.push('status:' + tagName(status));
       const alt = clean(fact(/^(?:alt|otros nombres|nombres? alternativos?)/)?.v);
-      const cover = bestImage(d || {}, SITE + '/', 1000) || d?.ogImage || undefined;
       const descHtml = (await r.select('div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary'))[0]?.html || '';
       const description = textOf(descHtml.replace(/<\/p>\s*<p[^>]*>/gi, '\n\n'));
       return {
@@ -611,7 +630,7 @@ function madara(c) {
       const url = seriesUrl(req.id) + req.chapter + '/';
       let r = await get(url);
       if ((await r.select('#single-pager')).length) r = await get(url, { query: { style: 'list' } });
-      const imgs = await r.select('div.page-break img, li.blocks-gallery-item img, .reading-content .text-left img, .reading-content img, img.wp-manga-chapter-img, img.manga-img', {
+      const imgs = await r.select('div.page-break img, li.blocks-gallery-item img, .reading-content .text-left img, .reading-content img, img.wp-manga-chapter-img, img.manga-img, img.mc-rpage__img', {
         src: '@src', data: '@data-src', lazy: '@data-lazy-src', srcset: '@srcset', datasrcset: '@data-srcset',
       });
       /** @type {string[]} */
@@ -676,6 +695,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.2.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.3.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.manhwareads","name":"Manhwa Reads","site":"https://manhwareads.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.2.0"});
+;var extension = theme.extension({"id":"com.manhwareads","name":"Manhwa Reads","site":"https://manhwareads.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.3.0"});

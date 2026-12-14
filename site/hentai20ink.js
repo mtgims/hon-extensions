@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 2;
+const MADARA_REVISION = 3;
 
 /**
  * @typedef {object} MadaraSite
@@ -338,6 +338,23 @@ function madara(c) {
     return cards(r, dates);
   }
 
+  /** A series page's title (empty when it isn't one) and cover. @param {ExtensionHost.Response} r */
+  async function seriesHead(r) {
+    const [d] = await r.select('html', {
+      title: TITLE,
+      ogImage: 'meta[property="og:image"]@content',
+      ...imgFields('div.summary_image img'),
+      description: 'div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary',
+    });
+    const titleHtml = (await r.select(TITLE))[0]?.html || '';
+    const ogTitle = (await r.select('meta[property="og:title"]', { v: '@content' }))[0]?.v;
+    const h1 = (await r.select('.profile-manga h1, .summary_content h1, h1'))[0]?.html || '';
+    const title = textOf(titleHtml.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, '')) || clean(d?.title) || textOf(h1.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, ''))
+      || clean(String(ogTitle || '').replace(/\s+[-–|]\s+[^-–|]*$/, ''));
+    const cover = bestImage(d || {}, SITE + '/', 1000) || d?.ogImage || undefined;
+    return { d, title, cover };
+  }
+
   /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] @returns {Promise<Hon.Page<number>>} */
   async function searchPage(q, page, dates) {
     /** @type {Record<string, string | string[]>} */
@@ -351,7 +368,15 @@ function madara(c) {
     const { genres, people } = await terms(q);
     if (genres.length) { p['genre[]'] = genres; p.op = '1'; }
     for (const [taxonomy, name] of people) p[taxonomy === 'wp-manga-author' ? 'author' : 'artist'] = name;
-    const r = await get(SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : ''), { query: p });
+    const at = SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : '');
+    const r = await get(at, { query: p });
+    // Some sites send a search with one match straight to that series' page.
+    const only = r.url.replace(/[?#].*$/, '') !== at ? idOf(r.url) : undefined;
+    if (only) {
+      const { title, cover } = await seriesHead(r);
+      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined }] : [];
+      return { items, next: null };
+    }
     const items = await cards(r, dates);
     const more = (await r.select('.wp-pagenavi a.nextpostslink, a.next.page-numbers, .nav-previous a, .navigation-ajax #navigation-ajax')).length > 0;
     return { items, next: more && items.length ? page + 1 : null };
@@ -556,24 +581,19 @@ function madara(c) {
     },
 
     async search(q, cursor) {
-      return list(q, cursor || 1);
+      const found = await list(q, cursor || 1);
+      // Titles show curled quotes. Sites that keep them straight find nothing with those, and
+      // others keep them curled: the straight ones only after nothing was found.
+      const straight = q.text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+      if (found.items.length || cursor || straight === q.text) return found;
+      return list({ ...q, text: straight }, 1);
     },
 
     async item(id) {
       // Some sites answer 404 with the series page in it.
       const r = await host.fetch(seriesUrl(id), { headers: { Referer: SITE + '/' } });
       if (!r.ok && !(r.status === 404 && (await r.select('div.post-title, h1.post-title, li.wp-manga-chapter, #manga-chapters-holder')).length)) checked(r);
-      const [d] = await r.select('html', {
-        title: TITLE,
-        ogImage: 'meta[property="og:image"]@content',
-        ...imgFields('div.summary_image img'),
-        description: 'div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary',
-      });
-      const titleHtml = (await r.select(TITLE))[0]?.html || '';
-      const ogTitle = (await r.select('meta[property="og:title"]', { v: '@content' }))[0]?.v;
-      const h1 = (await r.select('.profile-manga h1, .summary_content h1, h1'))[0]?.html || '';
-      const title = textOf(titleHtml.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, '')) || clean(d?.title) || textOf(h1.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, ''))
-        || clean(String(ogTitle || '').replace(/\s+[-–|]\s+[^-–|]*$/, ''));
+      const { d, title, cover } = await seriesHead(r);
       if (!title) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
       const facts = await r.select('div.post-content_item', { k: '.summary-heading', v: '.summary-content', links: ['.summary-content a'] });
       /** @param {RegExp} re */
@@ -589,7 +609,6 @@ function madara(c) {
       if (type && !updating.test(type)) tags.push('type:' + tagName(type));
       if (status && !updating.test(status)) tags.push('status:' + tagName(status));
       const alt = clean(fact(/^(?:alt|otros nombres|nombres? alternativos?)/)?.v);
-      const cover = bestImage(d || {}, SITE + '/', 1000) || d?.ogImage || undefined;
       const descHtml = (await r.select('div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary'))[0]?.html || '';
       const description = textOf(descHtml.replace(/<\/p>\s*<p[^>]*>/gi, '\n\n'));
       return {
@@ -611,7 +630,7 @@ function madara(c) {
       const url = seriesUrl(req.id) + req.chapter + '/';
       let r = await get(url);
       if ((await r.select('#single-pager')).length) r = await get(url, { query: { style: 'list' } });
-      const imgs = await r.select('div.page-break img, li.blocks-gallery-item img, .reading-content .text-left img, .reading-content img, img.wp-manga-chapter-img, img.manga-img', {
+      const imgs = await r.select('div.page-break img, li.blocks-gallery-item img, .reading-content .text-left img, .reading-content img, img.wp-manga-chapter-img, img.manga-img, img.mc-rpage__img', {
         src: '@src', data: '@data-src', lazy: '@data-lazy-src', srcset: '@srcset', datasrcset: '@data-srcset',
       });
       /** @type {string[]} */
@@ -676,6 +695,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.2.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.3.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"ink.hentai20","name":"Hentai20.ink","site":"https://www.hentai20.ink","languages":["en"],"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRkIFAABXRUJQVlA4IDYFAACQGwCdASpgAGAAPlEgjkQjoiGXieWsOAUEtgBovsPeb/bvxm/FX5aKk/Pft/+4f+c42AvXVn+e+5H4EepLzAP1l/zvVA8wH8P/tf7Xe6x/ev6r7CP1a/sfuAfsd1mXoAfxP+4enB7J37l/uB7R7ydqB6UhtgGRL5gVTIuwTse9oHEZuCGnDC1ZjrA2iORa8OoBXSvP6kdpwIbuMncV8ZJjv9f0z/G+JNRx6MfvqA4HIKwXPvi2OVorCZDo/oqc/mjoVXU3rtRxkXPpwRWsw2d/079UO0k3tad9I78+GXUDhQAgJ1vAAP7rjl/ex+wbYBP/3cHogwwfkADftN1wZhQYZP//75txPKUSDJTc4X5U/nS1UPfVaidZ6PYDjYP1n1+QQe8bVpVvP1j8Xub7+/LIxj0nv38ZnCpWSr5xN5RxZ7uBP6v19wAf9gkYawuBlcVysGdreT+xSab+GIMtCE4KtUSlCkLFlk5MQnWdnliamkgM4KqpCdCxTcnjqZI1/iBr+SdGc3PVLIldLt708lXZTYXicnHne3dIYX8X3RdIWSLxiWBMSRVVa/pbDkP0S2wm8EH1CJBRZ+/Fkn78wQOFpbVrMAgiIfwcS4mnyebuDAPe8XbniKk3nqWtewIk+TEQJnahfXornkf1OGAzZQHn7D5Dtn8B9sFdWDnlqgzNIL5HhZRBE/Yh12kGUY5E2HSH76Pbs1dtr1KVKWQyrRTa8vnzJSIBJ2GMZz5stn16UhHGDpY2I2zpt26q1XHorwI0wxoa+rtV5Ftj+D1pug/VCTd6oFVeFRcrtumP898qPwfZ/fS28wY3RTrtxhs2o6BFmOYzUZ9isfKONCWJtPQoPwxmtC5tSfXJTHfquUCOuimZpj7b9tF8pv1ErrLDmSQ6Gn/Iz9kNmHKWkpl4Q9bqCYe7KOWMn53XIjrSIVHFUiaPZy8n9+WJoGtyrF6ggUP79KFBjzYXD/8OTpt/foSd8QygBwH6KeY2KvWIoUF/VE8cldvv8TogBiQrdvVxhNq71FGOpcaqIvDhPQewRkVEdQ5ZLiQQz1b5NMAxs7FoRxL8FMR12NJpK0zOqE/I87j/sUFCzOK9pLyg/NWI9jOFiFkY06CWg++s+Fdcv4uCgvoGd/ZbEI8Wj/HB9w8an0EICXDryoSrMroUNC4fx/3BPlaayCr9b/fdXUo+zwn+6EhAdAvmsYtn59Ane3v/EU247JtCgG+J+WoVL3yeStZHPzlPYJemd7C5vq6g8X43NlnywV0xH/R0QLg8Oan6psfyDytcGoImoyg17MhyV9lTYPsQS+qiHAg2Fm/+yQXIQEaXZZsfkL8Vq3sN6rm77dLQLWtZ/JFdqywCiH4swYcc2zDX+6ixEtdXW4XDcRTVztrpZ7rPi4ZCaPYVgk7SI6c88AU2w7LB95OEcC+dScy1sd5yRTxhkgUueSGZ8FRna1+WJZj2n2SbP1XKuhO5K2MNhfRqiNcwAfrylUoO7kwY9FHfQzMqbiMhZ0aOGOpfLjpbxZvKZLsbaHFoqWfdcEwWsPJ4b+0tJYLEuz4cWY2Ud/wAc78OLIhVytu+vgpdv/AKUbxOKvlGGic2eCBWsPhbJiQcf5Y4OTbHdptLpFGw1jEqtqrGoRksrx4WGQi2C7kvAKX+bfRd6mE+pjgmvTnmRb2+UAw6DJ53743jrAW1yGFsqaVUcqKgeiyAcMJTyq7ojBLZf4q7XKsUwCftLlAh9EHfiVsrKJekEvM24UoODKjWG38EGXAIhm6lnQFxKAAEkQAAAA==","version":"1.2.0"});
+;var extension = theme.extension({"id":"ink.hentai20","name":"Hentai20.ink","site":"https://www.hentai20.ink","languages":["en"],"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRkIFAABXRUJQVlA4IDYFAACQGwCdASpgAGAAPlEgjkQjoiGXieWsOAUEtgBovsPeb/bvxm/FX5aKk/Pft/+4f+c42AvXVn+e+5H4EepLzAP1l/zvVA8wH8P/tf7Xe6x/ev6r7CP1a/sfuAfsd1mXoAfxP+4enB7J37l/uB7R7ydqB6UhtgGRL5gVTIuwTse9oHEZuCGnDC1ZjrA2iORa8OoBXSvP6kdpwIbuMncV8ZJjv9f0z/G+JNRx6MfvqA4HIKwXPvi2OVorCZDo/oqc/mjoVXU3rtRxkXPpwRWsw2d/079UO0k3tad9I78+GXUDhQAgJ1vAAP7rjl/ex+wbYBP/3cHogwwfkADftN1wZhQYZP//75txPKUSDJTc4X5U/nS1UPfVaidZ6PYDjYP1n1+QQe8bVpVvP1j8Xub7+/LIxj0nv38ZnCpWSr5xN5RxZ7uBP6v19wAf9gkYawuBlcVysGdreT+xSab+GIMtCE4KtUSlCkLFlk5MQnWdnliamkgM4KqpCdCxTcnjqZI1/iBr+SdGc3PVLIldLt708lXZTYXicnHne3dIYX8X3RdIWSLxiWBMSRVVa/pbDkP0S2wm8EH1CJBRZ+/Fkn78wQOFpbVrMAgiIfwcS4mnyebuDAPe8XbniKk3nqWtewIk+TEQJnahfXornkf1OGAzZQHn7D5Dtn8B9sFdWDnlqgzNIL5HhZRBE/Yh12kGUY5E2HSH76Pbs1dtr1KVKWQyrRTa8vnzJSIBJ2GMZz5stn16UhHGDpY2I2zpt26q1XHorwI0wxoa+rtV5Ftj+D1pug/VCTd6oFVeFRcrtumP898qPwfZ/fS28wY3RTrtxhs2o6BFmOYzUZ9isfKONCWJtPQoPwxmtC5tSfXJTHfquUCOuimZpj7b9tF8pv1ErrLDmSQ6Gn/Iz9kNmHKWkpl4Q9bqCYe7KOWMn53XIjrSIVHFUiaPZy8n9+WJoGtyrF6ggUP79KFBjzYXD/8OTpt/foSd8QygBwH6KeY2KvWIoUF/VE8cldvv8TogBiQrdvVxhNq71FGOpcaqIvDhPQewRkVEdQ5ZLiQQz1b5NMAxs7FoRxL8FMR12NJpK0zOqE/I87j/sUFCzOK9pLyg/NWI9jOFiFkY06CWg++s+Fdcv4uCgvoGd/ZbEI8Wj/HB9w8an0EICXDryoSrMroUNC4fx/3BPlaayCr9b/fdXUo+zwn+6EhAdAvmsYtn59Ane3v/EU247JtCgG+J+WoVL3yeStZHPzlPYJemd7C5vq6g8X43NlnywV0xH/R0QLg8Oan6psfyDytcGoImoyg17MhyV9lTYPsQS+qiHAg2Fm/+yQXIQEaXZZsfkL8Vq3sN6rm77dLQLWtZ/JFdqywCiH4swYcc2zDX+6ixEtdXW4XDcRTVztrpZ7rPi4ZCaPYVgk7SI6c88AU2w7LB95OEcC+dScy1sd5yRTxhkgUueSGZ8FRna1+WJZj2n2SbP1XKuhO5K2MNhfRqiNcwAfrylUoO7kwY9FHfQzMqbiMhZ0aOGOpfLjpbxZvKZLsbaHFoqWfdcEwWsPJ4b+0tJYLEuz4cWY2Ud/wAc78OLIhVytu+vgpdv/AKUbxOKvlGGic2eCBWsPhbJiQcf5Y4OTbHdptLpFGw1jEqtqrGoRksrx4WGQi2C7kvAKX+bfRd6mE+pjgmvTnmRb2+UAw6DJ53743jrAW1yGFsqaVUcqKgeiyAcMJTyq7ojBLZf4q7XKsUwCftLlAh9EHfiVsrKJekEvM24UoODKjWG38EGXAIhm6lnQFxKAAEkQAAAA==","version":"1.3.0"});

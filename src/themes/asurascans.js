@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<ASURA_REVISION>.<its own rev>.
-const ASURA_REVISION = 0;
+const ASURA_REVISION = 1;
 
 /**
  * @typedef {object} AsuraSite
@@ -115,7 +115,9 @@ function asurascans(c) {
     },
 
     async item(id) {
-      const s = (await api('/series/' + encodeURIComponent(id))).series;
+      const j = await api('/series/' + encodeURIComponent(id));
+      // Being moved series by series to an answer wrapped in `data`, with renamed fields.
+      const s = (j.data || j).series;
       if (!s?.slug) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
       const tags = [];
       for (const g of s.genres || []) tags.push('genre:' + tagName(g.name));
@@ -141,7 +143,8 @@ function asurascans(c) {
       });
       chapters.sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
       /** @type {string[]} */
-      const alts = Array.isArray(s.alt_titles) ? s.alt_titles.map(String) : [];
+      const alts = Array.isArray(s.alt_titles) ? s.alt_titles.map(String)
+        : String(s.alternative_titles || '').split(/\s*[\/•]\s*/).map(clean).filter(Boolean);
       return {
         ...card(s),
         altTitle: alts[0],

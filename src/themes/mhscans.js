@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<MHSCANS_REVISION>.<its own rev>.
-const MHSCANS_REVISION = 0;
+const MHSCANS_REVISION = 1;
 
 /**
  * @typedef {object} MHScansSite
@@ -116,9 +116,12 @@ function mhscans(c) {
     async item(id) {
       const url = seriesUrl(id);
       const r = await get(url);
-      const [d] = await r.select('html', { title: '.comic-hero h1', cover: '.comic-hero__cover img@src', desc: '#comic-description', status: '.comic-meta__status' });
+      const [d] = await r.select('html', { title: 'h1', desc: '#comic-description', status: '.comic-meta__status' });
       const title = clean(d?.title);
       if (!title) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
+      // Other series' covers share the class further down: the one named after this series.
+      const covers = await r.select('img.comic-cover__img', { src: '@src', alt: '@alt' });
+      const cover = (covers.find((i) => clean(i.alt) === title) || covers[0])?.src;
       const tags = (await r.select('.comic-chips li')).map((g) => 'genre:' + tagName(g.text));
       const st = STATUS[clean(d?.status).toLowerCase()];
       if (st) tags.push('status:' + st);
@@ -147,7 +150,7 @@ function mhscans(c) {
       return {
         id,
         title,
-        thumb: thumb(d?.cover),
+        thumb: thumb(cover),
         url,
         kind: 'series',
         tags: [...new Set(tags)],

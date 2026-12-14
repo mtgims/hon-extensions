@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 2;
+const MADARA_REVISION = 3;
 
 /**
  * @typedef {object} MadaraSite
@@ -338,6 +338,23 @@ function madara(c) {
     return cards(r, dates);
   }
 
+  /** A series page's title (empty when it isn't one) and cover. @param {ExtensionHost.Response} r */
+  async function seriesHead(r) {
+    const [d] = await r.select('html', {
+      title: TITLE,
+      ogImage: 'meta[property="og:image"]@content',
+      ...imgFields('div.summary_image img'),
+      description: 'div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary',
+    });
+    const titleHtml = (await r.select(TITLE))[0]?.html || '';
+    const ogTitle = (await r.select('meta[property="og:title"]', { v: '@content' }))[0]?.v;
+    const h1 = (await r.select('.profile-manga h1, .summary_content h1, h1'))[0]?.html || '';
+    const title = textOf(titleHtml.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, '')) || clean(d?.title) || textOf(h1.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, ''))
+      || clean(String(ogTitle || '').replace(/\s+[-–|]\s+[^-–|]*$/, ''));
+    const cover = bestImage(d || {}, SITE + '/', 1000) || d?.ogImage || undefined;
+    return { d, title, cover };
+  }
+
   /** @param {Hon.Query} q @param {number} page @param {Map<string, string | undefined>} [dates] @returns {Promise<Hon.Page<number>>} */
   async function searchPage(q, page, dates) {
     /** @type {Record<string, string | string[]>} */
@@ -351,7 +368,15 @@ function madara(c) {
     const { genres, people } = await terms(q);
     if (genres.length) { p['genre[]'] = genres; p.op = '1'; }
     for (const [taxonomy, name] of people) p[taxonomy === 'wp-manga-author' ? 'author' : 'artist'] = name;
-    const r = await get(SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : ''), { query: p });
+    const at = SITE + SEARCH + (page > 1 ? 'page/' + page + '/' : '');
+    const r = await get(at, { query: p });
+    // Some sites send a search with one match straight to that series' page.
+    const only = r.url.replace(/[?#].*$/, '') !== at ? idOf(r.url) : undefined;
+    if (only) {
+      const { title, cover } = await seriesHead(r);
+      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined }] : [];
+      return { items, next: null };
+    }
     const items = await cards(r, dates);
     const more = (await r.select('.wp-pagenavi a.nextpostslink, a.next.page-numbers, .nav-previous a, .navigation-ajax #navigation-ajax')).length > 0;
     return { items, next: more && items.length ? page + 1 : null };
@@ -556,24 +581,19 @@ function madara(c) {
     },
 
     async search(q, cursor) {
-      return list(q, cursor || 1);
+      const found = await list(q, cursor || 1);
+      // Titles show curled quotes. Sites that keep them straight find nothing with those, and
+      // others keep them curled: the straight ones only after nothing was found.
+      const straight = q.text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+      if (found.items.length || cursor || straight === q.text) return found;
+      return list({ ...q, text: straight }, 1);
     },
 
     async item(id) {
       // Some sites answer 404 with the series page in it.
       const r = await host.fetch(seriesUrl(id), { headers: { Referer: SITE + '/' } });
       if (!r.ok && !(r.status === 404 && (await r.select('div.post-title, h1.post-title, li.wp-manga-chapter, #manga-chapters-holder')).length)) checked(r);
-      const [d] = await r.select('html', {
-        title: TITLE,
-        ogImage: 'meta[property="og:image"]@content',
-        ...imgFields('div.summary_image img'),
-        description: 'div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary',
-      });
-      const titleHtml = (await r.select(TITLE))[0]?.html || '';
-      const ogTitle = (await r.select('meta[property="og:title"]', { v: '@content' }))[0]?.v;
-      const h1 = (await r.select('.profile-manga h1, .summary_content h1, h1'))[0]?.html || '';
-      const title = textOf(titleHtml.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, '')) || clean(d?.title) || textOf(h1.replace(/<span[^>]*>[\s\S]*?<\/span>/gi, ''))
-        || clean(String(ogTitle || '').replace(/\s+[-–|]\s+[^-–|]*$/, ''));
+      const { d, title, cover } = await seriesHead(r);
       if (!title) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
       const facts = await r.select('div.post-content_item', { k: '.summary-heading', v: '.summary-content', links: ['.summary-content a'] });
       /** @param {RegExp} re */
@@ -589,7 +609,6 @@ function madara(c) {
       if (type && !updating.test(type)) tags.push('type:' + tagName(type));
       if (status && !updating.test(status)) tags.push('status:' + tagName(status));
       const alt = clean(fact(/^(?:alt|otros nombres|nombres? alternativos?)/)?.v);
-      const cover = bestImage(d || {}, SITE + '/', 1000) || d?.ogImage || undefined;
       const descHtml = (await r.select('div.description-summary div.summary__content, div.summary_content div.post-content_item > h5 + div, div.summary_content div.manga-excerpt, div.manga-summary'))[0]?.html || '';
       const description = textOf(descHtml.replace(/<\/p>\s*<p[^>]*>/gi, '\n\n'));
       return {
@@ -611,7 +630,7 @@ function madara(c) {
       const url = seriesUrl(req.id) + req.chapter + '/';
       let r = await get(url);
       if ((await r.select('#single-pager')).length) r = await get(url, { query: { style: 'list' } });
-      const imgs = await r.select('div.page-break img, li.blocks-gallery-item img, .reading-content .text-left img, .reading-content img, img.wp-manga-chapter-img, img.manga-img', {
+      const imgs = await r.select('div.page-break img, li.blocks-gallery-item img, .reading-content .text-left img, .reading-content img, img.wp-manga-chapter-img, img.manga-img, img.mc-rpage__img', {
         src: '@src', data: '@data-src', lazy: '@data-lazy-src', srcset: '@srcset', datasrcset: '@data-srcset',
       });
       /** @type {string[]} */
@@ -676,6 +695,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.2.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.3.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.scan-inmortal","name":"Inmortal Scan","site":"https://scan-inmortal.com","languages":["es"],"path":"mg","icon":"data:image/webp;base64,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","version":"1.2.0"});
+;var extension = theme.extension({"id":"com.scan-inmortal","name":"Inmortal Scan","site":"https://scan-inmortal.com","languages":["es"],"path":"mg","icon":"data:image/webp;base64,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","version":"1.3.0"});

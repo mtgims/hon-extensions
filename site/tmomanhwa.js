@@ -1,7 +1,7 @@
 // @ts-check
 // TmoManhwa (tmomanhwa.com), from its HTML pages. Mostly adult manhwa.
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const SITE = 'https://tmomanhwa.com';
 
 /** @param {ExtensionHost.Response} r */
@@ -150,7 +150,9 @@ var extension = {
       if (!item.thumb) throw new Error('no cover');
       const ch = item.chapters || [];
       if (!ch.length || !ch.some((/** @type {Hon.Chapter} */ c) => c.posted)) throw new Error('no dated chapters');
-      const pages = await this.pages({ id: item.id, chapter: ch[0].id });
+      // A chapter 0 is often a two-page prologue.
+      const first = ch.find((/** @type {Hon.Chapter} */ c) => (c.number ?? 1) >= 1) || ch[0];
+      const pages = await this.pages({ id: item.id, chapter: first.id });
       if (pages.length < 3) throw new Error('only ' + pages.length + ' pages');
     },
     async 'a genre lists series'() {
