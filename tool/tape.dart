@@ -247,7 +247,7 @@ class TapeProxy {
 
   static const control = 'hon-tape.invalid';
 
-  // What Hon tells the proxy while a device records (see Hon's checkup_screen.dart, _Recording).
+  // What Hon tells the proxy while a device records (see Hon's lib/extensions/checkup_run.dart, _Recording).
   Future<void> _told(HttpRequest r, Uri url, Uint8List sent) async {
     final what = url.path.replaceFirst('/', '');
     final data = (jsonDecode(utf8.decode(sent)) as Map).cast<String, Object?>();

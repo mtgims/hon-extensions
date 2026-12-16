@@ -56,6 +56,24 @@ void main() {
     });
   }
 
+  test('a rate limit that holds Hon\'s page images too has a link to where the site says so', () {
+    final sources = [
+      for (final d in ['src', 'src/themes'])
+        for (final f in Directory(d).listSync().whereType<File>())
+          if (f.path.endsWith('.js')) f,
+    ];
+    final unsourced = <String>[];
+    for (final f in sources) {
+      final lines = f.readAsLinesSync();
+      for (final (i, line) in lines.indexed) {
+        if (!RegExp(r'\bimages:\s*true\b').hasMatch(line)) continue;
+        final near = [line, if (i > 0) lines[i - 1]].join('\n');
+        if (!RegExp(r'//.*https?://').hasMatch(near)) unsourced.add('${f.path}:${i + 1}');
+      }
+    }
+    expect(unsourced, isEmpty);
+  });
+
   test('Spanish sites: other links they open', () async {
     Future<LinkPatterns> links(String file) async =>
         LinkPatterns(checkHonManifest(await Extension.readManifest(await files[file]!.readAsString())));
