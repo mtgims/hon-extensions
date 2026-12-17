@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-167 extensions.
+166 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -80,7 +80,6 @@ keeping it.
 | HentaiForce | English | hentaiforce.net |
 | HentaiXComic | English | hentaixcomic.com |
 | HentaiXDickgirl | English | hentaixdickgirl.com |
-| Hijala Scans | English | en-hijala.com |
 | Hive Scans | English | hivetoons.org |
 | HM2D | English | doujindistrict.com |
 | Hunlight Comics | English | hunlightcomics.com |

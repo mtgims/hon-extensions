@@ -1,5 +1,4 @@
 [
-  {"file": "hijalascans", "id": "com.en-hijala", "name": "Hijala Scans", "site": "https://en-hijala.com", "languages": ["en"], "icon": "hijalascans.png"},
   {"file": "hivescans", "id": "org.hivetoons", "name": "Hive Scans", "site": "https://hivetoons.org", "languages": ["en"], "icon": "hivescans.png"},
   {"file": "nyxscans", "id": "com.nyxscans", "name": "Nyx Scans", "site": "https://nyxscans.com", "languages": ["en"], "icon": "nyxscans.png"},
   {"file": "orionscans", "id": "com.orion-scans", "name": "Orion Scans", "site": "https://orion-scans.com", "languages": ["en"], "icon": "orionscans.png"},

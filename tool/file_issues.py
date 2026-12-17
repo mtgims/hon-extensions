@@ -185,11 +185,23 @@ def plan(reports, open_titles, streaks):
     return actions, notes, after
 
 
+def ours(issues):
+    """The open checkup issues by title, the oldest where one was filed twice. Found by title, not
+    by the label: a token that can't add labels files them without it."""
+    titled = re.compile('|'.join('^' + re.escape(t).replace(r'\{\}', '.+') + '$' for t in (LIVE_TITLE, REPLAY_TITLE)))
+    found = {}
+    for i in sorted(issues, key=lambda i: i['number']):
+        if titled.match(i['title']) and i['title'] not in found:
+            found[i['title']] = i
+    return found
+
+
 def main(paths, state=None):
     subprocess.run(['gh', 'label', 'create', 'checkup', '--color', 'd93f0b',
                     '--description', 'Found by the nightly checkup'], capture_output=True)
-    open_issues = {i['title']: i for i in json.loads(gh(
-        'issue', 'list', '--label', 'checkup', '--state', 'open', '--limit', '200', '--json', 'number,title,body,comments'))}
+    labelled = 'checkup' in gh('label', 'list', '--limit', '200', '--json', 'name', '--jq', '.[].name').split()
+    open_issues = ours(json.loads(gh(
+        'issue', 'list', '--state', 'open', '--limit', '500', '--json', 'number,title,body,comments')))
     streaks = {}
     if state:
         try:
@@ -209,7 +221,8 @@ def main(paths, state=None):
         text = body(results, hon)
         issue = open_issues.get(title)
         if issue is None:
-            url = gh('issue', 'create', '--title', title, '--label', 'checkup', '--body-file', '-', input=text).strip()
+            label = ['--label', 'checkup'] if labelled else []
+            url = gh('issue', 'create', '--title', title, *label, '--body-file', '-', input=text).strip()
             print(f'opened {url}')
         else:
             last = issue['comments'][-1]['body'] if issue['comments'] else issue['body']

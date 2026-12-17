@@ -122,5 +122,22 @@ class Check(unittest.TestCase):
         self.assertTrue(fi.network_shaped(blocked))
 
 
+
+class Ours(unittest.TestCase):
+    def test_open_issues_are_found_by_title_without_the_label_and_the_oldest_of_repeats_is_kept(self):
+        issues = [
+            {'number': 73, 'title': 'Checkup: Hijala Scans fails', 'labels': []},
+            {'number': 42, 'title': 'Checkup: Hijala Scans fails', 'labels': []},
+            {'number': 65, 'title': 'Checkup: Hijala Scans fails', 'labels': []},
+            {'number': 50, 'title': 'Checkup: Comix fails on recorded answers', 'labels': []},
+            {'number': 12, 'title': 'Comix: covers missing', 'labels': []},
+        ]
+        found = fi.ours(issues)
+        self.assertEqual({t: i['number'] for t, i in found.items()}, {
+            'Checkup: Hijala Scans fails': 42,
+            'Checkup: Comix fails on recorded answers': 50,
+        })
+
+
 if __name__ == '__main__':
     unittest.main()
