@@ -68,6 +68,42 @@ class Plan(unittest.TestCase):
         actions, _, _ = fi.plan([linux(checkup('pass')), ios(checkup('fail', BROKEN, started='day2'))], set(), streaks)
         self.assertEqual([(a[0], a[1], [p for p, _ in a[2]]) for a in actions], [('open', 'Checkup: Site fails', ['ios'])])
 
+    def test_a_site_slow_or_down_at_home_becomes_an_issue_on_its_second_night_in_a_row(self):
+        slow = [('Feeds', 'www.kazokuden.com did not answer in 15 s')]
+        night1 = [linux(checkup('fail', slow, started='2026-12-15T03:00:00Z'))]
+        actions, notes, streaks = fi.plan(night1, set(), {})
+        self.assertEqual(actions, [])
+        self.assertIn('slow or down', notes[0])
+        rerun = [linux(checkup('fail', slow, started='2026-12-15T09:30:00Z'))]
+        again, _, same = fi.plan(rerun, set(), streaks)
+        self.assertEqual(again, [], 'a rerun the same night is still one night')
+        self.assertEqual(same, streaks)
+        night2 = [linux(checkup('fail', [('Listing', 'Site answered 520.')], started='2026-12-16T03:00:00Z'))]
+        actions, _, _ = fi.plan(night2, set(), streaks)
+        self.assertEqual([(a[0], a[1]) for a in actions], [('open', 'Checkup: Site fails')])
+
+    def test_a_night_the_site_answers_ends_the_slow_streak(self):
+        slow = [('Search', 'site.example did not answer in 15 s')]
+        _, _, streaks = fi.plan([linux(checkup('fail', slow, started='2026-12-15T03:00:00Z'))], set(), {})
+        _, _, streaks = fi.plan([linux(checkup('pass', started='2026-12-16T03:00:00Z'))], set(), streaks)
+        actions, _, _ = fi.plan([linux(checkup('fail', slow, started='2026-12-17T03:00:00Z'))], set(), streaks)
+        self.assertEqual(actions, [])
+
+    def test_a_slow_site_that_also_breaks_or_already_has_an_issue_is_not_held_back(self):
+        slow = ('Feeds', 'site.example did not answer in 15 s')
+        actions, _, _ = fi.plan([linux(checkup('fail', [slow, *BROKEN]))], set(), {})
+        self.assertEqual([a[0] for a in actions], ['open'])
+        actions, _, _ = fi.plan([linux(checkup('fail', [slow]))], {'Checkup: Site fails'}, {})
+        self.assertEqual([a[0] for a in actions], ['update'])
+
+    def test_a_site_that_refuses_one_home_connection_but_not_another_is_left_out(self):
+        phone = report('build/checkup/android-2412DPC0AG.json', 'android', checkup('pass'))
+        actions, notes, _ = fi.plan([linux(checkup('fail', REFUSED)), phone], set(), {})
+        self.assertEqual(actions, [])
+        self.assertIn('passes on another home run', notes[0])
+        actions, _, _ = fi.plan([linux(checkup('fail', BROKEN)), phone], set(), {})
+        self.assertEqual([a[0] for a in actions], ['open'], 'a real break on one home run still counts')
+
     def test_a_github_run_that_passes_ends_the_streak(self):
         _, _, streaks = fi.plan([linux(checkup('pass')), ios(checkup('fail', BROKEN, started='day1'))], set(), {})
         _, _, streaks = fi.plan([linux(checkup('pass')), ios(checkup('pass', started='day2'))], set(), streaks)

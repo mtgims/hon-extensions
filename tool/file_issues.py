@@ -8,7 +8,11 @@ datacenter networks that many sites refuse or challenge, so they only count next
   - one that passes at home but fails on GitHub is left out when the failure looks like the
     network (refused, challenged, timed out, sent elsewhere), and otherwise becomes an issue only
     after failing the same way on two GitHub runs in a row (counted in the --state file);
-  - one with no home result to compare (not checked, blocked, no web engine there) waits.
+  - one with no home result to compare (not checked, blocked, no web engine there) waits;
+  - one that fails on one home run the way a refused network does while another home run (the
+    PC, the phone) passes is left out: the site refuses that connection, not everyone;
+  - one that fails at home only because the site was slow or down (timed out, 5xx) becomes an
+    issue after two nights in a row: a site has a bad night now and then.
 "Recorded answers" is the offline replay: Hon or the extension changed, not the site, so it gets
 its own issue. Blocked runs (a browser check that wasn't passed) say nothing about the extension,
 nor do failures that only need a hidden page where the checkup has no web engine.
@@ -56,6 +60,16 @@ NETWORK = re.compile('|'.join([
     r'www\.google\.com is not one of',
     r'no main script',
 ]), re.I)
+
+
+# The site having a bad night, as the checkup words it.
+SLOW = re.compile(r'did not answer in \d+ s|timed out|TimeoutException|answered 5\d\d\b', re.I)
+
+
+def site_trouble(c):
+    """Every failed step says the site didn't answer in time or answered with a server error."""
+    fails = failing(c)
+    return bool(fails) and all(SLOW.search(s['detail'] or '') for s in fails)
 
 
 def network_shaped(c):
@@ -129,10 +143,14 @@ def load(paths):
 def plan(reports, open_titles, streaks):
     """What to do, without doing it: (actions, notes, streaks after). An action is
     ('open'|'update', title, results, hon) or ('close', title, comment). A streak counts the
-    GitHub runs in a row an extension failed the same way there and only there."""
+    GitHub runs in a row an extension failed the same way there and only there, or the home runs
+    in a row it failed there only because the site was slow or down (keys starting "home|")."""
     actions, notes = [], []
     has_ci = any(kind == 'ci' for _, kind, _, _ in reports)
-    after = {} if has_ci else dict(streaks)
+    has_home = any(kind == 'home' for _, kind, _, _ in reports)
+    after = {} if has_ci else {k: v for k, v in streaks.items() if not k.startswith('home|')}
+    if not has_home:
+        after.update({k: v for k, v in streaks.items() if k.startswith('home|')})
     hon, by_source = {}, {}
     for _, kind, platform, report in reports:
         hon[platform] = report.get('hon', '?')
@@ -155,7 +173,22 @@ def plan(reports, open_titles, streaks):
         ci = [(p, c) for k, p, c in results if k == 'ci' and counted(c)]
         home_fails = [(p, c) for p, c in home if c['status'] == 'fail']
 
+        if any(c['status'] != 'fail' for _, c in home):
+            for p, c in [x for x in home_fails if network_shaped(x[1])]:
+                notes.append(f"{name} fails on {p} the way a refused network does but passes on another home run; left out")
+                home_fails.remove((p, c))
+        title = LIVE_TITLE.format(name)
         worth = list(home_fails)
+        if home_fails and title not in open_titles and all(site_trouble(c) for _, c in home_fails):
+            key = 'home|' + source
+            was = streaks.get(key) or {}
+            run = max(c['started'] for _, c in home_fails)[:10]  # a night, not a run: reruns count once
+            n = was.get('n', 0) + (0 if was.get('run') == run else 1)
+            after[key] = {'n': n, 'run': run}
+            if n < 2:
+                notes.append(f"{name} fails at home only because the site was slow or down; an issue if it does again next night")
+                worth = []
+                home_fails = []
         for p, c in ci:
             if c['status'] != 'fail':
                 continue
@@ -175,7 +208,6 @@ def plan(reports, open_titles, streaks):
                 else:
                     notes.append(f"{name} fails on {p} only; an issue if its next GitHub run fails the same way")
 
-        title = LIVE_TITLE.format(name)
         if worth:
             actions.append(('update' if title in open_titles else 'open', title, worth, hon))
         elif home and title in open_titles:
