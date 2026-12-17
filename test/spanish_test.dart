@@ -23,6 +23,14 @@ void main() {
     expect(await e.call('internal', ['unpack', ['no packer here']]), isNull);
   });
 
+  test('Olympus: covers sent as paths on the site get its address', () async {
+    final e = await _load('olympus.js', 'olympusInternals');
+    addTearDown(e.dispose);
+    expect(await e.call('internal', ['cover', ['/img/240/oW9vqYZM.webp']]), 'https://olympusxyz.com/img/240/oW9vqYZM.webp');
+    expect(await e.call('internal', ['cover', ['https://img.example.com/a.webp']]), 'https://img.example.com/a.webp');
+    expect(await e.call('internal', ['cover', ['']]), isNull);
+  });
+
   test('ManhwaShot: a page\'s data from the JSON its app reads', () async {
     final e = await _load('manhwashot.js', 'manhwashotInternals');
     addTearDown(e.dispose);

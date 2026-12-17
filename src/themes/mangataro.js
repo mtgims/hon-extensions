@@ -1,12 +1,12 @@
 // @ts-check
-// Sites on MangaTaro's WordPress engine: lists from /wp-json/manga/v1/load, a series from
-// /wp-json/wp/v2/manga, chapters from /auth/manga-chapters (with an hourly md5 token), pages from
-// /auth/chapter-content. Each site is a line in mangataro.sites.json. Built with what Keiyoushi's
+// Sites on MangaTaro's WordPress engine: lists from /wp-json/manga/v1/load, series with new
+// chapters from /wp-json/manga/v1/latest-chapters, a series from /wp-json/wp/v2/manga, chapters
+// from /auth/manga-chapters, pages from /auth/chapter-content. Each site is a line in mangataro.sites.json. Built with what Keiyoushi's
 // MangaTaro theme for Mihon (lib-multisrc/mangataro) learned about these sites.
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGATARO_REVISION>.<its own rev>.
-const MANGATARO_REVISION = 0;
+const MANGATARO_REVISION = 1;
 
 /**
  * @typedef {object} MangaTaroSite
@@ -60,7 +60,8 @@ function mangataro(c) {
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/manga/([^/?#]+)', id: '$1' }],
       sorts: [
-        { key: 'post', label: 'Latest update' },
+        { key: 'update', label: 'Latest update' },
+        { key: 'post', label: 'Recently added' },
         { key: 'popular', label: 'Popular' },
         { key: 'release', label: 'Release date' },
         { key: 'title', label: 'A–Z' },
@@ -84,7 +85,22 @@ function mangataro(c) {
     async search(q, cursor) {
       const page = cursor || 1;
       if (q.include.length) throw host.error('site', c.name + ' searches by title, type and status only.');
-      const sort = q.feed === 'popular' ? 'popular' : q.feed === 'latest' ? 'post' : q.sort || 'post';
+      const filtered = q.text.trim() || [q.filters.type, q.filters.status].some((v) => Array.isArray(v) && v.length);
+      const wanted = q.feed === 'popular' ? 'popular' : q.feed === 'latest' ? 'update' : q.sort || 'update';
+      // The site's own "Latest update" sorts by when a series was added, so new series with no
+      // chapters yet come first; its home page lists series by their newest chapter, but can't
+      // narrow that list, so a search falls back to the newest series.
+      if (wanted === 'update' && !filtered) {
+        const r = check(await host.fetch(SITE + '/wp-json/manga/v1/latest-chapters', { method: 'POST', query: { page }, json: {}, headers: XHR }));
+        const d = (await r.json()) || {};
+        const rows = Array.isArray(d.data) ? d.data : [];
+        const items = rows.filter((/** @type {any} */ m) => m.manga_type !== 'Novel' && slugOf(m.manga_permalink)).map((/** @type {any} */ m) => ({
+          id: slugOf(m.manga_permalink), title: unescape(m.title), url: seriesUrl(slugOf(m.manga_permalink)), kind: /** @type {const} */ ('series'),
+          thumb: m.cover ? { url: String(m.cover), headers: REF } : undefined,
+        }));
+        return { items, next: d.has_more && rows.length ? page + 1 : null };
+      }
+      const sort = wanted === 'update' ? 'post' : wanted;
       /** @param {unknown} v */
       const arr = (v) => JSON.stringify(Array.isArray(v) ? v.map(String) : []);
       const body = {
@@ -112,15 +128,10 @@ function mangataro(c) {
       for (const g of termsOf('post_tag')) tags.push('genre:' + tagName(g));
       for (const a of termsOf('manga_author')) tags.push('author:' + tagName(a));
       if (m.type && m.type !== 'manga') tags.push('type:' + tagName(m.type));
-      // The chapter list wants an hourly token: md5("<unix seconds>mng_ch_<yyyyMMddHH UTC>"), 16 hex.
       /** @type {any[]} */
       const raw = [];
       for (let offset = 0; offset < 10000; offset += 500) {
-        const now = new Date();
-        const ts = Math.floor(now.getTime() / 1000);
-        const hour = now.toISOString().replace(/[-T:]/g, '').slice(0, 10);
-        const tok = (await host.crypto.digest('md5', ts + 'mng_ch_' + hour, 'hex')).slice(0, 16);
-        const cr = check(await host.fetch(SITE + '/auth/manga-chapters', { query: { manga_id: m.id, offset, limit: 500, order: 'DESC', _t: tok, _ts: ts }, headers: { ...XHR, Referer: seriesUrl(id) } }));
+        const cr = check(await host.fetch(SITE + '/auth/manga-chapters', { query: { manga_id: m.id, offset, limit: 500, order: 'DESC' }, headers: { ...XHR, Referer: seriesUrl(id) } }));
         const d = await cr.json();
         raw.push(...(d.chapters || []));
         if (!d.has_more) break;

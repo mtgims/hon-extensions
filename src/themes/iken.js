@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<IKEN_REVISION>.<its own rev>.
-const IKEN_REVISION = 0;
+const IKEN_REVISION = 1;
 
 /**
  * @typedef {object} IkenSite
@@ -113,7 +113,9 @@ function iken(c) {
       /** @type {Record<string, string | number>} */
       const p = { page, perPage: PER_PAGE, searchTerm: q.text.trim(), orderBy: order, orderDirection: order === 'postTitle' ? 'asc' : 'desc' };
       if (q.filters.status) p.seriesStatus = String(q.filters.status);
-      if (q.filters.type) p.seriesType = String(q.filters.type);
+      // Novels share the listing; on a site that posts many, a page could hold only a few
+      // series once they're left out. The site takes a comma-separated list of types.
+      p.seriesType = q.filters.type ? String(q.filters.type) : 'MANGA,MANHWA,MANHUA';
       /** @type {number[]} */
       const ids = [];
       for (const t of q.include) {

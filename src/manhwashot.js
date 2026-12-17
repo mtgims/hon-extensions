@@ -1,8 +1,8 @@
 // @ts-check
-// ManhwaShot (manhwashot.lat), from the JSON each page carries for its client-side app.
+// ManhwaShot (manhwashox.org, before that manhwashot.lat), from the JSON each page carries for its client-side app.
 
-const VERSION = '1.1.0';
-const SITE = 'https://manhwashot.lat';
+const VERSION = '1.1.1';
+const SITE = 'https://manhwashox.org';
 const TYPES = [['adult', '+18'], ['bl', 'BL'], ['shoujo', 'Shoujo'], ['manga', 'Manga']];
 const STATUSES = [['on-going', 'Ongoing'], ['end', 'Finished'], ['on-hold', 'On hold'], ['canceled', 'Cancelled'], ['upcoming', 'Upcoming']];
 // Status tags keep the site's Spanish words, as they were when they came from its pages.
@@ -91,14 +91,14 @@ var extension = {
     version: VERSION,
     support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
-    description: 'Search, read and download manhwa, manga and manhua in Spanish from manhwashot.lat',
+    description: 'Search, read and download manhwa, manga and manhua in Spanish from manhwashox.org',
     icon: '@icon:manhwashot.png',
     site: SITE + '/',
     languages: ['es'],
-    hosts: ['manhwashot.lat'],
+    hosts: ['manhwashox.org'],
     // Not documented; kept gentle.
-    rateLimits: [{ host: 'manhwashot.lat', requests: 2, seconds: 1 }],
-    links: [{ match: '^https?://(?:www\\.)?manhwashot\\.lat/manga/([^/?#]+)', id: '$1' }],
+    rateLimits: [{ host: 'manhwashox.org', requests: 2, seconds: 1 }],
+    links: [{ match: '^https?://(?:www\\.)?(?:manhwashox\\.org|manhwashots?\\.(?:com|lat))/manga/([^/?#]+)', id: '$1' }],
     feeds: [
       { key: 'latest', label: 'Latest updates' },
       { key: 'popular', label: 'Most read, all time' },

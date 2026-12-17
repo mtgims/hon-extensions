@@ -85,6 +85,7 @@ void main() {
     expect((await links('kumanga.js')).idFor('https://www.kumanga.com/mangalist?page=2'), isNull);
     // A chapter link opens its series.
     expect((await links('manhwashot.js')).idFor('https://manhwashot.lat/manga/break-new-world/capitulo-1/'), 'break-new-world');
+    expect((await links('manhwashot.js')).idFor('https://manhwashox.org/manga/break-new-world/'), 'break-new-world');
     expect((await links('tmomanhwa.js')).idFor('https://tmomanhwa.com/manhwa/abc/capitulo-136/'), 'abc');
     expect((await links('zonatmo.js')).idFor('https://otakuteca.net/manga/solo-leveling/solo-leveling-capitulo-199'), 'solo-leveling');
     // HeavenManga's reader lives under /manga/ver/<chapter id>, which isn't a series.
