@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<IKEN_REVISION>.<its own rev>.
-const IKEN_REVISION = 1;
+const IKEN_REVISION = 2;
 
 /**
  * @typedef {object} IkenSite
@@ -195,13 +195,57 @@ function iken(c) {
   const REF = { Referer: SITE + '/' };
   const seriesUrl = (/** @type {string} */ id) => SITE + '/series/' + id;
 
-  /** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
-  async function api(path, query) {
-    const r = await host.fetch(API + path, { query, headers: { ...REF, Accept: 'application/json' } });
+  /** @param {ExtensionHost.Response} r */
+  function checked(r) {
     if (r.status === 404) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
     if (r.status === 429) throw host.error('limit', c.name + ' asks to slow down. Try again in a minute.');
     if (!r.ok) throw host.error('site', c.name + ' answered ' + r.status + '.');
-    return r.json();
+    return r;
+  }
+
+  /** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
+  async function api(path, query) {
+    return checked(await host.fetch(API + path, { query, headers: { ...REF, Accept: 'application/json' } })).json();
+  }
+
+  /** A series' chapters as the API lists them. @param {any} p the post */
+  async function chapterList(p) {
+    // The post carried its chapters once; now they come from /chapters, a page at a time.
+    /** @type {any[]} */
+    const raw = p.chapters || [];
+    if (!raw.length) {
+      for (let skip = 0; skip < 5000; skip += 500) {
+        const page = await api('/chapters', { postId: p.id, skip, take: 500, order: 'asc' });
+        const got = page.post?.chapters || page.chapters || [];
+        raw.push(...got);
+        if (got.length < 500 || raw.length >= Number(page.totalChapterCount || 0)) break;
+      }
+    }
+    return raw;
+  }
+
+  /** @param {any} ch a chapter from chapterList */
+  const isLocked = (ch) => ch.isLocked === true || ch.isTimeLocked === true || ch.isPermanentlyLocked === true || ch.isShortLinkLocked === true
+    || (ch.chapterPurchased !== true && Number(ch.price) > 0) || (ch.unlockAt && Date.parse(ch.unlockAt) > Date.now());
+
+  /**
+   * The pages from the chapter's page on the site, for a site whose API gives them only to
+   * signed-in readers (it answers 401 with "open the chapter on the website").
+   * @param {string} id @param {string} chapter
+   */
+  async function pagesFromSite(id, chapter) {
+    const d = await api('/post', { postSlug: id });
+    if (!d.post) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
+    const ch = (await chapterList(d.post)).find((x) => String(x.id) === chapter);
+    if (!ch?.slug) throw host.error('notFound', 'This chapter is no longer on ' + c.name + '.');
+    if (isLocked(ch)) throw host.error('site', 'This chapter is locked on ' + c.name + ' (paid, or not out for everyone yet).');
+    const page = checked(await host.fetch(seriesUrl(id) + '/' + encodeURIComponent(ch.slug)));
+    const pages = (await host.select(page, 'img[src][alt*=" Page "]', { src: '@src', alt: '@alt' }))
+      .map((i) => ({ url: String(i.src), n: Number(/ Page (\d+)$/.exec(String(i.alt))?.[1]) }))
+      .filter((i) => i.n > 0)
+      .sort((a, b) => a.n - b.n);
+    if (!pages.length) throw host.error('site', c.name + ' has no pages for this chapter (it may be locked).');
+    return pages.map((i) => ({ url: i.url.replace(/ /g, '%20'), headers: REF }));
   }
 
   /** @returns {Promise<Array<{ id: number, name: string }>>} */
@@ -308,22 +352,9 @@ function iken(c) {
       if (p.seriesType) tags.push('type:' + tagName(p.seriesType));
       if (p.seriesStatus) tags.push('status:' + tagName(String(p.seriesStatus).replace(/_/g, ' ')));
       const alt = clean(p.alternativeTitles);
-      // The post carried its chapters once; now they come from /chapters, a page at a time.
-      /** @type {any[]} */
-      let raw = p.chapters || [];
-      if (!raw.length) {
-        for (let skip = 0; skip < 5000; skip += 500) {
-          const page = await api('/chapters', { postId: p.id, skip, take: 500, order: 'asc' });
-          const got = page.post?.chapters || page.chapters || [];
-          raw.push(...got);
-          if (got.length < 500 || raw.length >= Number(page.totalChapterCount || 0)) break;
-        }
-      }
-      const now = Date.now();
       /** @type {Hon.Chapter[]} */
-      const chapters = raw.map((/** @type {any} */ ch) => {
-        const locked = ch.isLocked === true || ch.isTimeLocked === true || ch.isPermanentlyLocked === true || ch.isShortLinkLocked === true
-          || (ch.chapterPurchased !== true && Number(ch.price) > 0) || (ch.unlockAt && Date.parse(ch.unlockAt) > now);
+      const chapters = (await chapterList(p)).map((/** @type {any} */ ch) => {
+        const locked = isLocked(ch);
         const n = Number(ch.number);
         const name = clean(ch.title);
         return {
@@ -351,7 +382,9 @@ function iken(c) {
 
     async pages(req) {
       if (!req.chapter) throw host.error('site', 'Pick a chapter of this series.');
-      const d = await api('/chapter', { chapterId: req.chapter });
+      const r = await host.fetch(API + '/chapter', { query: { chapterId: req.chapter }, headers: { ...REF, Accept: 'application/json' } });
+      if (r.status === 401) return pagesFromSite(req.id, req.chapter);
+      const d = await checked(r).json();
       const ch = d.chapter || {};
       if (ch.isLockedByCoins || ch.isPermanentlyLocked || ch.isShortLinkLocked) throw host.error('site', 'This chapter is locked on ' + c.name + ' (paid, or not out for everyone yet).');
       /** @type {Array<{ url: string, order?: number }>} */
@@ -378,4 +411,4 @@ function iken(c) {
   };
 }
 
-var theme = { manifest: {"id": "iken", "name": "Iken", "version": "1.1.0", "fields": []}, extension: iken };
+var theme = { manifest: {"id": "iken", "name": "Iken", "version": "1.2.0", "fields": []}, extension: iken };

@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<IKEN_REVISION>.<its own rev>.
-const IKEN_REVISION = 1;
+const IKEN_REVISION = 2;
 
 /**
  * @typedef {object} IkenSite
@@ -195,13 +195,57 @@ function iken(c) {
   const REF = { Referer: SITE + '/' };
   const seriesUrl = (/** @type {string} */ id) => SITE + '/series/' + id;
 
-  /** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
-  async function api(path, query) {
-    const r = await host.fetch(API + path, { query, headers: { ...REF, Accept: 'application/json' } });
+  /** @param {ExtensionHost.Response} r */
+  function checked(r) {
     if (r.status === 404) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
     if (r.status === 429) throw host.error('limit', c.name + ' asks to slow down. Try again in a minute.');
     if (!r.ok) throw host.error('site', c.name + ' answered ' + r.status + '.');
-    return r.json();
+    return r;
+  }
+
+  /** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
+  async function api(path, query) {
+    return checked(await host.fetch(API + path, { query, headers: { ...REF, Accept: 'application/json' } })).json();
+  }
+
+  /** A series' chapters as the API lists them. @param {any} p the post */
+  async function chapterList(p) {
+    // The post carried its chapters once; now they come from /chapters, a page at a time.
+    /** @type {any[]} */
+    const raw = p.chapters || [];
+    if (!raw.length) {
+      for (let skip = 0; skip < 5000; skip += 500) {
+        const page = await api('/chapters', { postId: p.id, skip, take: 500, order: 'asc' });
+        const got = page.post?.chapters || page.chapters || [];
+        raw.push(...got);
+        if (got.length < 500 || raw.length >= Number(page.totalChapterCount || 0)) break;
+      }
+    }
+    return raw;
+  }
+
+  /** @param {any} ch a chapter from chapterList */
+  const isLocked = (ch) => ch.isLocked === true || ch.isTimeLocked === true || ch.isPermanentlyLocked === true || ch.isShortLinkLocked === true
+    || (ch.chapterPurchased !== true && Number(ch.price) > 0) || (ch.unlockAt && Date.parse(ch.unlockAt) > Date.now());
+
+  /**
+   * The pages from the chapter's page on the site, for a site whose API gives them only to
+   * signed-in readers (it answers 401 with "open the chapter on the website").
+   * @param {string} id @param {string} chapter
+   */
+  async function pagesFromSite(id, chapter) {
+    const d = await api('/post', { postSlug: id });
+    if (!d.post) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
+    const ch = (await chapterList(d.post)).find((x) => String(x.id) === chapter);
+    if (!ch?.slug) throw host.error('notFound', 'This chapter is no longer on ' + c.name + '.');
+    if (isLocked(ch)) throw host.error('site', 'This chapter is locked on ' + c.name + ' (paid, or not out for everyone yet).');
+    const page = checked(await host.fetch(seriesUrl(id) + '/' + encodeURIComponent(ch.slug)));
+    const pages = (await host.select(page, 'img[src][alt*=" Page "]', { src: '@src', alt: '@alt' }))
+      .map((i) => ({ url: String(i.src), n: Number(/ Page (\d+)$/.exec(String(i.alt))?.[1]) }))
+      .filter((i) => i.n > 0)
+      .sort((a, b) => a.n - b.n);
+    if (!pages.length) throw host.error('site', c.name + ' has no pages for this chapter (it may be locked).');
+    return pages.map((i) => ({ url: i.url.replace(/ /g, '%20'), headers: REF }));
   }
 
   /** @returns {Promise<Array<{ id: number, name: string }>>} */
@@ -308,22 +352,9 @@ function iken(c) {
       if (p.seriesType) tags.push('type:' + tagName(p.seriesType));
       if (p.seriesStatus) tags.push('status:' + tagName(String(p.seriesStatus).replace(/_/g, ' ')));
       const alt = clean(p.alternativeTitles);
-      // The post carried its chapters once; now they come from /chapters, a page at a time.
-      /** @type {any[]} */
-      let raw = p.chapters || [];
-      if (!raw.length) {
-        for (let skip = 0; skip < 5000; skip += 500) {
-          const page = await api('/chapters', { postId: p.id, skip, take: 500, order: 'asc' });
-          const got = page.post?.chapters || page.chapters || [];
-          raw.push(...got);
-          if (got.length < 500 || raw.length >= Number(page.totalChapterCount || 0)) break;
-        }
-      }
-      const now = Date.now();
       /** @type {Hon.Chapter[]} */
-      const chapters = raw.map((/** @type {any} */ ch) => {
-        const locked = ch.isLocked === true || ch.isTimeLocked === true || ch.isPermanentlyLocked === true || ch.isShortLinkLocked === true
-          || (ch.chapterPurchased !== true && Number(ch.price) > 0) || (ch.unlockAt && Date.parse(ch.unlockAt) > now);
+      const chapters = (await chapterList(p)).map((/** @type {any} */ ch) => {
+        const locked = isLocked(ch);
         const n = Number(ch.number);
         const name = clean(ch.title);
         return {
@@ -351,7 +382,9 @@ function iken(c) {
 
     async pages(req) {
       if (!req.chapter) throw host.error('site', 'Pick a chapter of this series.');
-      const d = await api('/chapter', { chapterId: req.chapter });
+      const r = await host.fetch(API + '/chapter', { query: { chapterId: req.chapter }, headers: { ...REF, Accept: 'application/json' } });
+      if (r.status === 401) return pagesFromSite(req.id, req.chapter);
+      const d = await checked(r).json();
       const ch = d.chapter || {};
       if (ch.isLockedByCoins || ch.isPermanentlyLocked || ch.isShortLinkLocked) throw host.error('site', 'This chapter is locked on ' + c.name + ' (paid, or not out for everyone yet).');
       /** @type {Array<{ url: string, order?: number }>} */
@@ -378,6 +411,6 @@ function iken(c) {
   };
 }
 
-var theme = { manifest: {"id": "iken", "name": "Iken", "version": "1.1.0", "fields": []}, extension: iken };
+var theme = { manifest: {"id": "iken", "name": "Iken", "version": "1.2.0", "fields": []}, extension: iken };
 
-;var extension = theme.extension({"id":"com.nyxscans","name":"Nyx Scans","site":"https://nyxscans.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.1.0"});
+;var extension = theme.extension({"id":"com.nyxscans","name":"Nyx Scans","site":"https://nyxscans.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.2.0"});
