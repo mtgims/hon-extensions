@@ -1862,8 +1862,8 @@
     {
       "id": "to.mangafire",
       "name": "MangaFire",
-      "version": "1.1.0",
-      "description": "Search, read and download manga, manhwa and manhua from mangafire.to, in seven languages",
+      "version": "1.2.0",
+      "description": "Search, read and download manga, manhwa and manhua from mangafire.to, in seven languages. On Linux it needs WebKitGTK (webkit2gtk-4.1) for the browser page it reads its keys from",
       "languages": [
         "en",
         "es",
@@ -1875,7 +1875,7 @@
       ],
       "icon": "data:image/webp;base64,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",
       "url": "mangafire.js",
-      "sha256": "92bdb361b4832e6fd5140d9ede9b59eef99d2b37b40ee275e0cb8b0b703f99fd"
+      "sha256": "8949df1dfd9e186da41e49f7902c6f16e3ebc4656bd500e16400248b5f8fd6ba"
     },
     {
       "id": "net.mangaforfree",

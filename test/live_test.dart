@@ -641,14 +641,17 @@ void main() {
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
 
-  // Cloudflare checks every request: HON_MANGAFIRE_PASS (cf_clearance) and HON_CF_UA.
+  // When Cloudflare checks this network: HON_MANGAFIRE_PASS (cf_clearance) and HON_CF_UA.
   final mangafirePass = Platform.environment['HON_MANGAFIRE_PASS'];
-  group('MangaFire', skip: !live ? true : (mangafirePass == null || cfAgent == null ? 'needs HON_MANGAFIRE_PASS and HON_CF_UA' : false), () {
+  group('MangaFire', skip: !live ? true : (chromium() == null ? 'needs Chromium for its key page' : false), () {
     late ExtensionSource s;
     setUpAll(() async {
+      hon.extensions.browserRun = (run, _) => chromiumRun(run);
       s = await install('mangafire.js');
-      s.ext.addCookies('https://mangafire.to/', [{'name': 'cf_clearance', 'value': mangafirePass!, 'domain': 'mangafire.to', 'secure': true}]);
-      s.ext.setAgent('mangafire.to', cfAgent!);
+      if (mangafirePass != null && cfAgent != null) {
+        s.ext.addCookies('https://mangafire.to/', [{'name': 'cf_clearance', 'value': mangafirePass, 'domain': 'mangafire.to', 'secure': true}]);
+        s.ext.setAgent('mangafire.to', cfAgent!);
+      }
     });
 
     test('latest updates with a next page, a series with chapters and its pages', () async {
