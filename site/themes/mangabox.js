@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGABOX_REVISION>.<its own rev>.
-const MANGABOX_REVISION = 0;
+const MANGABOX_REVISION = 1;
 
 /**
  * @typedef {object} MangaBoxSite
@@ -364,6 +364,7 @@ function mangabox(c) {
         id,
         title,
         altTitle: alt ? alt.split(/\s*[,;]\s*/)[0] : undefined,
+        altTitles: alt ? alt.split(/\s*[,;]\s*/).filter(Boolean) : undefined,
         thumb: cover ? { url: resolveUrl(cover, url), headers: REF } : undefined,
         url,
         kind: 'series',
@@ -419,4 +420,4 @@ function mangabox(c) {
   };
 }
 
-var theme = { manifest: {"id": "mangabox", "name": "MangaBox", "version": "1.0.0", "fields": []}, extension: mangabox };
+var theme = { manifest: {"id": "mangabox", "name": "MangaBox", "version": "1.1.0", "fields": []}, extension: mangabox };

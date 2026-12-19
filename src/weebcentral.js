@@ -1,7 +1,7 @@
 // @ts-check
 // Weeb Central (weebcentral.com), from the HTML fragments its own pages load (htmx).
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const SITE = 'https://weebcentral.com';
 const STATUSES = ['Ongoing', 'Complete', 'Hiatus', 'Canceled'];
 const TYPES = ['Manga', 'Manhwa', 'Manhua', 'OEL'];
@@ -255,6 +255,7 @@ var extension = {
       id,
       title: d.title,
       altTitle: alts[0],
+      altTitles: alts,
       thumb: cover(id),
       url: SITE + '/series/' + id,
       kind: 'series',

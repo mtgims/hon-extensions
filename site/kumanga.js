@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SITE = 'https://www.kumanga.com';
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
@@ -194,6 +194,7 @@ var extension = {
       id,
       title,
       altTitle: alts[0],
+      altTitles: alts,
       thumb: d.cover || cover(id),
       url: d.url || SITE + '/manga/' + id,
       kind: 'series',

@@ -2,7 +2,7 @@
 // ShadeManga (shademanga.com), from the JSON API its own pages use. Its adult catalog also
 // lists one-shots it shows from another site (smhentai); those are galleries here, "o<id>".
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SITE = 'https://shademanga.com';
 const PER_PAGE = 30;
 
@@ -154,6 +154,7 @@ var extension = {
     return {
       ...brief(s),
       altTitle: alts[0],
+      altTitles: alts,
       category: s.tipo || undefined,
       posted: s.fechaCreacion || undefined,
       description: [s.descripcion || '', alts.length ? 'Also known as: ' + alts.join(' · ') : ''].filter(Boolean).join('\n\n') || undefined,

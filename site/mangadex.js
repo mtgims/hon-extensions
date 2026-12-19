@@ -4,7 +4,7 @@
 
 const SITE = 'https://mangadex.org';
 const API = 'https://api.mangadex.org';
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 // MangaDex's tag groups, as Hon namespaces.
 const GROUPS = ['genre', 'theme', 'format', 'content'];
@@ -92,6 +92,7 @@ function toItem(m) {
     id: m.id,
     title,
     altTitle: alt && alt !== title ? alt : undefined,
+    altTitles: [a.title || {}, ...(a.altTitles || [])].flatMap((/** @type {Record<string, string>} */ t) => Object.entries(t).map(([lang, name]) => ({ title: name, lang }))),
     thumb: cover ? 'https://uploads.mangadex.org/covers/' + m.id + '/' + cover + '.256.jpg' : undefined,
     url: SITE + '/title/' + m.id,
     kind: 'series',

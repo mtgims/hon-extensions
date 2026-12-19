@@ -2,7 +2,7 @@
 // WebtoonClub (webtoonclub.com): lists from its pages, chapters from the API its pages use,
 // a chapter's pages from the data its reader page carries.
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const SITE = 'https://webtoonclub.com';
 const STATUSES = ['ongoing', 'completed', 'hiatus', 'cancelled'];
 const TYPES = ['manhwa', 'manga', 'manhua', 'comic'];
@@ -231,6 +231,7 @@ var extension = {
       id,
       title: title.replace(/&amp;/g, '&').replace(/&#x27;/g, "'"),
       altTitle: alts[0],
+      altTitles: alts,
       thumb: b.image || undefined,
       url: SITE + '/webtoon/' + id,
       kind: 'series',

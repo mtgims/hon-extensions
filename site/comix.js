@@ -6,7 +6,7 @@
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.1.5';
+const VERSION = '1.2.0';
 // comix.to now only sends people to these (its /user/domain-move page, December 2026).
 const MIRRORS = ['comix.ws', 'comix.li', 'comix.st'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
@@ -386,6 +386,7 @@ function toItem(m, full = false) {
     id: idOf(slug),
     title: m.title,
     altTitle: alt || undefined,
+    altTitles: m.altTitles,
     thumb: abs(full ? m.poster?.large || m.poster?.medium : m.poster?.medium || m.poster?.large),
     url: site() + '/title/' + slug,
     kind: 'series',

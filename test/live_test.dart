@@ -250,7 +250,7 @@ void main() {
     setUpAll(() async {
       hon.extensions.browserRun = (run, _) => chromiumRun(run);
       // Comix may show a Turnstile check; HON_CHECK=1 opens it in a window for you to pass.
-      if (Platform.environment['HON_CHECK'] == '1') hon.extensions.browserCheck = (_, url, names, {required show}) => chromiumCheck(url, names);
+      if (Platform.environment['HON_CHECK'] == '1') hon.extensions.browserCheck = (_, url, names, {required show, Object? onScreen}) => chromiumCheck(url, names);
       s = await install('comix.js');
       // Or pass it in your own browser and give its cookie and User-Agent.
       final pass = Platform.environment['HON_COMIX_PASS'], agent = Platform.environment['HON_COMIX_UA'];

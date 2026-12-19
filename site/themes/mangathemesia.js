@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<THEMESIA_REVISION>.<its own rev>.
-const THEMESIA_REVISION = 0;
+const THEMESIA_REVISION = 1;
 
 /**
  * @typedef {object} ThemesiaSite
@@ -394,6 +394,7 @@ function mangathemesia(c) {
         id,
         title,
         altTitle: alt && alt !== title ? alt.split(/\s*[,|/]\s*/)[0] : undefined,
+        altTitles: alt && alt !== title ? alt.split(/\s*[,|/]\s*/).filter(Boolean) : undefined,
         thumb: cover ? { url: cover, headers: REF } : undefined,
         url: seriesUrl(id),
         kind: 'series',
@@ -460,4 +461,4 @@ function atobText(b64) {
   }
 }
 
-var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.0.0", "fields": []}, extension: mangathemesia };
+var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.1.0", "fields": []}, extension: mangathemesia };

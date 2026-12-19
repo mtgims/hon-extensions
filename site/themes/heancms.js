@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<HEANCMS_REVISION>.<its own rev>.
-const HEANCMS_REVISION = 0;
+const HEANCMS_REVISION = 1;
 
 /**
  * @typedef {object} HeanCmsSite
@@ -308,6 +308,7 @@ function heancms(c) {
         id,
         title: clean(s.title),
         altTitle: alts[0],
+        altTitles: alts,
         thumb: img(s.thumbnail),
         url: seriesUrl(id),
         kind: 'series',
@@ -344,4 +345,4 @@ function heancms(c) {
   };
 }
 
-var theme = { manifest: {"id": "heancms", "name": "HeanCMS", "version": "1.0.0", "fields": []}, extension: heancms };
+var theme = { manifest: {"id": "heancms", "name": "HeanCMS", "version": "1.1.0", "fields": []}, extension: heancms };

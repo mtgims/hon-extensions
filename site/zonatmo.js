@@ -2,7 +2,7 @@
 // Zonatmo.to, from the JSON API its pages use. Not the original TuMangaOnline/ZonaTMO, which closed
 // in 2026; this site copied its catalog. otakuteca.net is the same site.
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SITE = 'https://zonatmo.to';
 const API = SITE + '/wp-api/api';
 const CDN = 'https://cdn.zonatmo.to/manga/';
@@ -161,6 +161,7 @@ var extension = {
     return {
       ...item,
       altTitle: alts[0],
+      altTitles: alts,
       description: [String(d.overview || '').trim(), alts.length ? 'Also known as: ' + alts.join(' · ') : ''].filter(Boolean).join('\n\n') || undefined,
       chapters: [...chapters.values()].sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),
     };

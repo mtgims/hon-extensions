@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<EZMANHWA_REVISION>.<its own rev>.
-const EZMANHWA_REVISION = 0;
+const EZMANHWA_REVISION = 1;
 
 /**
  * @typedef {object} EZManhwaSite
@@ -135,6 +135,7 @@ function ezmanhwa(c) {
         id,
         title: clean(s.title),
         altTitle: alts[0],
+        altTitles: alts,
         thumb: img(s.cover),
         url: seriesUrl(id),
         kind: 'series',

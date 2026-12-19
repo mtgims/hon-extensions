@@ -1,7 +1,7 @@
 // @ts-check
 // TmoManhwa (tmomanhwa.com), from its HTML pages. Mostly adult manhwa.
 
-const VERSION = '1.0.2';
+const VERSION = '1.1.0';
 const SITE = 'https://tmomanhwa.com';
 
 /** @param {ExtensionHost.Response} r */
@@ -123,6 +123,7 @@ var extension = {
       id,
       title,
       altTitle: alts[0],
+      altTitles: alts,
       thumb: d.cover || d.small || undefined,
       url: SITE + '/manhwa/' + id + '/',
       kind: 'series',

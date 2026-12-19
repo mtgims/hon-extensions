@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGAHUB_REVISION>.<its own rev>.
-const MANGAHUB_REVISION = 0;
+const MANGAHUB_REVISION = 1;
 
 /**
  * @typedef {object} MangaHubSite
@@ -163,6 +163,7 @@ function mangahub(c) {
         id,
         title: clean(m.title),
         altTitle: alts[0],
+        altTitles: alts,
         thumb: m.image ? { url: THUMB + m.image, headers: REF } : undefined,
         url: seriesUrl(id),
         kind: 'series',

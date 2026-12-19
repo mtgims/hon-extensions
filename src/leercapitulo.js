@@ -1,7 +1,7 @@
 // @ts-check
 // LeerCapitulo (leercapitulo.co), from its HTML pages.
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SITE = 'https://www.leercapitulo.co';
 /** The site's search options: [value, name]. */
 const GENRES = [
@@ -194,6 +194,7 @@ var extension = {
       id,
       title: d.title.trim(),
       altTitle: alts[0],
+      altTitles: alts,
       thumb: absolute(d.cover),
       url: r.url,
       kind: 'series',

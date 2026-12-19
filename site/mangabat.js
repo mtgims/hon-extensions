@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGABOX_REVISION>.<its own rev>.
-const MANGABOX_REVISION = 0;
+const MANGABOX_REVISION = 1;
 
 /**
  * @typedef {object} MangaBoxSite
@@ -364,6 +364,7 @@ function mangabox(c) {
         id,
         title,
         altTitle: alt ? alt.split(/\s*[,;]\s*/)[0] : undefined,
+        altTitles: alt ? alt.split(/\s*[,;]\s*/).filter(Boolean) : undefined,
         thumb: cover ? { url: resolveUrl(cover, url), headers: REF } : undefined,
         url,
         kind: 'series',
@@ -419,6 +420,6 @@ function mangabox(c) {
   };
 }
 
-var theme = { manifest: {"id": "mangabox", "name": "MangaBox", "version": "1.0.0", "fields": []}, extension: mangabox };
+var theme = { manifest: {"id": "mangabox", "name": "MangaBox", "version": "1.1.0", "fields": []}, extension: mangabox };
 
-;var extension = theme.extension({"id":"com.mangabats","name":"Mangabat","site":"https://www.mangabats.com","languages":["en"],"moreHosts":["2xstorage.com"],"icon":"data:image/webp;base64,UklGRmgCAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSB8AAAABF/D5/4iIwEwAMjRbCZppzL03ov8TYNVgst1fMK0aAFZQOCAiAgAAUAoAnQEqIAAgAD5RIo5FI6IhFAVUOAUEtgBOmXZ660GcBMgHoAeWB7Ffk5O/y1LkyX6QPcf9G+wP+ru+ALW5a8ZYfEdEOHdXUblJdiEnn+s+uMH0HsTLXHg9oAD+/yljf9af/LsDkFq5hskqyrIIEakSDcZjr8PNf8DkWR3jMQ5kFUkNQxbSlsb/V+LrHrA/I5l11sfjxbB/RfqYK7OHb6zECikH7qPCHeWvP5LR5CkgAIP8/zXW/3pzdG/8L9/89/tue6zwiqc16/x34P5A/z/x/Yuuz71WMXfCQO2EovGswNjr5PvvgiBuS/qlPgVF7ch50WiWJ0jmR0SflPN8+aTzEb/AEhncvzKybrcQKcXpUo5yLGK9WC+klinBakFknbNsUK5b2SMKyXE96V2wnkiyH+c8x78cLO9Mp85pP/gfhOV1xTJAv2/fvov9VwCBBHrG7Dblo9uDZNBige/ljIanRwlzwH59f/3inm82yeu98bNW2rQE7GSGePtEZhGQia2+R0/N/53H4C+BGQpXn3702UwT6L1d6csdUxKfKpzw9//wPP+Af2f68B04p+XBL9flO2v+fHn1XIBBmXs5QAQyr+tjuAwppsNBj6fhhfRwcMyzcAF5C9P0b9j6BWulOAG3PWvt0ZRx2ukTkteA3haW3L+bXcrrL/BmypZ8oKAMl9oL/FjmdlZ7doQjmq9K1/9nkm7+WQ+YO+k/bWjCiAAA","version":"1.0.0"});
+;var extension = theme.extension({"id":"com.mangabats","name":"Mangabat","site":"https://www.mangabats.com","languages":["en"],"moreHosts":["2xstorage.com"],"icon":"data:image/webp;base64,UklGRmgCAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSB8AAAABF/D5/4iIwEwAMjRbCZppzL03ov8TYNVgst1fMK0aAFZQOCAiAgAAUAoAnQEqIAAgAD5RIo5FI6IhFAVUOAUEtgBOmXZ660GcBMgHoAeWB7Ffk5O/y1LkyX6QPcf9G+wP+ru+ALW5a8ZYfEdEOHdXUblJdiEnn+s+uMH0HsTLXHg9oAD+/yljf9af/LsDkFq5hskqyrIIEakSDcZjr8PNf8DkWR3jMQ5kFUkNQxbSlsb/V+LrHrA/I5l11sfjxbB/RfqYK7OHb6zECikH7qPCHeWvP5LR5CkgAIP8/zXW/3pzdG/8L9/89/tue6zwiqc16/x34P5A/z/x/Yuuz71WMXfCQO2EovGswNjr5PvvgiBuS/qlPgVF7ch50WiWJ0jmR0SflPN8+aTzEb/AEhncvzKybrcQKcXpUo5yLGK9WC+klinBakFknbNsUK5b2SMKyXE96V2wnkiyH+c8x78cLO9Mp85pP/gfhOV1xTJAv2/fvov9VwCBBHrG7Dblo9uDZNBige/ljIanRwlzwH59f/3inm82yeu98bNW2rQE7GSGePtEZhGQia2+R0/N/53H4C+BGQpXn3702UwT6L1d6csdUxKfKpzw9//wPP+Af2f68B04p+XBL9flO2v+fHn1XIBBmXs5QAQyr+tjuAwppsNBj6fhhfRwcMyzcAF5C9P0b9j6BWulOAG3PWvt0ZRx2ukTkteA3haW3L+bXcrrL/BmypZ8oKAMl9oL/FjmdlZ7doQjmq9K1/9nkm7+WQ+YO+k/bWjCiAAA","version":"1.1.0"});

@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<MANGAKATANA_REVISION>.<its own rev>.
-const MANGAKATANA_REVISION = 0;
+const MANGAKATANA_REVISION = 1;
 const SITE = 'https://mangakatana.com';
 const REF = { Referer: SITE + '/' };
 const GENRES = [
@@ -157,6 +157,7 @@ function mangakatana(c) {
         id,
         title,
         altTitle: alts[0],
+        altTitles: alts,
         thumb: d?.cover ? { url: String(d.cover), headers: REF } : undefined,
         url,
         kind: 'series',

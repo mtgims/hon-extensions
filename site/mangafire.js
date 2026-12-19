@@ -5,7 +5,7 @@
 // The signature is based on Keiyoushi's MangaFire extension for Mihon
 // (https://github.com/keiyoushi/extensions-source, src/all/mangafire), Apache-2.0; rewritten for Hon.
 
-const VERSION = '1.0.2';
+const VERSION = '1.1.0';
 const SITE = 'https://mangafire.to';
 const LIMIT = 50;
 const LANGUAGES = [['en', 'English'], ['es', 'Español'], ['es-la', 'Español (Latinoamérica)'], ['fr', 'Français'], ['ja', '日本語'], ['pt', 'Português'], ['pt-br', 'Português (Brasil)']];
@@ -355,6 +355,7 @@ var extension = {
       id: String(d.hid),
       title: String(d.title || ''),
       altTitle: alts[0],
+      altTitles: alts,
       thumb: d.poster?.large || d.poster?.medium || undefined,
       url: SITE + '/title/' + d.hid + (d.slug ? '-' + d.slug : ''),
       kind: 'series',

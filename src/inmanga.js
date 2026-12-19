@@ -1,7 +1,7 @@
 // @ts-check
 // InManga (inmanga.com), from the HTML fragments and JSON its own pages load.
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SITE = 'https://inmanga.com';
 const CDN = 'https://cdn1.intomanga.com';
 const PER_PAGE = 30;
@@ -162,6 +162,7 @@ var extension = {
       id,
       title: d.title.trim(),
       altTitle: alts[0],
+      altTitles: alts,
       thumb: d.cover || CDN + '/i/m/' + id + '/t/o/' + id + '.jpg',
       url: seriesUrl(id, d.title),
       kind: 'series',

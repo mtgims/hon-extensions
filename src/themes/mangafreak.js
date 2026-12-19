@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<MANGAFREAK_REVISION>.<its own rev>.
-const MANGAFREAK_REVISION = 0;
+const MANGAFREAK_REVISION = 1;
 
 /**
  * @typedef {object} MangaFreakSite
@@ -159,6 +159,7 @@ function mangafreak(c) {
         id,
         title,
         altTitle: alts[0],
+        altTitles: alts,
         thumb: d?.img ? { url: String(d.img), headers: REF } : cover(id),
         url,
         kind: 'series',

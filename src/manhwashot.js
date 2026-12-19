@@ -1,7 +1,7 @@
 // @ts-check
 // ManhwaShot (manhwashox.org, before that manhwashot.lat), from the JSON each page carries for its client-side app.
 
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 const SITE = 'https://manhwashox.org';
 const TYPES = [['adult', '+18'], ['bl', 'BL'], ['shoujo', 'Shoujo'], ['manga', 'Manga']];
 const STATUSES = [['on-going', 'Ongoing'], ['end', 'Finished'], ['on-hold', 'On hold'], ['canceled', 'Cancelled'], ['upcoming', 'Upcoming']];
@@ -176,6 +176,7 @@ var extension = {
       id,
       title,
       altTitle: alts[0],
+      altTitles: alts,
       thumb: cover(m.cover),
       url: SITE + '/manga/' + id + '/',
       kind: 'series',

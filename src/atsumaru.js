@@ -2,7 +2,7 @@
 // Atsumaru (atsu.moe), through the API and the search index its own pages use. Its pages are
 // AVIF pictures only.
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const SITE = 'https://atsu.moe';
 const CDN = 'https://cdn.atsu.moe/static/';
 const LIMIT = 40;
@@ -260,6 +260,7 @@ var extension = {
       id: String(m.id),
       title: m.title || '',
       altTitle: m.englishTitle && m.englishTitle !== m.title ? m.englishTitle : alts[0],
+      altTitles: [...(m.englishTitle && m.englishTitle !== m.title ? [{ title: m.englishTitle, lang: 'en' }] : []), ...alts],
       thumb: image(m.poster?.largeImage || m.poster?.image),
       url: SITE + '/manga/' + m.id,
       kind: 'series',

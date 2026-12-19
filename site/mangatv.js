@@ -2,7 +2,7 @@
 // MangaTV (mangatv.net), from its HTML pages. The reader packs its page list with P.A.C.K.E.R.
 // and encrypts it with AES-GCM; both come undone here without running the site's code.
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const SITE = 'https://mangatv.net';
 const REFERER = { Referer: SITE + '/' };
 const TYPES = ['Manga', 'MANHWA', 'Manhua', 'Webtoon', 'Comic', 'Doujinshi', 'One-Shot', 'ONE SHOT', 'Oel', 'Novela'];
@@ -190,6 +190,7 @@ var extension = {
       id,
       title: d.title.trim(),
       altTitle: alts[0],
+      altTitles: alts,
       thumb: image(d.cover),
       url: d.canonical || SITE + '/manga/' + id,
       kind: 'series',

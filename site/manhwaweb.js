@@ -1,7 +1,7 @@
 // @ts-check
 // ManhwaWeb (manhwaweb.com), from the JSON API its own pages use (api.manhwaweb.com).
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SITE = 'https://manhwaweb.com';
 const API = 'https://api.manhwaweb.com';
 // Its image hosts refuse requests that don't come from the site.
@@ -216,6 +216,7 @@ var extension = {
       id: realId,
       title: String(s.the_real_name || s.name_esp || '').trim(),
       altTitle: others[0],
+      altTitles: others,
       thumb: image(s._imagen),
       url: seriesUrl(realId),
       kind: 'series',

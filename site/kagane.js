@@ -1,7 +1,7 @@
 // @ts-check
 // Kagane (kagane.moe), through the API its own pages use. Cloudflare checks every request.
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const SITE = 'https://kagane.moe';
 const API = SITE + '/api/v2';
 const SIZE = 35;
@@ -54,6 +54,7 @@ function toItem(s) {
     id: String(s.series_id),
     title: String(s.title || '').trim(),
     altTitle: s.alternate_titles?.[0],
+    altTitles: s.alternate_titles,
     thumb: cover(s.cover_image_id),
     url: SITE + '/series/' + (s.slug ? s.slug + '-' : '') + s.series_id,
     kind: 'series',
@@ -283,6 +284,7 @@ var extension = {
       id,
       title: String(s.title || '').trim(),
       altTitle: alts[0],
+      altTitles: alts,
       thumb: cover(main?.image_id || s.main_cover_id),
       url: SITE + '/series/' + (s.slug ? s.slug + '-' : '') + id,
       kind: 'series',

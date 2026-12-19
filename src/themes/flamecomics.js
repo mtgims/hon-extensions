@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<FLAME_REVISION>.<its own rev>.
-const FLAME_REVISION = 0;
+const FLAME_REVISION = 1;
 
 /**
  * @typedef {object} FlameSite
@@ -157,6 +157,7 @@ function flamecomics(c) {
       return {
         ...card(s),
         altTitle: alts[0],
+        altTitles: alts,
         category: s.type || undefined,
         tags: [...new Set(tags)],
         description: [textOf(String(s.description || '')), alts.length ? 'Also known as: ' + alts.join(' · ') : ''].filter(Boolean).join('\n\n') || undefined,

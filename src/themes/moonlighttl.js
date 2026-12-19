@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MOONLIGHT_REVISION>.<its own rev>.
-const MOONLIGHT_REVISION = 0;
+const MOONLIGHT_REVISION = 1;
 
 /**
  * @typedef {object} MoonlightSite
@@ -146,6 +146,7 @@ function moonlighttl(c) {
         id,
         title: clean(s.name),
         altTitle: alt ? alt.split(/\s*,\s*/)[0] : undefined,
+        altTitles: alt ? alt.split(/\s*,\s*/).filter(Boolean) : undefined,
         thumb: s.urlImg ? { url: String(s.urlImg), headers: REF } : undefined,
         url: seriesUrl(id),
         kind: 'series',

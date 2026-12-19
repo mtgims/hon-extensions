@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<IKEN_REVISION>.<its own rev>.
-const IKEN_REVISION = 2;
+const IKEN_REVISION = 3;
 
 /**
  * @typedef {object} IkenSite
@@ -370,6 +370,7 @@ function iken(c) {
         id,
         title: clean(p.postTitle),
         altTitle: alt ? alt.split(/\s*[,|\n]\s*/)[0] : undefined,
+        altTitles: alt ? alt.split(/\s*[,|\n]\s*/).filter(Boolean) : undefined,
         thumb: p.featuredImage ? { url: String(p.featuredImage).replace(/ /g, '%20'), headers: REF } : undefined,
         url: seriesUrl(id),
         kind: 'series',
@@ -411,4 +412,4 @@ function iken(c) {
   };
 }
 
-var theme = { manifest: {"id": "iken", "name": "Iken", "version": "1.2.0", "fields": []}, extension: iken };
+var theme = { manifest: {"id": "iken", "name": "Iken", "version": "1.3.0", "fields": []}, extension: iken };

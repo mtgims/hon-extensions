@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<ASURA_REVISION>.<its own rev>.
-const ASURA_REVISION = 1;
+const ASURA_REVISION = 2;
 
 /**
  * @typedef {object} AsuraSite
@@ -148,6 +148,7 @@ function asurascans(c) {
       return {
         ...card(s),
         altTitle: alts[0],
+        altTitles: alts,
         category: s.type ? String(s.type) : undefined,
         tags: [...new Set(tags)],
         description: [textOf(String(s.description || '').replace(/<\/p>\s*<p[^>]*>/gi, '\n\n').replace(/<br\s*\/?>/gi, '\n')), alts.length ? 'Also known as: ' + alts.join(' · ') : ''].filter(Boolean).join('\n\n') || undefined,
