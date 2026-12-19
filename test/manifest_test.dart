@@ -10,7 +10,7 @@ void main() {
   final files = {for (final f in Directory('site').listSync().whereType<File>()) if (f.path.endsWith('.js')) f.uri.pathSegments.last: f};
 
   test('the site folder is built', () {
-    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js', 'weebcentral.js', 'mangaball.js', 'webtoonclub.js', 'baetoon.js', 'webtoons.js', 'atsumaru.js', 'kagane.js', 'mangafire.js', 'olympus.js', 'manhwaweb.js', 'leercapitulo.js', 'inmanga.js', 'kumanga.js', 'shademanga.js', 'mangatv.js', 'manhwashot.js', 'lectormanga.js', 'heavenmanga.js', 'zonatmo.js', 'tmomanhwa.js']));
+    expect(files.keys, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'mangadex.js', 'comix.js', 'mangadot.js', 'weebcentral.js', 'mangaball.js', 'baetoon.js', 'webtoons.js', 'atsumaru.js', 'kagane.js', 'mangafire.js', 'olympus.js', 'manhwaweb.js', 'leercapitulo.js', 'inmanga.js', 'kumanga.js', 'shademanga.js', 'mangatv.js', 'manhwashot.js', 'lectormanga.js', 'heavenmanga.js', 'zonatmo.js', 'tmomanhwa.js']));
   });
 
   for (final (file, id, name, link, expected) in [
@@ -25,7 +25,6 @@ void main() {
         '01J76XYC2K8QWFZZRYYCZMN6EF'),
     ('mangaball.js', 'net.mangaball', 'Manga Ball', 'https://mangaball.net/title-detail/68516a86702284f83417c943-childhood-friend-complex',
         '68516a86702284f83417c943'),
-    ('webtoonclub.js', 'com.webtoonclub', 'WebtoonClub', 'https://webtoonclub.com/webtoon/solo-leveling', 'solo-leveling'),
     ('baetoon.js', 'com.baetoon', 'BaeToon', 'https://baetoon.com/title-detail/solo-leveling-6788f4b1a7e2b3c4d5e6f708', '6788f4b1a7e2b3c4d5e6f708'),
     ('webtoons.js', 'com.webtoons', 'WEBTOONS', 'https://www.webtoons.com/en/action/the-primal-hunter/list?title_no=5970', '5970'),
     ('atsumaru.js', 'moe.atsu', 'Atsumaru', 'https://atsu.moe/manga/2VgNt', '2VgNt'),

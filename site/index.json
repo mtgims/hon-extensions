@@ -3327,18 +3327,6 @@
       }
     },
     {
-      "id": "com.webtoonclub",
-      "name": "WebtoonClub",
-      "version": "1.1.0",
-      "description": "Search, read and download manhwa, manga and manhua from webtoonclub.com, chapter by chapter",
-      "languages": [
-        "en"
-      ],
-      "icon": "data:image/webp;base64,UklGRhoFAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSCoBAAABgJvtn9PmX9xVt4KoxBCi5lSdF0ArOSstgWZIzKDYpTKHvzvz/B2B5+FXOkTEBFB2VY2ayYZTKWnK66TZ8BUVbmxnzFL6l0m3borRtncUkMee1QV4d1sBur33cgUDATsMcri5wF3cZHJLAbx0GYKFQF4E33hDAT3wvtB3AvtOf7JbXFtLRKYnwGNDVD8iO1pSXYHeVf4E28RvMDaOmgK+maBLNujWjI5TdK/y7/+fH1N0r4yON+jWCbpRE91zxNg48ifYxlXVxdZRZI/IjpbIxMhiQ0ThFtc2JCLSd7hu9SfyBqgGFfq6Nsc0r9H3bolo6Sirm+NZOMpe66MZBJS3crtFsr3zKL8O4yOKYxxqKtTYzpjLx5Nu3VDhqho1kzWnZUl5nTQjX1F2VlA4IMoDAACQFQCdASpgAGAAPk0gi0QioiEZW8yIKATEswBqP8r9m/Kr2Sqn/VPw764P7N1+vE/n3+u6QHmAfwDoAeYDygPUV+qvsAfsZ1iXoAdLH5TOq2Mbxy83KMDs8fw0TNLfF+/8R4k+YvKvX31zfKSF8kjVcxsJ/pIT6CID6PtzXWrS6pBQ04fjMXKnyqM/7I9e953ywJO7N1oHMSevE+XNshzAiTT4eujbxQaArfog2dq/n7VISiAAAP79pd3EBkBZmDvMk/u2pICJFjcecXgbUIT055uE/lJcW9xUvLVEKEgDX0diNj4MOyE5dlqk3bXqhhTpTX+sIPgppPW3FzLgJALUD4KDKN0fpfHtbm6vp3xUTdl9g2psHmd2Kl7+xjTLF59Sx+ltm/irqBm3V8k3uLmkQjGuvWa8HeEDtnP8FAfVFR0YoaFczYj1WDleLXiWQh2qxPobVHe3XN0xqJQoENPXr4ppUxlEEC5IJP/VKgTabUy5y6Kol0r8KkZIuzLced0/I/9pBjXgJLN/9O/PgFsdXThxHulu0xcjY8mv27eMRl3y1sRSSxOZIo/t4DdERekz1yz0ekqCKid1USd9vAXnR1bSeyLy+w0gE7wCUwdQ3X9xT5YDDncpL1YnqgUkGIeLJQP0dgWDpVYz5dfDptUAilXT/IiGMHBuL7o+/K6cxI3bfjYsE1z+s8TaeLi2SKuICJyHisdauR7axqxNiig+fYUR8cXPR2MfmjizdNyN42Hvh2Bh5HENIxZmwTVKD7GppCZuxdYsUDye4SzUkp1tixk9yUQRzkQC66MZSurpJgvkQgqcpnv8ivzykGVEsKLP3sOBTdRK9J47W7NVfqbe/09CzZ+7ceHHX54+CVjmkgQ4Mg+MS0SyYmblynAiVt8efaX7y2Mkzk1G0ORQ4IQ0UXaV4D/qLOFJKEp4zpBw37SxYO1LZuRVNKjsgdnjaqdjzzoBrSkZ9h5gfRcJv1BRrQwmLlde+aWPE6dg1Y2sPboINw1HTRdF+2lL8+LZsMp98TtLY6YM3I6csGL/Qf7dct+yM3Q5K+bxv3vgAn+MaM+dWuWb7OmBS9A5WNp4e2KcC8oT11Tkcpz0CyMY9sJAjnyHdwkMhbX6f3z9nVj3+twu/PtbOk9mGE+MYTX4ppuQ+mqnn3m2LPH9IxO1tl/+e/iQXr557f/SQLBYPQFist+KXwRLjsogkdYK6WY6n9lplkT7wDjON9a52hhntkYdmNzgrIikcyyf3/fN8sxLJzNBkFiMf5zJRF1bITH3FVZJJ9rEhaoqAAAA",
-      "url": "webtoonclub.js",
-      "sha256": "8f2f7820eece60eb30dbac35655193fbac3adb57fb42a4a45d9ffed8600cc6dc"
-    },
-    {
       "id": "com.webtoons",
       "name": "WEBTOONS",
       "version": "1.0.3",

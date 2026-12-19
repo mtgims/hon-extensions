@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-166 extensions.
+165 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -192,7 +192,6 @@ keeping it.
 | UnderTranslations | Spanish | undertranslations.com |
 | Violet Scans | English | violetmanga.com |
 | Vortex Scans | English | vortexscans.org |
-| WebtoonClub | English | webtoonclub.com |
 | WEBTOONS | 7 languages | webtoons.com |
 | Weeb Central | English | weebcentral.com |
 | Writer Scans | English | writerscans.com |

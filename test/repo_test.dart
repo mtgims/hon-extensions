@@ -30,7 +30,7 @@ void main() {
     final ids = r.extensions.map((e) => e.id).toList();
     expect(ids, hasLength(site.listSync().whereType<File>().where((f) => f.path.endsWith('.js')).length));
     expect(ids.toSet(), hasLength(ids.length));
-    expect(ids, containsAll(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex', 'to.comix', 'net.mangadot', 'com.weebcentral', 'net.mangaball', 'com.webtoonclub', 'com.baetoon', 'com.webtoons', 'moe.atsu', 'moe.kagane', 'to.mangafire', 'com.olympusbiblioteca', 'com.manhwaweb', 'co.leercapitulo', 'com.inmanga', 'com.kumanga', 'com.shademanga', 'net.mangatv', 'lat.manhwashot', 'lat.lector-mangas', 'com.heavenmanga', 'to.zonatmo', 'com.tmomanhwa']));
+    expect(ids, containsAll(['net.nhentai', 'org.e-hentai', 'org.exhentai', 'org.mangadex', 'to.comix', 'net.mangadot', 'com.weebcentral', 'net.mangaball', 'com.baetoon', 'com.webtoons', 'moe.atsu', 'moe.kagane', 'to.mangafire', 'com.olympusbiblioteca', 'com.manhwaweb', 'co.leercapitulo', 'com.inmanga', 'com.kumanga', 'com.shademanga', 'net.mangatv', 'lat.manhwashot', 'lat.lector-mangas', 'com.heavenmanga', 'to.zonatmo', 'com.tmomanhwa']));
     app.extensions.addRepo(r);
     for (final e in r.extensions) {
       await app.extensions.install(e, r);

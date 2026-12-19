@@ -453,53 +453,6 @@ void main() {
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
 
-  group('WebtoonClub', skip: !live, () {
-    late ExtensionSource s;
-    setUpAll(() async => s = await install('webtoonclub.js'));
-
-    test('latest updates, next page, a series with chapters and its pages', () async {
-      final first = await s.search(SearchQuery(feed: 'latest'));
-      expect(first.items, hasLength(24));
-      expect(first.items.every((g) => g.isSeries && g.thumb.isNotEmpty), isTrue);
-      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
-      expect(second.items.first.id, isNot(first.items.first.id));
-      await expectImage(first.items.first.thumb);
-
-      final found = await s.search(SearchQuery(text: 'sword devouring swordmaster'));
-      final g = await s.detail(found.items.firstWhere((i) => i.id == 'sword-devouring-swordmaster'));
-      expect(g.chapters.length, greaterThan(20), reason: g.title);
-      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
-      expect(numbers, orderedEquals([...numbers]..sort()), reason: 'reading order');
-      expect(g.tags.map((t) => t.key), containsAll(['genre:action', 'type:manhwa', 'author:real culprit']));
-      expect(g.description, contains('swordmaster'));
-      await expectImage(g.thumb);
-      expect(s.parseLink('https://webtoonclub.com/webtoon/${g.id}')?.id, g.id);
-
-      final chapter = await s.chapter(g, g.chapters.first.id);
-      expect(chapter.pages, greaterThan(10));
-      await expectImage((await s.pageUrl(chapter, 0)).toString());
-      await expectImage((await s.pageUrl(chapter, chapter.pages - 1)).toString());
-    }, timeout: const Timeout(Duration(minutes: 3)));
-
-    test('search: genres in and out, status; adult titles listed; suggestions', () async {
-      final r = await s.search(SearchQuery(include: ['genre:fantasy', 'status:completed'], exclude: ['genre:romance']));
-      expect(r.items, isNotEmpty);
-      for (final g in (r.items.take(3))) {
-        final d = await s.detail(g);
-        final tags = d.tags.map((t) => t.key);
-        expect(tags, containsAll(['genre:fantasy', 'status:completed']), reason: g.title);
-        expect(tags, isNot(contains('genre:romance')), reason: g.title);
-      }
-      expect((await s.search(SearchQuery(include: ['genre:adult']))).items, isNotEmpty);
-      expect((await s.suggest('isek')).map((t) => t.tag.key), contains('genre:isekai'));
-    }, timeout: const Timeout(Duration(minutes: 3)));
-
-    test('self-tests', () async {
-      final r = await s.ext.selfTest();
-      expect([for (final t in r) if (!t.passed) '${t.name}: ${t.error}'], isEmpty);
-    }, timeout: const Timeout(Duration(minutes: 3)));
-  });
-
   group('BaeToon', skip: !live, () {
     late ExtensionSource s;
     setUpAll(() async => s = await install('baetoon.js'));
