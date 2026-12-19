@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const SITE = 'https://www.kumanga.com';
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
@@ -146,12 +146,13 @@ var extension = {
       categories: genres.length ? genres.join('-') : null,
       page,
     });
-    const rows = await r.select('li.km-li-crd', { click: '@onclick', title: '.km-title-p-card', img: 'img.km-img-crd@src' });
+    // The card's heading is cut short; the cover's alt has the whole title.
+    const rows = await r.select('li.kk_s_li', { href: 'a.kk_s_link@href', alt: 'img.kk_s_img@alt', title: '.kk_s_title', img: 'img.kk_s_img@src' });
     /** @type {Hon.Item[]} */
     const items = rows.flatMap((row) => {
-      const id = idOf(/'([^']*)'/.exec(String(row.click || ''))?.[1]);
+      const id = idOf(row.href);
       if (!id) return [];
-      return [{ ...brief(id, row.title || ''), thumb: row.img || cover(id) }];
+      return [{ ...brief(id, row.alt || row.title || ''), thumb: row.img || cover(id) }];
     });
     const more = (await r.select('.section-nav-pagination a[href] .fa-chevron-right')).length > 0;
     return { items, next: more ? page + 1 : null };
@@ -172,15 +173,17 @@ var extension = {
     const tags = d.genres.map((g) => 'tag:' + tagName(g));
     if (fact('Tipo')) tags.push('type:' + tagName(fact('Tipo')));
     if (fact('Estado')) tags.push('status:' + tagName(fact('Estado')));
-    const rows = await r.select('.media-chapters-list a.media-chapter__link', { href: '@href', name: '.media-chapter__name strong', sub: '.media-chapter__name .no_mobil' });
+    const rows = await r.select('a.media-chapter__link', { href: '@href', name: '.media-chapter__name strong', line: '.media-chapter__name' });
     /** @type {Map<string, Hon.Chapter>} */
     const chapters = new Map();
     for (const row of rows) {
       const n = /\/capitulo\/([^/?#]+)/.exec(String(row.href || ''))?.[1];
-      if (n && !chapters.has(n)) chapters.set(n, { id: n, title: String(row.sub || '').trim(), number: chapterNumber(row.name || n), language: 'es' });
+      const name = String(row.name || '').trim(), line = String(row.line || '').replace(/\s+/g, ' ').trim();
+      const sub = line.startsWith(name) ? line.slice(name.length).trim() : '';
+      if (n && !chapters.has(n)) chapters.set(n, { id: n, title: sub, number: chapterNumber(name || n), language: 'es' });
     }
     // Long series list only their latest chapters as links; the rest come in a script.
-    const others = /OTHER_CHAPTERS\s*=\s*(\[[\s\S]*?\])\s*;/.exec(await r.text())?.[1];
+    const others = /(?:EXTRA|OTHER)_CHAPTERS\s*=\s*(\[[\s\S]*?\])\s*;/.exec(await r.text())?.[1];
     if (others) {
       for (const c of JSON.parse(others)) {
         const n = String(c.NumCap || '');
