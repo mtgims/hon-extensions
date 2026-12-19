@@ -650,7 +650,7 @@ void main() {
       s = await install('mangafire.js');
       if (mangafirePass != null && cfAgent != null) {
         s.ext.addCookies('https://mangafire.to/', [{'name': 'cf_clearance', 'value': mangafirePass, 'domain': 'mangafire.to', 'secure': true}]);
-        s.ext.setAgent('mangafire.to', cfAgent!);
+        s.ext.setAgent('mangafire.to', cfAgent);
       }
     });
 
