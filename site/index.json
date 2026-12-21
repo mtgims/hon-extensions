@@ -321,14 +321,14 @@
     {
       "id": "com.baetoon",
       "name": "BaeToon",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "description": "Search, read and download manhwa, manga and manhua from baetoon.com, chapter by chapter",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRsgFAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSL8BAAABkKxt2xlJ79e2u3d9BD22dQC2be1sz6xs27ZtLG3bqSSFyf8Ngq7KtxpdETEB8JhZtueSiy9M9mnw1ZUVfctlo1TJpqDJqjsG+9y8v7pJgScCKI6Q3uaIxiJqR9pmgFzZUuW1Goupra3igSgusfVNFvVm20Q7ssse9p6F/TAqAwRHyhyrs7jGuAwCiH5JGqqzwPrQJAAEENq+Z5E/dCDYVrzBQt+uaJO1lsVelfVLu69yaW0A5B5kwQ8VAo2/ShZohvRlHEUrErHUN4tZ+YZXZJbciAYrxayY2VK+uV3SKRAVAfUuc1SsKJ/w/JMcM8onZ1/EjG+fmbGjfBJU0v3NVbESjsWxLG+/lSrx/uNeBaXTX0r3/Lx05xdKt6SHIZverewd2e6UpK+WbXUmmgUk01sABSckO5YPUBddLr0TAMrdKtfGHAKAWg+lulsVtnE9v8r0uVucDSFtalii0MRkOFL+rLA84ZlZICfkzghIo03Lg1tC+pDnsjztnwpyAyC+4f6gHKEDjRIJ3vMHXg/LEL42qAiE0owr7rnnRcRvkRd7exXHEwACQORABNu8esO3PzD9oz/YO6JeIcHWBgAAVlA4IOIDAAAwFQCdASpgAGAAPlEijkSjoiEXGwSYOAUEsQBonlqD6I5cPyCX6HMXOs8TLp2eYD9p+qJ/o/UA/bvrHfQv8uP2Tf3U9I47XtLcz0YCfVdH8Rg5CEJb9voo8Y1avRp+uZTDTdWDCPost+kI5pkfTd3z4pZYlbLr2Hv5L5tAlbFx20MFHmyajWjSD+TBAUUr7e3gtRifSUZN74DZGYYk6FZxP4nmM0k3/2djJS4dFcqxfQAAAP7/h/db6uCG0jR4xtds8l/yVc/VFnnbPtn+B1T67K0DoApajCR/xwMhyYYyQww/TO3VFH7df3Lo5VyQ0ZvFlf2MXqjyyqLMiLf9l9O5SLSBjHJOzvERo+jsxjPzpDn1Mn7ht/XhoOzN9Qijo9DZOc/gKeu0b/m/lRK7/7XgAu/jgN3+newXRwD09SWDaQ/AEiscv/jVpf7Y274V4xPChwG99Lja73LP5r7lv9JZbZlrWaIOaryL6u3O6TnY+p02kzmamWI+pAKX8sVlONLMBFGsqNsaYq/WfM7lfDzVY1MtUwDxvZRbeUT4uH+gr2UQnVktafczYnsfj4Av62EqtxZuGVPfZzL6f5ZlfqJVB7P1Ggi6iOxwAo2eBd5GVM7tlGOJzHnS4d3dbhq/h5Ain4OqlxEGMhXXrHQn/LV/9+zm12de8kt1lCJxxa+dG3id0/AL8q/He6a49AQ+QcpEM4gIzi/CS5kpfaBLWTX7WEcdtohR8XshLwg0Lg9QiSfJLa5BusMNR1/xtpuQSIm+Et21BgWyDQhO2tqfTvpzxd2mU8Bz8Ni/JIQ0+p2xeC3xATvw2fCiWsGwkDJDY8k9ALqB9/9gyF1b8WcpIG0pCZueafMG9othG6m5h2YoImHufE96+9BhkgfNkHH/MQOpm2GgogxCJFLoITTPDZPw16FSF7EiAWgfr6Jdz3ptejO9cFCwQQLsGuf/xYen/jU59D9DvPJv5dn7SWuDJn7fv4naKBkZUeyVhCpV+nLFlj73CMs3Yj4JLoBHv0eyT0mXzUxivyntrFfQh9+J6zZywvo6U9S1hpa9y+5hQxshajxUKVaeC8XrXeoLLomX7kbekide35ICF+vPQXsww7zoqtNO/hcKaxjjea5V6Gd/+vCemZfziTgopDTtzY9dpfedSwZx8UH3bYMDTQWCHguuWyNRRmmiWHBUZzWkXxRElEGujHH35aurhtlDeSqV/8pDaXe5C32QjLbrs/WfE4ZxDIDfM/M8WlpmnpIW1Tw8W3ytXn2L07hCPiDe/MfO+duHY57xaARiKchVGeLzEmr8kyz6yijxw8Dwf+zYjLD+AAAA",
       "url": "baetoon.js",
-      "sha256": "f3e8acbcaf2b9e7357cd71ac5084ac825e4172fe6c4b836ed0c8faaab50e5428"
+      "sha256": "c41c26cdd87502ab0a868da67e033e1560f7a280bb75d0dfeafd8fa69db877d2"
     },
     {
       "id": "com.bunmanga",

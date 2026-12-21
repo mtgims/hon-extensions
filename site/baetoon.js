@@ -2,7 +2,7 @@
 // BaeToon (baetoon.com): search through the JSON API its pages use, series and chapters from
 // the data its Next.js pages send (React Server Components).
 
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const SITE = 'https://baetoon.com';
 // Its image servers refuse some pages without the site as Referer, and their Cloudflare
 // challenges Hon's connections that pass as a browser, not an app that says what it is.
@@ -66,14 +66,37 @@ const person = (name) => {
   return s && !PLACEHOLDERS.includes(s.toLowerCase()) ? s : '';
 };
 
+/**
+ * Each person in the site's author or artist field, which lists several in one, comma between
+ * ("Hermod (헤르모드), U-Ne Cho (조우네)"). Commas in brackets are part of a name.
+ * @param {unknown} field @returns {string[]}
+ */
+function people(field) {
+  /** @type {string[]} */
+  const out = [];
+  let depth = 0, from = 0;
+  const s = String(field || '');
+  for (let i = 0; i <= s.length; i++) {
+    const c = s[i];
+    if (c === '(' || c === '[') depth++;
+    else if ((c === ')' || c === ']') && depth > 0) depth--;
+    else if (i === s.length || (c === ',' && depth === 0)) {
+      const p = person(s.slice(from, i));
+      if (p && !out.includes(p)) out.push(p);
+      from = i + 1;
+    }
+  }
+  return out;
+}
+
 /** @param {any} m @returns {Hon.Item} */
 function toItem(m) {
   /** @type {string[]} */
   const tags = [];
   for (const t of m.tags || []) tags.push('genre:' + String(t).toLowerCase());
   for (const t of m.keywords || []) tags.push('keyword:' + String(t).toLowerCase());
-  for (const p of [person(m.author)]) if (p) tags.push('author:' + p.toLowerCase());
-  for (const p of [person(m.artist)]) if (p) tags.push('artist:' + p.toLowerCase());
+  for (const p of people(m.author)) tags.push('author:' + p.toLowerCase());
+  for (const p of people(m.artist)) tags.push('artist:' + p.toLowerCase());
   if (m.type) tags.push('type:' + String(m.type).toLowerCase());
   if (m.status) tags.push('status:' + String(m.status).toLowerCase());
   if (m.adultContent) tags.push('other:adult');
@@ -306,4 +329,4 @@ var extension = {
 };
 
 // For the offline tests.
-var baetoonInternals = { jsonAt, toItem, toChapters, onePerNumber, person };
+var baetoonInternals = { jsonAt, toItem, toChapters, onePerNumber, person, people };
