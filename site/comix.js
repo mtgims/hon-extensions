@@ -6,7 +6,7 @@
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 // comix.to now only sends people to these (its /user/domain-move page, December 2026).
 const MIRRORS = ['comix.ws', 'comix.li', 'comix.st'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
@@ -204,6 +204,15 @@ const FIND_KEY = `(() => {
   return null;
 })()`;
 
+// The site's script keeps the key on objects made with {"__proto__":null} inside its module,
+// out of FIND_KEY's sight from globalThis. Their names change with every build, so they're
+// found by that shape and handed to globalThis at the module's end.
+/** @param {string} code */
+function exposeHolders(code) {
+  const names = [...new Set([...code.matchAll(/([\w$]+)=\{"__proto__":null\}/g)].map((m) => m[1]))];
+  return names.length ? '\n;' + names.map((n, i) => 'globalThis.__honHolder' + i + '=' + n + ';').join('') : '';
+}
+
 /** @type {Promise<SiteKey> | null} */
 let reading = null;
 
@@ -247,7 +256,7 @@ async function readKey() {
     /** @type {{ kid: string, material: number[] } | null} */
     const got = await host.browser.run({
       url: home,
-      html: '<script type="module">' + code.replace(/<\/script/gi, '<\\/script') + '</script>',
+      html: '<script type="module">' + code.replace(/<\/script/gi, '<\\/script') + exposeHolders(code) + '</script>',
       expression: FIND_KEY,
       timeout: 20000,
     });
@@ -694,4 +703,4 @@ var extension = {
 };
 
 // For the offline tests: the signing and unmasking, without the site.
-var comixInternals = { compress, canonical, sign, unmask, words, base64url, ago, deduplicate, resolve, pathOf, utf8, siteKey, forgetKey };
+var comixInternals = { compress, canonical, sign, unmask, words, base64url, ago, deduplicate, resolve, pathOf, utf8, siteKey, forgetKey, exposeHolders };

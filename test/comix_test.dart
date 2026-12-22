@@ -53,6 +53,14 @@ void main() {
         'k1~qmxLcs2mbWz9Hu7G');
   });
 
+  test("the key's holders inside the site's module are handed to globalThis", () async {
+    // The start of the site's key script, and where it keeps the key.
+    const code = 'const vmww="undefined"!=typeof globalThis?globalThis:void 0,vmw7_32cc4e={"__proto__":null},'
+        '_\$26DE8C={"_\$43CdOH":void 0};var f={"kid":"2nx","material":e},{}=(vmw7_32cc4e.f=f,0);export{Q as i};';
+    expect(await run('exposeHolders', [code]), '\n;globalThis.__honHolder0=vmw7_32cc4e;');
+    expect(await run('exposeHolders', ['export{Q as i};']), '');
+  });
+
   test('answers are unmasked from their rotation and inflated', () async {
     final enc = base64.decode('EjTEIFfOprxUifYcH+oJBYdqjZw5xbCjO6VPt5M6Mw==').toList();
     expect(await run('unmask', [{'mask': material.sublist(64)}, enc]), '{"result":{"ok":"√ yes"}}');
