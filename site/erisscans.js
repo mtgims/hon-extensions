@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<KEYOAPP_REVISION>.<its own rev>.
-const KEYOAPP_REVISION = 0;
+const KEYOAPP_REVISION = 1;
 
 /**
  * @typedef {object} KeyoappSite
@@ -379,15 +379,20 @@ function keyoapp(c) {
         const r = await this.search(query({ feed: 'all' }), null);
         if (r.items.length < 3) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        // A new series can be listed before it has chapters: one of the first three must open.
+        for (const listed of r.items.slice(0, 3)) {
+          const item = await this.item(listed.id);
+          const free = (item.chapters || []).find((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+          if (!free) continue;
+          if (!(await this.pages({ id: item.id, chapter: free.id })).length) throw new Error('no pages');
+          return;
+        }
+        throw new Error('no free chapters');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.0.0", "fields": []}, extension: keyoapp };
+var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.1.0", "fields": []}, extension: keyoapp };
 
-;var extension = theme.extension({"id":"com.erisscans","name":"Eris Scans","site":"https://erisscans.com","languages":["en"],"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRmwCAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSKkAAAABgGNt2zHnWcPERpeTBVhVKqNL5V7LmCq2KmsDxjKmi23fgw8zS4iICZC1NHgcCh0FS+RZfIBzr8jR/o7nW4ul8RfC4XDYwk+9pOxHCNsNHrKlZQi7DZaU+eMVNr7T+vALA3RPJWJiNxFbcYWB9fF4AIY7AeLpSPkC8HsPaNrAATAspV4bYACcJ0mq/bQ43ypk1j34XFfLnrPyZ/tZSJdn4dDG2el6f46sAFZQOCCcAQAA0AkAnQEqFAAUAD5RJI9Fo6IhFAQAOAUEsgBOmUI4GFWEgeoDCitMv3kesS87VzAc69/VeQ75q/6PuAfxz+s+kd1EH6khtHBJbwUpghqt4sIg/vq355UAAP7zUuQQ+rKltTVfejYl8fwzfll9XUnS4KEAnabu5rpXDosg+gn3D38mbFcetPl1HwfIDbflEKGDXzopUn47YL2xZ9uNMyo/73vLSZDZ7z9iZk/61NNjAqigUPuEQy93S319qLZbRVBEYb47Af0mqNfiMVQ54eTEQHm2diPxEL7P5mKq1jvtANXfl9+3+SqVvMSsItVsDAAybI/zekJLU9LWB5oX6NRZH0t+ov4nP9ZK2S8gbtj7v/WWoidadm7dDtvefXqVKdKfuEZLqj3P+pWHPf04deg91bb3I4qYKVxy7wT5cotzbmoMl+Ks/gxor/spOe7Rovz7xaoVq6VFL+FMq/lkr7UK/Ji0zZablXDUCAwYA+Ek9yVwrNrvRkMqiSgjItvBMpJ/kxTUx5625esdXfr7LQTXF03mpDI66mZlDgAAAA==","version":"1.0.0"});
+;var extension = theme.extension({"id":"com.erisscans","name":"Eris Scans","site":"https://erisscans.com","languages":["en"],"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRmwCAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSKkAAAABgGNt2zHnWcPERpeTBVhVKqNL5V7LmCq2KmsDxjKmi23fgw8zS4iICZC1NHgcCh0FS+RZfIBzr8jR/o7nW4ul8RfC4XDYwk+9pOxHCNsNHrKlZQi7DZaU+eMVNr7T+vALA3RPJWJiNxFbcYWB9fF4AIY7AeLpSPkC8HsPaNrAATAspV4bYACcJ0mq/bQ43ypk1j34XFfLnrPyZ/tZSJdn4dDG2el6f46sAFZQOCCcAQAA0AkAnQEqFAAUAD5RJI9Fo6IhFAQAOAUEsgBOmUI4GFWEgeoDCitMv3kesS87VzAc69/VeQ75q/6PuAfxz+s+kd1EH6khtHBJbwUpghqt4sIg/vq355UAAP7zUuQQ+rKltTVfejYl8fwzfll9XUnS4KEAnabu5rpXDosg+gn3D38mbFcetPl1HwfIDbflEKGDXzopUn47YL2xZ9uNMyo/73vLSZDZ7z9iZk/61NNjAqigUPuEQy93S319qLZbRVBEYb47Af0mqNfiMVQ54eTEQHm2diPxEL7P5mKq1jvtANXfl9+3+SqVvMSsItVsDAAybI/zekJLU9LWB5oX6NRZH0t+ov4nP9ZK2S8gbtj7v/WWoidadm7dDtvefXqVKdKfuEZLqj3P+pWHPf04deg91bb3I4qYKVxy7wT5cotzbmoMl+Ks/gxor/spOe7Rovz7xaoVq6VFL+FMq/lkr7UK/Ji0zZablXDUCAwYA+Ek9yVwrNrvRkMqiSgjItvBMpJ/kxTUx5625esdXfr7LQTXF03mpDI66mZlDgAAAA==","version":"1.1.0"});

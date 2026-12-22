@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<KEYOAPP_REVISION>.<its own rev>.
-const KEYOAPP_REVISION = 0;
+const KEYOAPP_REVISION = 1;
 
 /**
  * @typedef {object} KeyoappSite
@@ -379,15 +379,20 @@ function keyoapp(c) {
         const r = await this.search(query({ feed: 'all' }), null);
         if (r.items.length < 3) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        // A new series can be listed before it has chapters: one of the first three must open.
+        for (const listed of r.items.slice(0, 3)) {
+          const item = await this.item(listed.id);
+          const free = (item.chapters || []).find((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+          if (!free) continue;
+          if (!(await this.pages({ id: item.id, chapter: free.id })).length) throw new Error('no pages');
+          return;
+        }
+        throw new Error('no free chapters');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.0.0", "fields": []}, extension: keyoapp };
+var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.1.0", "fields": []}, extension: keyoapp };
 
-;var extension = theme.extension({"id":"org.kewnscans","name":"Kewn Scans","site":"https://kewnscans.org","languages":["en"],"icon":"data:image/webp;base64,UklGRmICAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSOQAAAABkBxJsmo7c877X8zoEzPjiiUjvgmCNYMFDBYws3aMDrwzp0pw5UNETEBEqbH02J1fvX+/tn9hjEpElFoOfhVR/LA7aokSMy7YM5GeDU8NXHCcOEgfezxqHLEBCqik22P5B7sCyL/pi7nHbIIq+G+6/YapA4OQXvghoqCAkj7ooqjiP3bfp4qC8q/dd1/tqKiCkN69YsL/FJqnD9hUARQx3bjovX1AUUkfzox9tg4qgL27JmqcdJwgKNmcihqlnpBs2Xu21KkoEaXG5reiis9WRI2IKKOYu/3yo/fv7p/fMDNGJQJWUDggWAEAADAJAJ0BKhQAFAA+USSORaOiIRQEADgFBLYATplqmBvJfxV4YMbl5AGES/4D+AeoBqkHoAfpn6WnsbftV6SpM8BS11wKUM5ZU9qS+dM41lVA4ZgA9kJPaM/OEATfyoHsdCsezs0c4salH3Eq8uq48h6kwum/LbWTJUUyUyJmOvEmGQFiXEhw7416dnnouziOVI9AbGs//Q5Zwd1x+YW4VAxNmBibmq42//yazxq8f8Rd/ot6SNKjWNeTEf4VEvjP3Z5bOHRbZ9fUeBXWEWvs5kZO7+lWOWlQR8ej3Nol1+AAmw/3MmVG09UYZhmm+WSvQu982Vh/X9chopNef/xhB+EYLTS5ARgPPjFC2VrEH4cD9M47vudK4LD7pkxbMx0zxT71Xl3fx//5/yctfjvXd/2S/3fSIKg6a7uv3qQpJ+8J4dCuj9exPLW//lPoHytlNVWJohpUoAAA","version":"1.0.0"});
+;var extension = theme.extension({"id":"org.kewnscans","name":"Kewn Scans","site":"https://kewnscans.org","languages":["en"],"icon":"data:image/webp;base64,UklGRmICAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSOQAAAABkBxJsmo7c877X8zoEzPjiiUjvgmCNYMFDBYws3aMDrwzp0pw5UNETEBEqbH02J1fvX+/tn9hjEpElFoOfhVR/LA7aokSMy7YM5GeDU8NXHCcOEgfezxqHLEBCqik22P5B7sCyL/pi7nHbIIq+G+6/YapA4OQXvghoqCAkj7ooqjiP3bfp4qC8q/dd1/tqKiCkN69YsL/FJqnD9hUARQx3bjovX1AUUkfzox9tg4qgL27JmqcdJwgKNmcihqlnpBs2Xu21KkoEaXG5reiis9WRI2IKKOYu/3yo/fv7p/fMDNGJQJWUDggWAEAADAJAJ0BKhQAFAA+USSORaOiIRQEADgFBLYATplqmBvJfxV4YMbl5AGES/4D+AeoBqkHoAfpn6WnsbftV6SpM8BS11wKUM5ZU9qS+dM41lVA4ZgA9kJPaM/OEATfyoHsdCsezs0c4salH3Eq8uq48h6kwum/LbWTJUUyUyJmOvEmGQFiXEhw7416dnnouziOVI9AbGs//Q5Zwd1x+YW4VAxNmBibmq42//yazxq8f8Rd/ot6SNKjWNeTEf4VEvjP3Z5bOHRbZ9fUeBXWEWvs5kZO7+lWOWlQR8ej3Nol1+AAmw/3MmVG09UYZhmm+WSvQu982Vh/X9chopNef/xhB+EYLTS5ARgPPjFC2VrEH4cD9M47vudK4LD7pkxbMx0zxT71Xl3fx//5/yctfjvXd/2S/3fSIKg6a7uv3qQpJ+8J4dCuj9exPLW//lPoHytlNVWJohpUoAAA","version":"1.1.0"});

@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<KEYOAPP_REVISION>.<its own rev>.
-const KEYOAPP_REVISION = 0;
+const KEYOAPP_REVISION = 1;
 
 /**
  * @typedef {object} KeyoappSite
@@ -379,15 +379,20 @@ function keyoapp(c) {
         const r = await this.search(query({ feed: 'all' }), null);
         if (r.items.length < 3) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        // A new series can be listed before it has chapters: one of the first three must open.
+        for (const listed of r.items.slice(0, 3)) {
+          const item = await this.item(listed.id);
+          const free = (item.chapters || []).find((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+          if (!free) continue;
+          if (!(await this.pages({ id: item.id, chapter: free.id })).length) throw new Error('no pages');
+          return;
+        }
+        throw new Error('no free chapters');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.0.0", "fields": []}, extension: keyoapp };
+var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.1.0", "fields": []}, extension: keyoapp };
 
-;var extension = theme.extension({"id":"com.nyanukafe","name":"Nyanu Kafe","site":"https://nyanukafe.com","languages":["en"],"icon":"data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAQBQCdASoUABQAPlEkjkWjoiEUBAA4BQS2AF2XgTwD8gOQM0A4h0iCQeLSqe30AtIAAPxTCMqfOGs/rD/s1e7WMTzGf/g1grqI5xX/gughG11WNw8pX86LUbVpl3qgGgmLDn0Q/pg6PepHeGKHu3fL6SR4Z+3KLOR/s5B2QI+g26URX9yRkzJ3+YHbd6TSSYl5//ql/2l+v4rlc0Qy97hpeGax4eXmIoeulLfn3y937mUDUtpl/brr9mt1ec4DO9IGyHgAAAA=","version":"1.0.0"});
+;var extension = theme.extension({"id":"com.nyanukafe","name":"Nyanu Kafe","site":"https://nyanukafe.com","languages":["en"],"icon":"data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAQBQCdASoUABQAPlEkjkWjoiEUBAA4BQS2AF2XgTwD8gOQM0A4h0iCQeLSqe30AtIAAPxTCMqfOGs/rD/s1e7WMTzGf/g1grqI5xX/gughG11WNw8pX86LUbVpl3qgGgmLDn0Q/pg6PepHeGKHu3fL6SR4Z+3KLOR/s5B2QI+g26URX9yRkzJ3+YHbd6TSSYl5//ql/2l+v4rlc0Qy97hpeGax4eXmIoeulLfn3y937mUDUtpl/brr9mt1ec4DO9IGyHgAAAA=","version":"1.1.0"});
