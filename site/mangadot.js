@@ -2,7 +2,7 @@
 // MangaDot (mangadot.net), through the JSON API its own pages use. Every request, page images
 // included, passes Cloudflare's browser check first; Hon shows it when the site asks.
 
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const SITE = 'https://mangadot.net';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const STATUSES = ['Ongoing', 'Completed', 'Hiatus', 'Cancelled'];
@@ -247,7 +247,7 @@ async function signedGet(path, id, type) {
   const time = String(Math.floor(Date.now() / 1000));
   return host.fetch(SITE + path, {
     headers: {
-      Accept: 'application/json', 'X-Page-Token': t.page_token, 'X-Nonce': nonce, 'X-Timestamp': time,
+      Accept: 'application/json', Referer: SITE + '/', 'X-Page-Token': t.page_token, 'X-Nonce': nonce, 'X-Timestamp': time,
       'X-Signature': await signature(t.signing_key, nonce, time, path),
     },
   });
@@ -419,7 +419,8 @@ var extension = {
     if (!m) throw host.error('site', 'Pick a chapter of this series.');
     const type = m[1] === 'u' ? 'upload' : 'chapter';
     const path = (type === 'upload' ? '/api/uploads/' : '/api/chapters/') + m[2] + '/images';
-    let r = await host.fetch(SITE + path, { headers: { Accept: 'application/json' } });
+    // Cloudflare refuses page lists asked for without a Referer.
+    let r = await host.fetch(SITE + path, { headers: { Accept: 'application/json', Referer: SITE + '/' } });
     if (r.status === 403) r = (await signedGet(path, m[2], type)) || r;
     const j = await checked(r);
     const images = j.images || [];

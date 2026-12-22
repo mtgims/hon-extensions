@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<THEMESIA_REVISION>.<its own rev>.
-const THEMESIA_REVISION = 1;
+const THEMESIA_REVISION = 2;
 
 /**
  * @typedef {object} ThemesiaSite
@@ -98,13 +98,14 @@ function mangathemesia(c) {
     if (genres.length) p['genre[]'] = genres;
     const r = await get(SITE + '/' + PATH + '/', { query: p });
     const rows = await r.select('.utao .uta .imgu, .listupd .bs .bsx, .listo .bs .bsx', {
-      href: 'a@href', title: 'a@title', name: '.tt', ...imgFields('img'),
+      href: 'a@href', title: 'a@title', name: '.tt', novel: '.novelabel', ...imgFields('img'),
     });
     /** @type {Map<string, Hon.Item>} */
     const seen = new Map();
     for (const row of rows) {
       const id = idOf(row.href);
-      if (!id || seen.has(id)) continue;
+      // Novels are text, not pictures.
+      if (!id || seen.has(id) || row.novel) continue;
       const thumb = bestImage(row, SITE + '/');
       seen.set(id, {
         id, title: clean(row.title || row.name), url: seriesUrl(id), kind: 'series',
@@ -112,7 +113,7 @@ function mangathemesia(c) {
       });
     }
     const more = (await r.select('div.pagination .next, div.hpage .r')).length > 0;
-    return { items: [...seen.values()], next: more && seen.size ? page + 1 : null };
+    return { items: [...seen.values()], next: more && rows.length ? page + 1 : null };
   }
 
   /** @param {string} html */
@@ -205,6 +206,7 @@ function mangathemesia(c) {
       };
       const author = fact(/^(?:author|autor)/), artist = fact(/^(?:artist|artista)/);
       const type = fact(/^(?:type|tipo)/), status = fact(/^(?:status|estado)/);
+      if (/^novela?$/i.test(type)) throw host.error('site', 'This is a novel: Hon reads pictures only.');
       for (const a of author.split(/\s*,\s*/).filter(Boolean)) tags.push('author:' + tagName(a));
       for (const a of artist.split(/\s*,\s*/).filter(Boolean)) tags.push('artist:' + tagName(a));
       if (type) tags.push('type:' + tagName(type));
