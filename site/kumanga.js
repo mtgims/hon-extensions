@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const SITE = 'https://www.kumanga.com';
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
@@ -146,8 +146,9 @@ var extension = {
       categories: genres.length ? genres.join('-') : null,
       page,
     });
-    // The card's heading is cut short; the cover's alt has the whole title.
-    const rows = await r.select('li.kk_s_li', { href: 'a.kk_s_link@href', alt: 'img.kk_s_img@alt', title: '.kk_s_title', img: 'img.kk_s_img@src' });
+    // The card's heading is cut short; the cover's alt has the whole title. The site renames
+    // its classes now and then (kk_s_li became kk_s_eli), so the cards are found by their links.
+    const rows = await r.select('li[class^="kk_s_"]', { href: 'a[href*="/manga/"]@href', alt: 'img@alt', title: 'h3', img: 'img@src' });
     /** @type {Hon.Item[]} */
     const items = rows.flatMap((row) => {
       const id = idOf(row.href);
@@ -173,7 +174,8 @@ var extension = {
     const tags = d.genres.map((g) => 'tag:' + tagName(g));
     if (fact('Tipo')) tags.push('type:' + tagName(fact('Tipo')));
     if (fact('Estado')) tags.push('status:' + tagName(fact('Estado')));
-    const rows = await r.select('a.media-chapter__link', { href: '@href', name: '.media-chapter__name strong', line: '.media-chapter__name' });
+    // By the link, not its class (media-chapter__link became media-chapter__elink).
+    const rows = await r.select('.media-chapter a[href*="/capitulo/"]', { href: '@href', name: '.media-chapter__name strong', line: '.media-chapter__name' });
     /** @type {Map<string, Hon.Chapter>} */
     const chapters = new Map();
     for (const row of rows) {

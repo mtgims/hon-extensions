@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGAHUB_REVISION>.<its own rev>.
-const MANGAHUB_REVISION = 1;
+const MANGAHUB_REVISION = 2;
 
 /**
  * @typedef {object} MangaHubSite
@@ -207,7 +207,8 @@ function mangahub(c) {
   async function gql(q, refresh, timeout) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const key = await accessKey(attempt === 2);
-      const r = await host.fetch(SITE + '/graphql', { method: 'POST', json: { query: q }, timeout, headers: { ...REF, Accept: 'application/json', 'x-mhub-access': key } });
+      // The API refuses a query without the site as its Origin (403 from the server itself).
+      const r = await host.fetch(SITE + '/graphql', { method: 'POST', json: { query: q }, timeout, headers: { ...REF, Origin: SITE, Accept: 'application/json', 'x-mhub-access': key } });
       if (r.status === 429) throw host.error('limit', c.name + ' asks to slow down. Try again in a minute.');
       if (!r.ok) throw host.error('site', c.name + ' answered ' + r.status + '.');
       const d = await r.json();
@@ -368,6 +369,6 @@ function mangahub(c) {
   };
 }
 
-var theme = { manifest: {"id": "mangahub", "name": "MangaHub", "version": "1.1.0", "fields": [{"key": "source", "type": "text", "label": "Catalogue code", "default": "m01"}]}, extension: mangahub };
+var theme = { manifest: {"id": "mangahub", "name": "MangaHub", "version": "1.2.0", "fields": [{"key": "source", "type": "text", "label": "Catalogue code", "default": "m01"}]}, extension: mangahub };
 
-;var extension = theme.extension({"id":"co.1manga","name":"1Manga.co","site":"https://1manga.co","source":"mn03","languages":["en"],"icon":"data:image/webp;base64,UklGRqwEAABXRUJQVlA4IKAEAABwGQCdASpgAGAAPlEejUQjoaEYCHcYOAUEtABjtRxujzt/M8U/xj4q5K5BXZ7OM8wbnFeYD+Tej56UP8J6hf9Z/3fWM+hX0tX7dYThvH16nSk0uWTpWWh0pJmP322XuXJRD5ni1svTs9zhEUlthiFdkMddOiVAjYIZmQSxewU/GPsfvxgVStaaqcqLE0stUtPJp5yG70rTGT4XLYssGxNZVZckQAudjN8Y7N21d+s1zKS1bHM/6o055PREP+TrZnD71LoCKao8hwOuD0ZjGB+rRQufgAD+/hSg69KwKKKCRfBRfdCWuQoMK0IJANZ9LpMfiG64OnlNZj9awfjJI2XBXwfbm3/8+u4aWETa3eviAPaX8Bzi0OVkb5VtZkfyjPwyCLN7KJ/gUHIKKEAQVmGre7Q2yiNla3NEaqpeREc0xtzUpMLtZfYOHomM8/r1J0Z0dSsLGTUIWKzmH+h9DHafiEAQn0NKrEBkT1T/Yng85NLdnbZWT4Nqndrr8U67/PbReJiduzWFq7eLK7ebjq0Te6bUBnCkaqtI22L6KO+lKHsNs/PSus8cHSVWvUZSPShS8PhHzvSQtaJIEiterHgj+45ouOr01IeSGe0lVBjUtM3fmMcf9NgFCQe1rvPGbTwaQqFHLcIBaCvDeBhW1qB1x9VNAYLhH6yAE0fioDBLBNMuqy0bie0swLbZb8rLRSmWL9qH8aEw5My9cZg2hYUQuI5v0Gme0XLeTqwIDOH9LEDdNPAkjPsCHmwDwYsrngGdKnm4KSr2LqSiIMdcngIQqE01ytjVPxxfYMEceD34hhiK1LtT4bCGYC9cGCdoz9PPytp6xZkrYsfuknU+gvdMCWBCmShlZLK1Z2KOHEjOcoIbRaYF2WM8JdfYLbj/4OZR4n+r2Pgm62Ra559cbzvmMSn14ZKOYXKc3tMJuGhDsGS/41WCeAA/RsxZDzZ/xKViQWXj7R9VVJiy5KpJ4GiOayFnPSh0IUb9iFTKId17RbRgTl7bE72oDWBKSiw+IMqNfDwB1TkE7b6khJaMvRK8edPhhl3sK0fTQKxLEW+Oc8Xz4WJkv9NvO5sVWxay+GywgdN4VC2hoVG1kUspozG6Suedt8XQhZ4SsSSdmwXqr7qUe/x/NF8/8BisAF3sQdmKsHpVeBbMzRnuxr4pJvYIHzs8eal/d42uBI8Ce9llVf9crRunpa6UdaR0+Iee/TBQ0hUPnaQw9TJghQho1qZeJn52CE//cAiZwZZ0rPDWZT5fpEi7TFGotksyPkbkCyMcW9dMQmEhCevG3yvTfR8H/c5/jeo2YQhkb7NaKFKmiWOTBYpOutSr5OLtx1Vh7Byv7SHPlAwsGeDPtGYX+JwJVfxgbjYrJ2GAjlbtgh4edaY6fenpcDygBnaB2fyJt8oKpJS5j0NSaoLkcI69vJAYeQ584Cej0EkREbj2ObWc6k9CIIk0ph49IX+2iqyyO2ZphUaG6Y+wttWB2a4Z2936rqmma5MqlbFJvah77yx66bmszVAPBSsT0YJpTlW3T2CRHwKs1Cz32Bn+FYprQgJ2tNNnrw3yO2mjHstAAAAAAA==","version":"1.1.0"});
+;var extension = theme.extension({"id":"co.1manga","name":"1Manga.co","site":"https://1manga.co","source":"mn03","languages":["en"],"icon":"data:image/webp;base64,UklGRqwEAABXRUJQVlA4IKAEAABwGQCdASpgAGAAPlEejUQjoaEYCHcYOAUEtABjtRxujzt/M8U/xj4q5K5BXZ7OM8wbnFeYD+Tej56UP8J6hf9Z/3fWM+hX0tX7dYThvH16nSk0uWTpWWh0pJmP322XuXJRD5ni1svTs9zhEUlthiFdkMddOiVAjYIZmQSxewU/GPsfvxgVStaaqcqLE0stUtPJp5yG70rTGT4XLYssGxNZVZckQAudjN8Y7N21d+s1zKS1bHM/6o055PREP+TrZnD71LoCKao8hwOuD0ZjGB+rRQufgAD+/hSg69KwKKKCRfBRfdCWuQoMK0IJANZ9LpMfiG64OnlNZj9awfjJI2XBXwfbm3/8+u4aWETa3eviAPaX8Bzi0OVkb5VtZkfyjPwyCLN7KJ/gUHIKKEAQVmGre7Q2yiNla3NEaqpeREc0xtzUpMLtZfYOHomM8/r1J0Z0dSsLGTUIWKzmH+h9DHafiEAQn0NKrEBkT1T/Yng85NLdnbZWT4Nqndrr8U67/PbReJiduzWFq7eLK7ebjq0Te6bUBnCkaqtI22L6KO+lKHsNs/PSus8cHSVWvUZSPShS8PhHzvSQtaJIEiterHgj+45ouOr01IeSGe0lVBjUtM3fmMcf9NgFCQe1rvPGbTwaQqFHLcIBaCvDeBhW1qB1x9VNAYLhH6yAE0fioDBLBNMuqy0bie0swLbZb8rLRSmWL9qH8aEw5My9cZg2hYUQuI5v0Gme0XLeTqwIDOH9LEDdNPAkjPsCHmwDwYsrngGdKnm4KSr2LqSiIMdcngIQqE01ytjVPxxfYMEceD34hhiK1LtT4bCGYC9cGCdoz9PPytp6xZkrYsfuknU+gvdMCWBCmShlZLK1Z2KOHEjOcoIbRaYF2WM8JdfYLbj/4OZR4n+r2Pgm62Ra559cbzvmMSn14ZKOYXKc3tMJuGhDsGS/41WCeAA/RsxZDzZ/xKViQWXj7R9VVJiy5KpJ4GiOayFnPSh0IUb9iFTKId17RbRgTl7bE72oDWBKSiw+IMqNfDwB1TkE7b6khJaMvRK8edPhhl3sK0fTQKxLEW+Oc8Xz4WJkv9NvO5sVWxay+GywgdN4VC2hoVG1kUspozG6Suedt8XQhZ4SsSSdmwXqr7qUe/x/NF8/8BisAF3sQdmKsHpVeBbMzRnuxr4pJvYIHzs8eal/d42uBI8Ce9llVf9crRunpa6UdaR0+Iee/TBQ0hUPnaQw9TJghQho1qZeJn52CE//cAiZwZZ0rPDWZT5fpEi7TFGotksyPkbkCyMcW9dMQmEhCevG3yvTfR8H/c5/jeo2YQhkb7NaKFKmiWOTBYpOutSr5OLtx1Vh7Byv7SHPlAwsGeDPtGYX+JwJVfxgbjYrJ2GAjlbtgh4edaY6fenpcDygBnaB2fyJt8oKpJS5j0NSaoLkcI69vJAYeQ584Cej0EkREbj2ObWc6k9CIIk0ph49IX+2iqyyO2ZphUaG6Y+wttWB2a4Z2936rqmma5MqlbFJvah77yx66bmszVAPBSsT0YJpTlW3T2CRHwKs1Cz32Bn+FYprQgJ2tNNnrw3yO2mjHstAAAAAAA==","version":"1.2.0"});

@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGAHUB_REVISION>.<its own rev>.
-const MANGAHUB_REVISION = 1;
+const MANGAHUB_REVISION = 2;
 
 /**
  * @typedef {object} MangaHubSite
@@ -207,7 +207,8 @@ function mangahub(c) {
   async function gql(q, refresh, timeout) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const key = await accessKey(attempt === 2);
-      const r = await host.fetch(SITE + '/graphql', { method: 'POST', json: { query: q }, timeout, headers: { ...REF, Accept: 'application/json', 'x-mhub-access': key } });
+      // The API refuses a query without the site as its Origin (403 from the server itself).
+      const r = await host.fetch(SITE + '/graphql', { method: 'POST', json: { query: q }, timeout, headers: { ...REF, Origin: SITE, Accept: 'application/json', 'x-mhub-access': key } });
       if (r.status === 429) throw host.error('limit', c.name + ' asks to slow down. Try again in a minute.');
       if (!r.ok) throw host.error('site', c.name + ' answered ' + r.status + '.');
       const d = await r.json();
@@ -368,6 +369,6 @@ function mangahub(c) {
   };
 }
 
-var theme = { manifest: {"id": "mangahub", "name": "MangaHub", "version": "1.1.0", "fields": [{"key": "source", "type": "text", "label": "Catalogue code", "default": "m01"}]}, extension: mangahub };
+var theme = { manifest: {"id": "mangahub", "name": "MangaHub", "version": "1.2.0", "fields": [{"key": "source", "type": "text", "label": "Catalogue code", "default": "m01"}]}, extension: mangahub };
 
-;var extension = theme.extension({"id":"info.onemanga","name":"OneManga.info","site":"https://onemanga.info","source":"mn02","languages":["en"],"icon":"data:image/webp;base64,UklGRroDAABXRUJQVlA4IK4DAABwFgCdASpgAGAAPkkejEQioaGaPeWIKASEsgBl7wXuryf/EcqHuvIXesc3eQX9FvcPtnPMf+0/rcejf/TelB1MX6zcEOv25s8ubS30fu3DvROWf24aBdnKu1QnRQrZW0GJ6p/80ndwv8YfF2yTIG+WNSDJ6F4FjXOY2A0pMEwQXQpHX1lURgv2TdxW4kPH12nULyqHFvF61p76UD2i5prtS/nw+9hW6xsIvguLy+fA4+sWrh1Km4hmUxuYYAD+/lXS32BbjKlf9n2EbcDdDEhn0UnAW1AVAB/7H/kcM+BRGK8GNBOOr2Esqm65GcIjVpGTXUbB0V0+JudXPhcB0weDf0G8okeGWzzZaEKodjRTbPYU7sdvjA0KvG6qG4Zfc0FY8f1hCYgNqq+kUYV3vyKDW7eD2S5hBm1HrsR7jbglYSyADgpquEm/Gx9CKVqzZ1BQkbdRvN5SDDrOjugTILNPY3ePF/B1HxU2ggeUL1w+dOFfNXmp66RBhHDYiHN9D1QSTFELqwk+1eFJpcalcY2wBaG91Zmd9VuSGf4eruxHC49W3xU0GJNu2Tt4lvSye8CzW//23vu1mcnzoereE3JDjB57W+74/46R16rRtdAQi5DFnYyXN7n9EQjdpVWyD91UwoFwid5qg8GObZwMXHQLh/nP12QFffZ9xM8CbqSDHDDYdIVBw6q/WZJ8UPcpB/kC1jroWfqhl+5/rQGW4xHrMjjrxv9GSNog7tWiza/77NUOlAfZux9MnRxyQ1VyPmlFOxQ/MijtZyHa/eQer1ufdAim1ncBDs9FZPS6wAin7//ZbavjiU/3G8DfJsuTaozvlSHYDx2bYv7BAyA0xvpNaG/Tz7S++nGyvIykWW8a0t4VMMQBFkpVl5u/g3IpvVMy2m+XwkCosvSTbJaP493rWxhdS37g7UG6E8wCSC88FYhkgC8gIqy/TdHJfz4wTfgHR9FJwdKAU0teUBq1d231FnWQBgqVgszSIwCniGTaAJVca4rxOMWTniheFmsJ/uIXKpcymUjZc19FoFPdY75Zok3LUCu6JsDmE5PG+nPRb0MloNOQwEWB+BTBLiydaI3TrCi/ykEymP0OcNQIK5pe1kPtwiyWLSQ6Zi5RkMgpjMMpsAxV1uLvcdk6zOxFEWjZa5TCiFIDRjxZV20b73zyjwxn6BZbUsh1tOv2x+pA6Ou3lwUHFIBhjRYbe/AHQpz3uEUTQWZViWKNH35PHPpo/qKK4PGUR46xyuAAAAA=","version":"1.1.0"});
+;var extension = theme.extension({"id":"info.onemanga","name":"OneManga.info","site":"https://onemanga.info","source":"mn02","languages":["en"],"icon":"data:image/webp;base64,UklGRroDAABXRUJQVlA4IK4DAABwFgCdASpgAGAAPkkejEQioaGaPeWIKASEsgBl7wXuryf/EcqHuvIXesc3eQX9FvcPtnPMf+0/rcejf/TelB1MX6zcEOv25s8ubS30fu3DvROWf24aBdnKu1QnRQrZW0GJ6p/80ndwv8YfF2yTIG+WNSDJ6F4FjXOY2A0pMEwQXQpHX1lURgv2TdxW4kPH12nULyqHFvF61p76UD2i5prtS/nw+9hW6xsIvguLy+fA4+sWrh1Km4hmUxuYYAD+/lXS32BbjKlf9n2EbcDdDEhn0UnAW1AVAB/7H/kcM+BRGK8GNBOOr2Esqm65GcIjVpGTXUbB0V0+JudXPhcB0weDf0G8okeGWzzZaEKodjRTbPYU7sdvjA0KvG6qG4Zfc0FY8f1hCYgNqq+kUYV3vyKDW7eD2S5hBm1HrsR7jbglYSyADgpquEm/Gx9CKVqzZ1BQkbdRvN5SDDrOjugTILNPY3ePF/B1HxU2ggeUL1w+dOFfNXmp66RBhHDYiHN9D1QSTFELqwk+1eFJpcalcY2wBaG91Zmd9VuSGf4eruxHC49W3xU0GJNu2Tt4lvSye8CzW//23vu1mcnzoereE3JDjB57W+74/46R16rRtdAQi5DFnYyXN7n9EQjdpVWyD91UwoFwid5qg8GObZwMXHQLh/nP12QFffZ9xM8CbqSDHDDYdIVBw6q/WZJ8UPcpB/kC1jroWfqhl+5/rQGW4xHrMjjrxv9GSNog7tWiza/77NUOlAfZux9MnRxyQ1VyPmlFOxQ/MijtZyHa/eQer1ufdAim1ncBDs9FZPS6wAin7//ZbavjiU/3G8DfJsuTaozvlSHYDx2bYv7BAyA0xvpNaG/Tz7S++nGyvIykWW8a0t4VMMQBFkpVl5u/g3IpvVMy2m+XwkCosvSTbJaP493rWxhdS37g7UG6E8wCSC88FYhkgC8gIqy/TdHJfz4wTfgHR9FJwdKAU0teUBq1d231FnWQBgqVgszSIwCniGTaAJVca4rxOMWTniheFmsJ/uIXKpcymUjZc19FoFPdY75Zok3LUCu6JsDmE5PG+nPRb0MloNOQwEWB+BTBLiydaI3TrCi/ykEymP0OcNQIK5pe1kPtwiyWLSQ6Zi5RkMgpjMMpsAxV1uLvcdk6zOxFEWjZa5TCiFIDRjxZV20b73zyjwxn6BZbUsh1tOv2x+pA6Ou3lwUHFIBhjRYbe/AHQpz3uEUTQWZViWKNH35PHPpo/qKK4PGUR46xyuAAAAA=","version":"1.2.0"});

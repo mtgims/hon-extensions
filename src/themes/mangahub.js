@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGAHUB_REVISION>.<its own rev>.
-const MANGAHUB_REVISION = 1;
+const MANGAHUB_REVISION = 2;
 
 /**
  * @typedef {object} MangaHubSite
@@ -43,7 +43,8 @@ function mangahub(c) {
   async function gql(q, refresh, timeout) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const key = await accessKey(attempt === 2);
-      const r = await host.fetch(SITE + '/graphql', { method: 'POST', json: { query: q }, timeout, headers: { ...REF, Accept: 'application/json', 'x-mhub-access': key } });
+      // The API refuses a query without the site as its Origin (403 from the server itself).
+      const r = await host.fetch(SITE + '/graphql', { method: 'POST', json: { query: q }, timeout, headers: { ...REF, Origin: SITE, Accept: 'application/json', 'x-mhub-access': key } });
       if (r.status === 429) throw host.error('limit', c.name + ' asks to slow down. Try again in a minute.');
       if (!r.ok) throw host.error('site', c.name + ' answered ' + r.status + '.');
       const d = await r.json();
