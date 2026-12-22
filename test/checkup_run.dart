@@ -95,7 +95,7 @@ class _Worker {
       // What the device's browser did, as it did it then.
       final t = tape;
       hon.extensions.browserCheck = (name, url, cookies, {required show, Object? onScreen}) async => t.checkFor(url.host);
-      hon.extensions.browserRun = (r, cookie) async {
+      hon.extensions.browserRun = (r, cookie, owner) async {
         final got = t.runFor(r.url, r.expression);
         if (got == null) throw StateError('No hidden page recorded for ${r.url}');
         return got.result;

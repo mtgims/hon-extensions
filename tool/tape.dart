@@ -122,7 +122,7 @@ class TapeProxy {
   /// Null when openssl isn't there.
   static Future<TapeProxy?> start({required bool recording}) async {
     final d = await Directory.systemTemp.createTemp('hon-tape');
-    final ok = await _openssl(d, ['req', '-x509', ..._ec, '-extensions', 'ca', '-days', '2', '-subj', '/CN=Hon tape CA', '-keyout', 'ca.key', '-out', 'ca.pem'],
+    final ok = await _dated(d, ['req', '-x509', ..._ec, '-extensions', 'ca', '-subj', '/CN=Hon tape CA', '-keyout', 'ca.key', '-out', 'ca.pem'],
         config: true);
     if (!ok) {
       await d.delete(recursive: true);
@@ -211,8 +211,8 @@ class TapeProxy {
           await File('${_certs.path}/$name.ext').writeAsString(
               'basicConstraints = critical,CA:FALSE\nkeyUsage = critical,digitalSignature\nextendedKeyUsage = serverAuth\n'
               'subjectAltName = ${ip ? 'IP' : 'DNS'}:$cn\n').then((_) => true) &&
-          await _openssl(_certs, ['x509', '-req', '-in', '$name.csr', '-CA', 'ca.pem', '-CAkey', 'ca.key', '-set_serial', '$_serial',
-            '-days', '2', '-extfile', '$name.ext', '-out', '$name.pem']);
+          await _dated(_certs, ['x509', '-req', '-in', '$name.csr', '-CA', 'ca.pem', '-CAkey', 'ca.key', '-set_serial', '$_serial',
+            '-extfile', '$name.ext', '-out', '$name.pem']);
       if (!ok) throw StateError('openssl could not make a certificate for $cn');
       s = await HttpServer.bindSecure(InternetAddress.loopbackIPv4, 0, SecurityContext()
         ..useCertificateChain('${_certs.path}/$name.pem')
@@ -338,6 +338,17 @@ class TapeProxy {
   static const _ec = ['-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes'];
 
   // The CA's extensions come from a config of our own, so no openssl version adds its defaults.
+  // Valid from a day back: a certificate that starts at this PC's "now" is refused as not yet
+  // valid by a phone whose clock runs even a little behind. OpenSSL before 3.4 has no
+  // -not_before, and gets the plain two days.
+  static Future<bool> _dated(Directory d, List<String> args, {bool config = false}) async {
+    final now = DateTime.now().toUtc();
+    String at(DateTime t) => '${t.toIso8601String().replaceAll(RegExp(r'[-:T]|\..*'), '')}Z';
+    return await _openssl(d, [...args, '-not_before', at(now.subtract(const Duration(days: 1))), '-not_after', at(now.add(const Duration(days: 2)))],
+            config: config) ||
+        await _openssl(d, [...args, '-days', '2'], config: config);
+  }
+
   static Future<bool> _openssl(Directory d, List<String> args, {bool config = false}) async {
     if (config) {
       await File('${d.path}/ca.cnf').writeAsString('[req]\ndistinguished_name = dn\n[dn]\n[ca]\n'

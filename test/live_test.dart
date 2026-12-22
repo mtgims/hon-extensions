@@ -248,7 +248,7 @@ void main() {
   group('Comix', skip: !live ? true : (chromium() == null ? 'needs Chromium for its key page' : false), () {
     late ExtensionSource s;
     setUpAll(() async {
-      hon.extensions.browserRun = (run, _) => chromiumRun(run);
+      hon.extensions.browserRun = (run, _, _) => chromiumRun(run);
       // Comix may show a Turnstile check; HON_CHECK=1 opens it in a window for you to pass.
       if (Platform.environment['HON_CHECK'] == '1') hon.extensions.browserCheck = (_, url, names, {required show, Object? onScreen}) => chromiumCheck(url, names);
       s = await install('comix.js');
@@ -646,7 +646,7 @@ void main() {
   group('MangaFire', skip: !live ? true : (chromium() == null ? 'needs Chromium for its key page' : false), () {
     late ExtensionSource s;
     setUpAll(() async {
-      hon.extensions.browserRun = (run, _) => chromiumRun(run);
+      hon.extensions.browserRun = (run, _, _) => chromiumRun(run);
       s = await install('mangafire.js');
       if (mangafirePass != null && cfAgent != null) {
         s.ext.addCookies('https://mangafire.to/', [{'name': 'cf_clearance', 'value': mangafirePass, 'domain': 'mangafire.to', 'secure': true}]);

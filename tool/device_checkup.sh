@@ -110,7 +110,13 @@ printf '%s' "$request" >build/checkup-request.json
 rm -f build/checkup-request.json
 # Hon keeps itself running for the checkup (a foreground service, as for downloads), so the
 # screen may go off.
-"${adb[@]}" shell am start -n "$pkg/io.reader.hon.MainActivity" --ez checkup true >/dev/null
+"${adb[@]}" shell am start -W -n "$pkg/io.reader.hon.MainActivity" --ez checkup true >/dev/null
+# am start can return before the process shows in pidof (a freshly installed Hon most of all),
+# and checkup_wait would take that for Hon having quit.
+for _ in $(seq 60); do
+  [[ $("${adb[@]}" shell "pidof $pkg >/dev/null && echo up" 2>/dev/null | tr -d '\r') == up ]] && break
+  sleep 0.5
+done
 
 read_file() { "${adb[@]}" exec-out cat "$dir/$1" 2>/dev/null; }
 # Only a clear answer that it's gone counts: a phone that doesn't answer adb is not Hon quitting.
