@@ -1,11 +1,11 @@
 // @ts-check
-// Ritto (ritto.cc), a Next.js site: the catalogue's cards are HTML; a series' chapters and a
-// chapter's pages are in the page's flight data (self.__next_f). Built with what Keiyoushi's Ritto
-// extension for Mihon (src/es/ritto) learned about the site.
+// Ritto (ritto.cc), a Next.js site: the catalogue, a series' chapters and a chapter's pages are
+// in the page's flight data (self.__next_f). Built with what Keiyoushi's Ritto extension for
+// Mihon (src/es/ritto) learned about the site.
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<RITTO_REVISION>.<its own rev>.
-const RITTO_REVISION = 0;
+const RITTO_REVISION = 1;
 
 /**
  * @typedef {object} RittoSite
@@ -75,11 +75,11 @@ function ritto(c) {
     const t = flight(await (await get(SITE + '/catalogo')).text());
     /** @type {Array<{ ns: string, slug: string, name: string }>} */
     const out = [];
-    // Cards also carry "generos" (plain names); the filter's list is the one of objects.
+    // Each title carries "generos" too; the filters' lists come after the titles.
+    const lists = t.slice(Math.max(0, t.indexOf('"porTanda":')));
     for (const [key, ns] of [['generos', 'genre'], ['categorias', 'category'], ['etiquetas', 'label']]) {
-      const at = t.indexOf('"' + key + '":[{');
       /** @type {any} */
-      const list = at >= 0 ? jsonAt(t.slice(at), key) : undefined;
+      const list = jsonAt(lists, key);
       for (const o of Array.isArray(list) ? list : []) if (o?.slug && o.slug !== 'novela-original') out.push({ ns, slug: String(o.slug), name: clean(o.nombre) });
     }
     if (out.length) await host.cache.set('options', /** @type {any} */ (out), 86400);
@@ -147,19 +147,21 @@ function ritto(c) {
         if (!o) throw host.error('site', c.name + ' has no ' + ns + ' "' + name + '".');
         p[PARAM[ns]] = o.slug;
       }
-      const r = await get(SITE + '/catalogo', p);
-      const html = await r.text();
-      const rows = await r.select('div.ot', { href: 'a.ot__titulo@href', title: 'a.ot__titulo', src: 'img@src', kind: '.ot__etq .etiqueta' });
+      const t = flight(await (await get(SITE + '/catalogo', p)).text());
+      /** @type {any[] | undefined} */
+      const all = jsonAt(t, 'obras');
+      const count = /"total":(\d+),"porTanda":(\d+)/.exec(t);
+      if (!all || !count) throw host.error('site', c.name + ' changed how it lists its titles.');
+      // Page 3 holds pages 1 and 2 as well.
+      const total = Number(count[1]), size = Number(count[2]);
+      const rows = all.slice((page - 1) * size, page * size);
       /** @type {Hon.Item[]} */
       const items = [];
       for (const row of rows) {
         const id = /\/obra\/([^/?#]+)/.exec(String(row.href || ''))?.[1];
-        if (id && clean(row.kind) !== 'Novela') items.push({ id, title: clean(row.title), url: seriesUrl(id), kind: 'series', thumb: thumb(row.src) });
+        if (id && row.tipo !== 'NOVELA') items.push({ id, title: clean(row.titulo), url: seriesUrl(id), kind: 'series', thumb: thumb(row.portada) });
       }
-      /** @type {any} */
-      const pag = /"pagina":(\d+),"totalPaginas":(\d+)/.exec(flight(html));
-      const more = pag ? Number(pag[1]) < Number(pag[2]) : rows.length >= 20;
-      return { items, next: more && rows.length ? page + 1 : null };
+      return { items, next: rows.length && page * size < total ? page + 1 : null };
     },
 
     async item(id) {
@@ -167,23 +169,26 @@ function ritto(c) {
       const r = await get(url);
       const html = await r.text();
       const t = flight(html);
-      const [m] = await r.select('html', { title: 'meta[property="og:title"]@content', desc: '.sinopsis__texto', og: 'meta[property="og:description"]@content' });
-      const head = /"className":"obra-head__titulo","children":("(?:[^"\\]|\\.)*")/.exec(t)?.[1];
-      const title = clean(head ? JSON.parse(head) : m?.title);
+      const [m] = await r.select('html', {
+        title: '.v-fi-t h1', ogTitle: 'meta[property="og:title"]@content', facts: '.v-fi-t > p', by: '.v-fi-aut', alt: '.v-fi-aut .v-solo-e',
+        cover: '.v-fi-d img@src', desc: '.v-sino', og: 'meta[property="og:description"]@content',
+      });
+      const title = clean(m?.title || m?.ogTitle);
       if (!title) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
-      /** @type {Record<string, string>} */
-      const info = {};
-      for (const f of t.matchAll(/"dt",null,\{"children":"([^"]+)"\}\],\["\$","dd",null,\{"children":\[?"((?:[^"\\]|\\.)*)"/g)) if (!f[2].startsWith('$')) info[f[1]] = f[2];
+      // "Manga · En emisión · 2014"
+      const [type, state] = clean(m?.facts).split(' · ');
       const tags = [];
-      for (const g of t.matchAll(/"href":"\/catalogo\?(genero|categoria|etiqueta)=[^"]+","children":"((?:[^"\\]|\\.)*)"/g)) {
-        tags.push((g[1] === 'genero' ? 'genre:' : g[1] === 'categoria' ? 'category:' : 'label:') + tagName(g[2]));
+      for (const g of await r.select('a.v-tag', { href: '@href', name: '' })) {
+        const by = /\/catalogo\?(genero|categoria|etiqueta)=/.exec(String(g.href || ''))?.[1];
+        if (by) tags.push((by === 'genero' ? 'genre:' : by === 'categoria' ? 'category:' : 'label:') + tagName(String(g.name)));
       }
-      if (info.Tipo) tags.push('type:' + tagName(info.Tipo));
-      const st = STATUS[(info.Estado || '').toLowerCase()];
+      if (type) tags.push('type:' + tagName(type));
+      const st = STATUS[(state || '').toLowerCase()];
       if (st) tags.push('status:' + st);
-      const author = /"className":"obra-head__autor","children":\["((?:[^"\\]|\\.)*)"/.exec(t)?.[1];
+      // "Other title · Author, arte de Artist"
+      const alt = clean(m?.alt).replace(/ ·$/, '');
+      const author = clean(clean(m?.by).slice(clean(m?.alt).length)).split(/, arte de /)[0];
       if (author) tags.push('author:' + tagName(author));
-      const cover = /"className":"obra-head__cover","children":\["\$","\$L\w+",null,\{"src":"([^"]+)"/.exec(t)?.[1];
       /** @type {any[]} */
       const rows = jsonAt(t, 'filas') || [];
       /** @type {Hon.Chapter[]} */
@@ -197,22 +202,21 @@ function ritto(c) {
             id: mm[1] + (mm[2] ? '@' + mm[2] : ''),
             title: v.bloqueo != null ? 'Locked: ' + name : name,
             number: Number.isFinite(Number(row.numero)) ? Number(row.numero) : chapterNumber(name, mm[1]),
-            posted: v.publicado ? String(v.publicado).slice(0, 10) : undefined,
+            posted: v.iso ? String(v.iso).slice(0, 10) : undefined,
             language: c.languages[0],
-            groups: [v.scan, ...(v.colaboradores || [])].filter(Boolean).map(String),
+            groups: [v.scan, ...(v.con || [])].filter((g) => typeof g === 'string' && g),
           });
         }
       }
       chapters.sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
-      const alt = /"className":"obra-head__autor","children":\[[^\]]*?\["\$","i",null,\{"children":"((?:[^"\\]|\\.)*)"/.exec(t)?.[1];
       return {
         id,
         title,
-        altTitle: alt ? clean(alt) : undefined,
-        thumb: thumb(cover),
+        altTitle: alt || undefined,
+        thumb: thumb(m?.cover),
         url,
         kind: 'series',
-        category: info.Tipo || undefined,
+        category: type || undefined,
         tags: [...new Set(tags)],
         description: clean(m?.desc || m?.og) || undefined,
         chapters,
@@ -250,6 +254,15 @@ function ritto(c) {
         const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
         if (!free.length) throw new Error('no free chapters');
         if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+      },
+      async 'the second page goes on from the first, and every genre is offered'() {
+        const first = await this.search(query({}), null);
+        const second = await this.search(query({}), first.next ?? null);
+        const ids = new Set(first.items.map((/** @type {Hon.Item} */ i) => i.id));
+        if (!second.items.length || second.items.some((/** @type {Hon.Item} */ i) => ids.has(i.id))) throw new Error('the second page repeats the first');
+        const all = await options();
+        for (const ns of ['genre', 'category', 'label']) if (!all.some((o) => o.ns === ns)) throw new Error('no ' + ns + ' to search by');
+        if (all.filter((o) => o.ns === 'genre').length < 10) throw new Error('only a few genres');
       },
     },
   };

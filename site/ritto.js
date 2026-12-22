@@ -163,13 +163,13 @@ function readingOrder(out) {
 }
 
 // @ts-check
-// Ritto (ritto.cc), a Next.js site: the catalogue's cards are HTML; a series' chapters and a
-// chapter's pages are in the page's flight data (self.__next_f). Built with what Keiyoushi's Ritto
-// extension for Mihon (src/es/ritto) learned about the site.
+// Ritto (ritto.cc), a Next.js site: the catalogue, a series' chapters and a chapter's pages are
+// in the page's flight data (self.__next_f). Built with what Keiyoushi's Ritto extension for
+// Mihon (src/es/ritto) learned about the site.
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<RITTO_REVISION>.<its own rev>.
-const RITTO_REVISION = 0;
+const RITTO_REVISION = 1;
 
 /**
  * @typedef {object} RittoSite
@@ -239,11 +239,11 @@ function ritto(c) {
     const t = flight(await (await get(SITE + '/catalogo')).text());
     /** @type {Array<{ ns: string, slug: string, name: string }>} */
     const out = [];
-    // Cards also carry "generos" (plain names); the filter's list is the one of objects.
+    // Each title carries "generos" too; the filters' lists come after the titles.
+    const lists = t.slice(Math.max(0, t.indexOf('"porTanda":')));
     for (const [key, ns] of [['generos', 'genre'], ['categorias', 'category'], ['etiquetas', 'label']]) {
-      const at = t.indexOf('"' + key + '":[{');
       /** @type {any} */
-      const list = at >= 0 ? jsonAt(t.slice(at), key) : undefined;
+      const list = jsonAt(lists, key);
       for (const o of Array.isArray(list) ? list : []) if (o?.slug && o.slug !== 'novela-original') out.push({ ns, slug: String(o.slug), name: clean(o.nombre) });
     }
     if (out.length) await host.cache.set('options', /** @type {any} */ (out), 86400);
@@ -311,19 +311,21 @@ function ritto(c) {
         if (!o) throw host.error('site', c.name + ' has no ' + ns + ' "' + name + '".');
         p[PARAM[ns]] = o.slug;
       }
-      const r = await get(SITE + '/catalogo', p);
-      const html = await r.text();
-      const rows = await r.select('div.ot', { href: 'a.ot__titulo@href', title: 'a.ot__titulo', src: 'img@src', kind: '.ot__etq .etiqueta' });
+      const t = flight(await (await get(SITE + '/catalogo', p)).text());
+      /** @type {any[] | undefined} */
+      const all = jsonAt(t, 'obras');
+      const count = /"total":(\d+),"porTanda":(\d+)/.exec(t);
+      if (!all || !count) throw host.error('site', c.name + ' changed how it lists its titles.');
+      // Page 3 holds pages 1 and 2 as well.
+      const total = Number(count[1]), size = Number(count[2]);
+      const rows = all.slice((page - 1) * size, page * size);
       /** @type {Hon.Item[]} */
       const items = [];
       for (const row of rows) {
         const id = /\/obra\/([^/?#]+)/.exec(String(row.href || ''))?.[1];
-        if (id && clean(row.kind) !== 'Novela') items.push({ id, title: clean(row.title), url: seriesUrl(id), kind: 'series', thumb: thumb(row.src) });
+        if (id && row.tipo !== 'NOVELA') items.push({ id, title: clean(row.titulo), url: seriesUrl(id), kind: 'series', thumb: thumb(row.portada) });
       }
-      /** @type {any} */
-      const pag = /"pagina":(\d+),"totalPaginas":(\d+)/.exec(flight(html));
-      const more = pag ? Number(pag[1]) < Number(pag[2]) : rows.length >= 20;
-      return { items, next: more && rows.length ? page + 1 : null };
+      return { items, next: rows.length && page * size < total ? page + 1 : null };
     },
 
     async item(id) {
@@ -331,23 +333,26 @@ function ritto(c) {
       const r = await get(url);
       const html = await r.text();
       const t = flight(html);
-      const [m] = await r.select('html', { title: 'meta[property="og:title"]@content', desc: '.sinopsis__texto', og: 'meta[property="og:description"]@content' });
-      const head = /"className":"obra-head__titulo","children":("(?:[^"\\]|\\.)*")/.exec(t)?.[1];
-      const title = clean(head ? JSON.parse(head) : m?.title);
+      const [m] = await r.select('html', {
+        title: '.v-fi-t h1', ogTitle: 'meta[property="og:title"]@content', facts: '.v-fi-t > p', by: '.v-fi-aut', alt: '.v-fi-aut .v-solo-e',
+        cover: '.v-fi-d img@src', desc: '.v-sino', og: 'meta[property="og:description"]@content',
+      });
+      const title = clean(m?.title || m?.ogTitle);
       if (!title) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
-      /** @type {Record<string, string>} */
-      const info = {};
-      for (const f of t.matchAll(/"dt",null,\{"children":"([^"]+)"\}\],\["\$","dd",null,\{"children":\[?"((?:[^"\\]|\\.)*)"/g)) if (!f[2].startsWith('$')) info[f[1]] = f[2];
+      // "Manga · En emisión · 2014"
+      const [type, state] = clean(m?.facts).split(' · ');
       const tags = [];
-      for (const g of t.matchAll(/"href":"\/catalogo\?(genero|categoria|etiqueta)=[^"]+","children":"((?:[^"\\]|\\.)*)"/g)) {
-        tags.push((g[1] === 'genero' ? 'genre:' : g[1] === 'categoria' ? 'category:' : 'label:') + tagName(g[2]));
+      for (const g of await r.select('a.v-tag', { href: '@href', name: '' })) {
+        const by = /\/catalogo\?(genero|categoria|etiqueta)=/.exec(String(g.href || ''))?.[1];
+        if (by) tags.push((by === 'genero' ? 'genre:' : by === 'categoria' ? 'category:' : 'label:') + tagName(String(g.name)));
       }
-      if (info.Tipo) tags.push('type:' + tagName(info.Tipo));
-      const st = STATUS[(info.Estado || '').toLowerCase()];
+      if (type) tags.push('type:' + tagName(type));
+      const st = STATUS[(state || '').toLowerCase()];
       if (st) tags.push('status:' + st);
-      const author = /"className":"obra-head__autor","children":\["((?:[^"\\]|\\.)*)"/.exec(t)?.[1];
+      // "Other title · Author, arte de Artist"
+      const alt = clean(m?.alt).replace(/ ·$/, '');
+      const author = clean(clean(m?.by).slice(clean(m?.alt).length)).split(/, arte de /)[0];
       if (author) tags.push('author:' + tagName(author));
-      const cover = /"className":"obra-head__cover","children":\["\$","\$L\w+",null,\{"src":"([^"]+)"/.exec(t)?.[1];
       /** @type {any[]} */
       const rows = jsonAt(t, 'filas') || [];
       /** @type {Hon.Chapter[]} */
@@ -361,22 +366,21 @@ function ritto(c) {
             id: mm[1] + (mm[2] ? '@' + mm[2] : ''),
             title: v.bloqueo != null ? 'Locked: ' + name : name,
             number: Number.isFinite(Number(row.numero)) ? Number(row.numero) : chapterNumber(name, mm[1]),
-            posted: v.publicado ? String(v.publicado).slice(0, 10) : undefined,
+            posted: v.iso ? String(v.iso).slice(0, 10) : undefined,
             language: c.languages[0],
-            groups: [v.scan, ...(v.colaboradores || [])].filter(Boolean).map(String),
+            groups: [v.scan, ...(v.con || [])].filter((g) => typeof g === 'string' && g),
           });
         }
       }
       chapters.sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
-      const alt = /"className":"obra-head__autor","children":\[[^\]]*?\["\$","i",null,\{"children":"((?:[^"\\]|\\.)*)"/.exec(t)?.[1];
       return {
         id,
         title,
-        altTitle: alt ? clean(alt) : undefined,
-        thumb: thumb(cover),
+        altTitle: alt || undefined,
+        thumb: thumb(m?.cover),
         url,
         kind: 'series',
-        category: info.Tipo || undefined,
+        category: type || undefined,
         tags: [...new Set(tags)],
         description: clean(m?.desc || m?.og) || undefined,
         chapters,
@@ -415,8 +419,17 @@ function ritto(c) {
         if (!free.length) throw new Error('no free chapters');
         if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
       },
+      async 'the second page goes on from the first, and every genre is offered'() {
+        const first = await this.search(query({}), null);
+        const second = await this.search(query({}), first.next ?? null);
+        const ids = new Set(first.items.map((/** @type {Hon.Item} */ i) => i.id));
+        if (!second.items.length || second.items.some((/** @type {Hon.Item} */ i) => ids.has(i.id))) throw new Error('the second page repeats the first');
+        const all = await options();
+        for (const ns of ['genre', 'category', 'label']) if (!all.some((o) => o.ns === ns)) throw new Error('no ' + ns + ' to search by');
+        if (all.filter((o) => o.ns === 'genre').length < 10) throw new Error('only a few genres');
+      },
     },
   };
 }
 
-var extension = ritto({"file": "ritto", "id": "cc.ritto", "name": "Ritto", "site": "https://ritto.cc", "languages": ["es"], "moreHosts": ["somosrit.top"], "icon": "data:image/webp;base64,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", "version": "1.0.0"});
+var extension = ritto({"file": "ritto", "id": "cc.ritto", "name": "Ritto", "site": "https://ritto.cc", "languages": ["es"], "moreHosts": ["somosrit.top"], "icon": "data:image/webp;base64,UklGRqIHAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSPACAAABkERb2/FWT8y6vbZt27Y9sm3btm3btm3XNuJ3kOT7vv7J+K6ImAD81702f8niOeQAlIWa9urVoqDMy8hbHP8S+vfV6rr+9XZ8TbNY0j8traPyKj0jyWXcnXByGzPL4EUKfyCRpplKV0qV3OO6moVQdG0ABXqtOHJ8x8gSCs8aYhdDc2Ac+d5MRGT/vqmStAwB/hoXugA/OTBQ1HG0TiP3Hxuy+BYqX6lC8RxqUb6tV159+vjM+BLqUtMvPX2woYG+cYqgrxNmhDLQq+KuNA2W3vkRFRP99/WxESXkImqcTyVn+49jn8k58UzDs4KIUpJYaLqLEtvjyb39+8Y6Ci7lXhL4ZFG6KM6regDVnxJn1CxfHgw0C6Az5yTxqbgWpZ4Rt3W9H0/edyJS/jhcWFKyJfPJsfbHSKB1vpIj8KkI9+mh2UJEaTYRFNeYo1xEdnjqdiVbxyzv8zEv2ySSrCklIV4i8TWY5FslY1tYt8ZKiWS0YNJfkkxoGWCNRDLbMgU+k8zj+mVLnpdKG6a8n/jCPgkyxUf+TedwmOyCUhsxFfzBFH/h1ql5tbYI4k+aN7DfB0GR5ZkKfGN6lseghuq0RG7ogfWCngUzBb9kOqAE4HtPIo+njWndPkHMKhmT+gjTYgAIei4RIkq4lSQkpi7Ye2ey3M8JIOSVdIisFhGrVBxB91lMPQAEPmWyOLLp7x4T34U84B2QxpDVHYDuPNOF42xmB9fXMkuzeM4XAbdmWoqbiFm+ADCTaVeB7WnurPfGhXE99NMN/+JgiVqeGwLVXY6//fnr87W51RRwLvebJbKmtsPOZ7/CI0LfnRiUW7mTay6A4qNPf4xKTEqK/3N3cU0lxGpyFi6c1wi3inUsNBpQBBUpU7Zkbg2Aaj847haEszZP+Vp161Yv5geplnrG8K8pONv/YXpQAZ5a9brJyRF7urGcBw0vJbuyha4rCs8N6Tp//cZVI2oaINCvyaSN+w/sXTWwnBLeW6GQ43/wAVZQOCCMBAAAkBgAnQEqYABgAD5RJo5FI6IhEy7dhDgFBLOAJFm8wDpPcAY67P5Z+QHWkeNPZfJ1vkfI/+5eCvpm8kn923gjHv+w4ye2c+yLnPqAH5X/1Hso/0n/N+7H2m/T3/T9wj+Wf1X/aetH7I/Qw/WMw5nsfdNKnjk/1AX5djI3sRW1a08x5ATUP+E1DbtxkEajYGGXZ3T2dgAHJPb305/TpKrS55RfbEb/Eufw7Y3WwtxMHnrFvbECUeex13aJl+RWhiNvm/+pSIZxoo3QE5w4AAD+/gbRD0oQnB8FCOv6We++/i05o0NvBzVt6Yk81bHaRG1xc/+PeKrdAkH5PHXkKvgVvzK9pfWJHiNADNRAqU1si4DnliwusiBrUwsVNOVnf9/14x07MXgZlXx2f8nRIrcp/Qtyt7ITpTdbVb2lQk91I023BFeAUQdtqnlns0MQiFl3xlh/Xwt7GXJHPXlkvzO1rI8PE+6QnHR2d7B+ThyQMEr//7X4CnFb4xYQmf/+6CfKu//z/x/5/2+UN+uXCkV2ZQ66vO0eWjZSfrdlVmvyP/l2Q3oFlr67XWI0QdN4ZiTB12CqiinaOUUxvgVVfmADyBrNAfmL/h96tclx0An3byBFFYxYXlOv9AlP2d5EyTbErbj7ekPAtQ/wV8uQv/P/X/xDrdOj3MnmYYFOjCLqFCPOTHWLS4vdHVxKZJPxb47zKQR4yY5XeiBO3URVZ67LxB/soeW4DDtb8miNFbh7g7qSJB6ThVzv9PpdLUIQRrA7RIy2mblMuWD+J6ptJq4ZGAow8lYf729IQvBshbJzv3+xzQ3RYK7jIizhdWHhU+JPxfUYdJOrmJhoDP4c//OY+f4pf5Pwx487x99o/PwASXzz/NPG44MYzY/s1NBDa/YkxltI22IaW9vV/anrneE7c27KiEz/jNiM1F0FzjGP5vqd19X+Yf0CgvbU4Lfld+reEEFM+UjQjMOxGR0ES//BPZicmqu9s8/N9F244izPqW4XBogQ/jrurMfiRxGhahXl/bP9aWNCs00JMmbCF3EfZ40ydHxq+EAHjiS+dhRczu/I4ouZOGhSIk5OIvm9XvTVVz/0/TftUJla9h8H0kmQ3VKuCkAp8q4TTFHRFxgRIeN8h9hgVTufn62b7S+9H79F5Rf/vA1x6DxXVmcylTGHiec+qfDwWCSyqkbrMX3mZrwV+GsRk1TZt7s11OkN4YnKwcjAjvplSYEtuy+bo2y2Ods4qREry/b3D20r2aiDBQnZ1H6jYJNdJwgXq/MCXmd2kXFiucl3772zG91QazP1nv/c6g0rwL/9GHcfhJyioPrwrfonWgBRlXVUSkinuVS+8hUTrCwac2JCBkcmBdFFQ6t7bMPiMMAv1fsatD/R8/xpqDx5ShtJIKzX1/wz5Z0xM3ec88qa+iS56hHioXTIbFDT3r+qwzhMkT8StV6DjwAg8se/vHjfFyYBR9nhOhpaws1MOoM16OQmOt68Dj2KmMmQxQE0WVfmc0N/RCIAvcsv2PjSrzsxNyXy3mCXKxy5TXHg3LHf4DBAAAAA", "version": "1.1.0"});
