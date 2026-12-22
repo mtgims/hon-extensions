@@ -27,7 +27,6 @@
   {"file": "mangadistrict", "id": "com.mangadistrict", "name": "Manga District", "site": "https://mangadistrict.com", "languages": ["en"], "path": "series", "icon": "mangadistrict.png"},
   {"file": "mangaeclipse", "id": "com.mangaeclipse", "name": "Manga Eclipse", "site": "https://mangaeclipse.com", "languages": ["en"], "icon": "mangaeclipse.png"},
   {"file": "mangaforfreecom", "id": "com.mangaforfree", "name": "Mangaforfree.com", "site": "https://mangaforfree.com", "languages": ["en"], "pagedChapters": true, "about": "Adult manhwa", "icon": "mangaforfreecom.png"},
-  {"file": "mangafree", "id": "info.mangafree", "name": "Mangafree", "site": "https://mangafree.info", "languages": ["en"], "about": "Adult manhwa", "icon": "mangafree.png"},
   {"file": "mangamaniacs", "id": "org.mangamaniacs", "name": "MangaManiacs", "site": "https://mangamaniacs.org", "languages": ["en"], "about": "Adult manhwa"},
   {"file": "mangaowlio", "id": "io.mangaowl", "name": "MangaOwl.io", "site": "https://mangaowl.io", "languages": ["en"], "path": "read-1", "icon": "mangaowlio.png"},
   {"file": "mangaparktv", "id": "tv.mangapark", "name": "MangaPark.tv", "site": "https://mangapark.tv", "languages": ["en"], "about": "Adult manhwa", "icon": "mangaparktv.png", "path": "manhwa"},

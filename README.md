@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-165 extensions.
+164 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -127,7 +127,6 @@ keeping it.
 | MangaFox | English | fanfox.net |
 | MangaFox.fun | English | mangafox.fun |
 | Mangafreak | English | ww3.mangafreak.me |
-| Mangafree | English | mangafree.info |
 | Mangakakalot.fun | English | mangakakalot.fun |
 | MangaKatana | English | mangakatana.com |
 | MangaManiacs | English | mangamaniacs.org |
