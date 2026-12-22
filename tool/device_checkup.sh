@@ -37,6 +37,9 @@ while [[ ${1:-} == -* ]]; do
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
+# Every call names the phone, or one plugged in when this one is pulled out would answer for it.
+serial=$("${adb[@]}" get-serialno)
+adb=(timeout 120 adb -s "$serial")
 case $app in
   test) pkg=io.reader.hon.test ;;
   hon) pkg=io.reader.hon ;;
@@ -55,7 +58,6 @@ else
   files=(site/*.js)
 fi
 
-serial=$("${adb[@]}" get-serialno)
 model=$("${adb[@]}" shell getprop ro.product.model | tr -d '\r' | tr ' ' '-')
 android=$("${adb[@]}" shell getprop ro.build.version.release | tr -d '\r')
 echo "$model (Android $android): ${#files[@]} extensions"
