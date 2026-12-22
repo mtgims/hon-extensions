@@ -16,16 +16,32 @@ datacenter networks that many sites refuse or challenge, so they only count next
 "Recorded answers" is the offline replay: Hon or the extension changed, not the site, so it gets
 its own issue. Blocked runs (a browser check that wasn't passed) say nothing about the extension,
 nor do failures that only need a hidden page where the checkup has no web engine.
+A failure at home counts only if it fails again when checked a second time at the end of the
+night (recheck-*.json, made from --recheck-names); one that passes then is left out. A run where
+many extensions fail at once, or many the same way, is the checkup's own trouble (the recording
+proxy, the network, Hon): it becomes one issue about the run instead of one per extension. When
+the nightly can't run its checkups at all, --nightly says so in one issue, closed by --nightly ok.
     tool/file_issues.py [--state FILE] build/checkup/*.json
     tool/file_issues.py --check report.json ...     (CI: exit 1 when something fails for real)
+    tool/file_issues.py --recheck-names report.json ...   (file names to check again)
+    tool/file_issues.py --nightly 'what went wrong' | ok
 """
 import json
+import os
 import re
 import subprocess
 import sys
+from collections import Counter
 
 LIVE_TITLE = 'Checkup: {} fails'
 REPLAY_TITLE = 'Checkup: {} fails on recorded answers'
+RUN_TITLE = 'Checkup: the run on {} looks broken'
+NIGHTLY_TITLE = "Checkup: the nightly run didn't finish"
+
+# A run with at least this many failures, and over this share of what it checked failing or this
+# many failing the same way, is taken for the run's own trouble. A normal night fails a few.
+BROKEN_AT_LEAST = 10
+BROKEN_SHARE = 0.2
 
 
 def gh(*args, input=None):
@@ -88,20 +104,65 @@ def network_shaped(c):
     return all(NETWORK.search(s['detail'] or '') for s in fails)
 
 
+def _file(path):
+    """The report's file name, without the recheck- of a second look."""
+    return os.path.basename(path).removeprefix('recheck-')
+
+
 def platform_of(path, report):
-    if path.endswith('/replay.json'):
+    name = _file(path)
+    if name == 'replay.json':
         return 'recorded answers'
-    if '/android-' in path:
-        return 'Android (' + path.rsplit('/android-', 1)[1].removesuffix('.json') + ')'
+    if name.startswith('android-'):
+        return 'Android (' + name.removeprefix('android-').removesuffix('.json') + ')'
     return report['platform'].split(' ')[0]
 
 
 def kind_of(path):
-    if path.endswith('/replay.json'):
+    name = _file(path)
+    if name == 'replay.json':
         return 'replay'
-    if '/android-' in path or path.endswith('/linux.json'):
-        return 'home'
+    if name.startswith('android-') or name == 'linux.json':
+        return 'recheck' if os.path.basename(path).startswith('recheck-') else 'home'
     return 'ci'
+
+
+def counted(c):
+    return c['status'] != 'blocked' and not no_web_engine(c)
+
+
+def error_of(c):
+    """A failed checkup's first error with what differs between sites taken out (its name, hosts,
+    numbers, quoted titles), so the same trouble reads the same on every site."""
+    detail = next((s['detail'] or '' for s in failing(c)), '')
+    detail = re.sub(re.escape(c['name']), '<site>', detail, flags=re.I)
+    detail = re.sub(r'"[^"]*"|“[^”]*”', '"…"', detail)
+    detail = re.sub(r'\b[\w-]+(\.[\w-]+)+\b', '<host>', detail)
+    detail = re.sub(r'\d+', 'N', detail)
+    return detail.split('; ')[0]
+
+
+def broken_run(report):
+    """None, or (failed, checked, [(error, how many)]) when the run itself looks broken."""
+    checked = [c for c in report['checkups'] if counted(c)]
+    failed = [c for c in checked if c['status'] == 'fail']
+    if len(failed) < BROKEN_AT_LEAST:
+        return None
+    common = Counter(error_of(c) for c in failed).most_common(3)
+    if len(failed) > BROKEN_SHARE * len(checked) or common[0][1] >= BROKEN_AT_LEAST:
+        return len(failed), len(checked), common
+    return None
+
+
+def run_text(platform, report, why):
+    failed, checked, common = why
+    names = sorted(c['name'] for c in report['checkups'] if counted(c) and c['status'] == 'fail')
+    out = [f"{failed} of {checked} extensions failed on {platform} in one run, more than the sites"
+           " do on their own: likely the checkup's own trouble (the recording proxy, the network,"
+           " Hon), so no issue was filed for each. The commonest errors:", '', '```']
+    out += [f"{n:>3}  {e}" for e, n in common]
+    out += ['```', '', 'Failed: ' + ', '.join(names), '', f"<!-- failing: run:{platform}:{common[0][0]} -->"]
+    return '\n'.join(out)
 
 
 def body(results, hon):
@@ -146,6 +207,20 @@ def plan(reports, open_titles, streaks):
     GitHub runs in a row an extension failed the same way there and only there, or the home runs
     in a row it failed there only because the site was slow or down (keys starting "home|")."""
     actions, notes = [], []
+    whole = []
+    for path, kind, platform, report in reports:
+        why = broken_run(report) if kind in ('home', 'replay') else None
+        title = RUN_TITLE.format(platform)
+        if why:
+            actions.append(('report', title, run_text(platform, report, why)))
+            notes.append(f"The run on {platform} looks broken: {why[0]} of {why[1]} failed; no issue for each")
+            report = dict(report, checkups=[c for c in report['checkups'] if not (counted(c) and c['status'] == 'fail')])
+        elif kind in ('home', 'replay') and title in open_titles:
+            actions.append(('close', title, f"The run on {platform} looks normal again."))
+        whole.append((path, kind, platform, report))
+    reports = whole
+    again = {(platform, c['source']): c for _, kind, platform, report in reports if kind == 'recheck'
+             for c in report['checkups']}
     has_ci = any(kind == 'ci' for _, kind, _, _ in reports)
     has_home = any(kind == 'home' for _, kind, _, _ in reports)
     after = {} if has_ci else {k: v for k, v in streaks.items() if not k.startswith('home|')}
@@ -153,6 +228,8 @@ def plan(reports, open_titles, streaks):
         after.update({k: v for k, v in streaks.items() if k.startswith('home|')})
     hon, by_source = {}, {}
     for _, kind, platform, report in reports:
+        if kind == 'recheck':
+            continue
         hon[platform] = report.get('hon', '?')
         for c in report['checkups']:
             by_source.setdefault(c['source'], []).append((kind, platform, c))
@@ -168,8 +245,17 @@ def plan(reports, open_titles, streaks):
         elif replay and title in open_titles:
             actions.append(('close', title, f"Passes on recorded answers with {name} {replay[0][2]['version']}."))
 
-        counted = lambda c: c['status'] != 'blocked' and not no_web_engine(c)
-        home = [(p, c) for k, p, c in results if k == 'home' and counted(c)]
+        home = []
+        for p, c in [(p, c) for k, p, c in results if k == 'home']:
+            second = again.get((p, source))
+            if c['status'] == 'fail' and second is not None:
+                if second['status'] != 'fail':
+                    notes.append(f"{name} fails on {p} but not when checked again ({second['status']}); left out")
+                if not counted(second):
+                    continue
+                c = second
+            if counted(c):
+                home.append((p, c))
         ci = [(p, c) for k, p, c in results if k == 'ci' and counted(c)]
         home_fails = [(p, c) for p, c in home if c['status'] == 'fail']
 
@@ -220,7 +306,8 @@ def plan(reports, open_titles, streaks):
 def ours(issues):
     """The open checkup issues by title, the oldest where one was filed twice. Found by title, not
     by the label: a token that can't add labels files them without it."""
-    titled = re.compile('|'.join('^' + re.escape(t).replace(r'\{\}', '.+') + '$' for t in (LIVE_TITLE, REPLAY_TITLE)))
+    titled = re.compile('|'.join('^' + re.escape(t).replace(r'\{\}', '.+') + '$'
+                                 for t in (LIVE_TITLE, REPLAY_TITLE, RUN_TITLE, NIGHTLY_TITLE)))
     found = {}
     for i in sorted(issues, key=lambda i: i['number']):
         if titled.match(i['title']) and i['title'] not in found:
@@ -228,12 +315,31 @@ def ours(issues):
     return found
 
 
-def main(paths, state=None):
+def _issues():
+    """(open checkup issues by title, whether the checkup label exists)"""
     subprocess.run(['gh', 'label', 'create', 'checkup', '--color', 'd93f0b',
                     '--description', 'Found by the nightly checkup'], capture_output=True)
     labelled = 'checkup' in gh('label', 'list', '--limit', '200', '--json', 'name', '--jq', '.[].name').split()
-    open_issues = ours(json.loads(gh(
-        'issue', 'list', '--state', 'open', '--limit', '500', '--json', 'number,title,body,comments')))
+    return ours(json.loads(gh(
+        'issue', 'list', '--state', 'open', '--limit', '500', '--json', 'number,title,body,comments'))), labelled
+
+
+def _say(open_issues, labelled, title, text):
+    """Opens the issue, or comments on it when what it says changed since its last word."""
+    issue = open_issues.get(title)
+    if issue is None:
+        label = ['--label', 'checkup'] if labelled else []
+        url = gh('issue', 'create', '--title', title, *label, '--body-file', '-', input=text).strip()
+        print(f'opened {url}')
+        return
+    last = issue['comments'][-1]['body'] if issue['comments'] else issue['body']
+    if last_marker(last) != last_marker(text):
+        gh('issue', 'comment', str(issue['number']), '--body-file', '-', input='Fails differently now:\n\n' + text)
+        print(f"commented on #{issue['number']}")
+
+
+def main(paths, state=None):
+    open_issues, labelled = _issues()
     streaks = {}
     if state:
         try:
@@ -248,19 +354,11 @@ def main(paths, state=None):
             issue = open_issues[a[1]]
             gh('issue', 'close', str(issue['number']), '--comment', a[2])
             print(f"closed #{issue['number']}")
-            continue
-        _, title, results, hon = a
-        text = body(results, hon)
-        issue = open_issues.get(title)
-        if issue is None:
-            label = ['--label', 'checkup'] if labelled else []
-            url = gh('issue', 'create', '--title', title, *label, '--body-file', '-', input=text).strip()
-            print(f'opened {url}')
+        elif a[0] == 'report':
+            _say(open_issues, labelled, a[1], a[2])
         else:
-            last = issue['comments'][-1]['body'] if issue['comments'] else issue['body']
-            if last_marker(last) != marker(results):
-                gh('issue', 'comment', str(issue['number']), '--body-file', '-', input='Fails differently now:\n\n' + text)
-                print(f"commented on #{issue['number']}")
+            _, title, results, hon = a
+            _say(open_issues, labelled, title, body(results, hon))
     if state:
         with open(state, 'w') as f:
             json.dump(after, f, indent=1, sort_keys=True)
@@ -275,10 +373,58 @@ def check(paths):
     sys.exit(1 if bad else 0)
 
 
+def recheck_names(paths, index='site/index.json'):
+    """The file names (site/<name>.js) of what failed at home in a run that isn't broken: what the
+    nightly checks a second time."""
+    with open(index) as f:
+        entries = json.load(f)
+    files = {e['id']: e['url'].removesuffix('.js') for e in (entries.get('extensions') or entries)}
+    names = []
+    for path in paths:
+        with open(path) as f:
+            report = json.load(f)
+        if broken_run(report):
+            continue
+        names += [files[c['source']] for c in report['checkups']
+                  if c['status'] == 'fail' and counted(c) and c['source'] in files]
+    return sorted(set(names))
+
+
+def nightly_text(why, private=os.path.expanduser('~/.config/hon/private-words')):
+    """The issue for a nightly that didn't run its checkups. Paths lose the home folder, and a
+    message with one of the private words in it isn't posted, only pointed at."""
+    why = why.replace(os.path.expanduser('~'), '~').strip()
+    try:
+        with open(private) as f:
+            words = [w.strip().lower() for w in f if w.strip() and not w.startswith('#')]
+    except OSError:
+        words = []
+    if any(w in why.lower() for w in words):
+        why = "(not posted: it names something private; see today's build/nightly log on the PC)"
+    first = re.sub(r'\d+', 'N', why.splitlines()[0] if why else '')
+    return (f"The nightly checkup on the PC didn't finish, so tonight's results are missing:\n\n```\n{why}\n```\n\n"
+            f"<!-- failing: nightly:{first} -->")
+
+
+def nightly(why):
+    open_issues, labelled = _issues()
+    if why == 'ok':
+        issue = open_issues.get(NIGHTLY_TITLE)
+        if issue:
+            gh('issue', 'close', str(issue['number']), '--comment', 'The nightly checkup runs again.')
+            print(f"closed #{issue['number']}")
+        return
+    _say(open_issues, labelled, NIGHTLY_TITLE, nightly_text(why))
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
     if args[:1] == ['--check']:
         check(args[1:])
+    elif args[:1] == ['--recheck-names']:
+        print(' '.join(recheck_names(args[1:])))
+    elif args[:1] == ['--nightly']:
+        nightly(' '.join(args[1:]))
     else:
         state = None
         if args[:1] == ['--state']:

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Offline: which checkup results become issues.   python3 tool/file_issues_test.py"""
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -146,6 +148,112 @@ class Plan(unittest.TestCase):
         text = fi.body(results, {'linux': 'test'})
         self.assertEqual(fi.last_marker(text), fi.marker(results))
         self.assertEqual(fi.marker(results), 'linux:Pages')
+
+
+def write(path, data):
+    with open(path, 'w') as f:
+        json.dump(data, f)
+
+
+def recheck(*c):
+    return report('build/checkup/recheck-linux.json', 'linux', *c)
+
+
+def many(n, fails, total=160):
+    """A run of `total` extensions where the first `n` fail with `fails`."""
+    return [checkup('fail' if i < n else 'pass', [(step, d.format(f'img{i}.site{i}.com')) for step, d in fails] if i < n else (),
+                    source=f'org.site{i}', name=f'Site {i}') for i in range(total)]
+
+
+NOT_YET_VALID = [('Listing', 'Secure connection to {} failed: Handshake error in client '
+                  '(CERTIFICATE_VERIFY_FAILED: certificate is not yet valid)')]
+
+
+class Recheck(unittest.TestCase):
+    def test_a_failure_at_home_that_passes_when_checked_again_is_left_out_and_closes_its_issue(self):
+        actions, notes, _ = fi.plan([linux(checkup('fail', BROKEN)), recheck(checkup('pass'))], {'Checkup: Site fails'}, {})
+        self.assertEqual([a[0] for a in actions], ['close'])
+        self.assertIn('not when checked again', notes[0])
+
+    def test_a_failure_at_home_that_fails_again_is_filed_with_the_second_result(self):
+        second = checkup('fail', [('Pages', 'Site has no pages for this chapter, again.')], started='later')
+        actions, _, _ = fi.plan([linux(checkup('fail', BROKEN)), recheck(second)], set(), {})
+        self.assertEqual([(a[0], a[1]) for a in actions], [('open', 'Checkup: Site fails')])
+        self.assertIs(actions[0][2][0][1], second)
+
+    def test_a_second_check_stopped_by_a_browser_check_files_nothing(self):
+        blocked = checkup('blocked')
+        blocked['steps'][0]['status'] = 'blocked'
+        actions, notes, _ = fi.plan([linux(checkup('fail', BROKEN)), recheck(blocked)], set(), {})
+        self.assertEqual(actions, [])
+        self.assertIn('blocked', notes[0])
+
+    def test_without_a_second_check_a_failure_at_home_is_filed_as_before(self):
+        other = checkup('pass', source='org.other', name='Other')
+        actions, _, _ = fi.plan([linux(checkup('fail', BROKEN)), recheck(other)], set(), {})
+        self.assertEqual([(a[0], a[1]) for a in actions], [('open', 'Checkup: Site fails')])
+
+    def test_a_phone_second_check_pairs_with_the_phone_run(self):
+        path = 'build/checkup/recheck-android-SM-A536B.json'
+        self.assertEqual((fi.kind_of(path), fi.platform_of(path, {'platform': 'android'})), ('recheck', 'Android (SM-A536B)'))
+        self.assertEqual(fi.kind_of('build/checkup/android-SM-A536B.json'), 'home')
+
+    def test_the_names_to_check_again_are_file_names_and_none_from_a_broken_run(self):
+        d = tempfile.mkdtemp()
+        index = os.path.join(d, 'index.json')
+        write(index, {'extensions': [{'id': 'org.site', 'url': 'site.js'}, {'id': 'org.ok', 'url': 'ok.js'}]})
+        fine = os.path.join(d, 'linux.json')
+        write(fine, {'platform': 'linux', 'checkups': [checkup('fail', BROKEN), checkup('pass', source='org.ok')]})
+        self.assertEqual(fi.recheck_names([fine], index), ['site'])
+        broken = os.path.join(d, 'android-X.json')
+        write(broken, {'platform': 'android', 'checkups': many(30, NOT_YET_VALID)})
+        self.assertEqual(fi.recheck_names([broken], index), [])
+
+
+class BrokenRun(unittest.TestCase):
+    def test_many_failing_the_same_way_in_one_run_is_one_issue_about_the_run(self):
+        actions, notes, after = fi.plan([report('build/checkup/android-SM-A536B.json', 'android', *many(28, NOT_YET_VALID))], set(), {})
+        self.assertEqual([(a[0], a[1]) for a in actions], [('report', 'Checkup: the run on Android (SM-A536B) looks broken')])
+        text = actions[0][2]
+        self.assertIn('28 of 160 extensions failed', text)
+        self.assertIn('28  Secure connection to <host> failed: Handshake error in client (CERTIFICATE_VERIFY_FAILED: certificate is not yet valid)', text)
+        self.assertEqual(after, {})
+
+    def test_ten_failing_the_same_way_is_broken_even_under_a_fifth(self):
+        refused = [('Listing', 'Couldn\'t reach {}: Connection refused')]
+        self.assertIsNotNone(fi.broken_run({'checkups': many(10, refused)}))
+
+    def test_a_normal_night_of_different_failures_files_each(self):
+        night = [checkup('fail', [('Listing', f'Site {i} problem number {chr(97 + i)}{chr(98 + i)}x')], source=f'org.s{i}', name=f'S{i}')
+                 for i in range(12)] + [checkup('pass', source=f'org.p{i}', name=f'P{i}') for i in range(150)]
+        actions, _, _ = fi.plan([linux(*night)], set(), {})
+        self.assertEqual(len(actions), 12)
+        self.assertTrue(all(a[0] == 'open' for a in actions))
+
+    def test_the_run_issue_closes_once_the_run_looks_normal(self):
+        actions, _, _ = fi.plan([linux(checkup('pass'))], {'Checkup: the run on linux looks broken'}, {})
+        self.assertEqual([(a[0], a[1]) for a in actions], [('close', 'Checkup: the run on linux looks broken')])
+
+
+class Nightly(unittest.TestCase):
+    def test_the_home_folder_is_left_out_of_what_is_posted(self):
+        text = fi.nightly_text(os.path.expanduser('~/hon-extensions/test/checkup_run.dart:98:35: Error'), private='/nonexistent')
+        self.assertIn('~/hon-extensions/test/checkup_run.dart:98:35', text)
+        self.assertNotIn(os.path.expanduser('~') + '/', text)
+
+    def test_a_message_naming_a_private_word_is_not_posted(self):
+        d = tempfile.mkdtemp()
+        private = os.path.join(d, 'words')
+        with open(private, 'w') as f:
+            f.write('Zyxwordq\n')
+        text = fi.nightly_text('build failed in zyxwordq/src', private=private)
+        self.assertNotIn('zyxwordq', text.lower())
+        self.assertIn('not posted', text)
+
+    def test_the_same_trouble_on_another_night_reads_the_same(self):
+        self.assertEqual(fi.last_marker(fi.nightly_text('Took 12 s: no report', private='/nonexistent')),
+                         fi.last_marker(fi.nightly_text('Took 40 s: no report', private='/nonexistent')))
+        self.assertIn(fi.NIGHTLY_TITLE, fi.ours([{'number': 1, 'title': fi.NIGHTLY_TITLE}]))
 
 
 class Check(unittest.TestCase):

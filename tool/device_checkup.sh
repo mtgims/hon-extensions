@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs Hon's checkup of the built extensions (site/*.js) on a phone over adb, without
 # installing them over what the phone has, and pulls the report into build/checkup/.
-#   tool/device_checkup.sh [-s SERIAL] [--record] [--quick] [--jobs N] [--app test|hon] [name|file.js ...]
+#   tool/device_checkup.sh [-s SERIAL] [--record] [--quick] [--jobs N] [--app test|hon] [--recheck] [name|file.js ...]
 #   names: weebcentral mangadex …
+# --recheck: the report is recheck-android-<model>.json, the nightly's second look at what failed.
 # --quick: does each site answer and do its pages show (no sampled chapters, one feed and one
 # filter), for comparing builds or networks. --jobs: extensions checked side by side (4; 1 for
 # times to compare; recording always 1).
@@ -23,11 +24,13 @@ export PATH=$HOME/.local/share/mise/installs/flutter/3.50.2/bin:$PATH
 adb=(timeout 120 adb)
 record=0
 app=test
+prefix=
 extra=
 while [[ ${1:-} == -* ]]; do
   case $1 in
     -s) adb+=(-s "$2"); shift 2 ;;
     --record) record=1; shift ;;
+    --recheck) prefix=recheck-; shift ;;
     --quick) extra+=', "quick": true'; shift ;;
     --jobs) [[ $2 =~ ^[0-9]+$ ]] || { echo "--jobs takes a number" >&2; exit 2; }; extra+=", \"jobs\": $2"; shift 2 ;;
     --app) app=$2; shift 2 ;;
@@ -126,21 +129,22 @@ start=$(date +%s)
 checkup_wait ${#files[@]} "$stall" || [[ $? == 2 ]] || exit 1
 
 out=build/checkup
+name=${prefix}android-$model
 mkdir -p "$out"
-[[ -f $out/android-$model.json ]] && mv "$out/android-$model.json" "$out/android-$model.last"
-"${adb[@]}" pull "$dir/$report.json" "$out/android-$model.json" >/dev/null
-"${adb[@]}" pull "$dir/$report.txt" "$out/android-$model.txt" >/dev/null
+[[ -f $out/$name.json ]] && mv "$out/$name.json" "$out/$name.last"
+"${adb[@]}" pull "$dir/$report.json" "$out/$name.json" >/dev/null
+"${adb[@]}" pull "$dir/$report.txt" "$out/$name.txt" >/dev/null
 "${adb[@]}" shell "rm -rf $dir/checkup"
-cat "$out/android-$model.txt"
+cat "$out/$name.txt"
 # Every site unreachable is the phone's network, not the extensions: no report for issues.
-if ! grep -qE '^  (pass|warn|blocked) ' "$out/android-$model.txt" && grep -q 'Could not reach' "$out/android-$model.txt"; then
-  mv "$out/android-$model.json" "$out/android-$model.offline"
-  echo "Hon couldn't reach any site from the phone; report kept as $out/android-$model.offline" >&2
+if ! grep -qE '^  (pass|warn|blocked) ' "$out/$name.txt" && grep -q 'Could not reach' "$out/$name.txt"; then
+  mv "$out/$name.json" "$out/$name.offline"
+  echo "Hon couldn't reach any site from the phone; report kept as $out/$name.offline" >&2
   exit 1
 fi
 # The network and what was asked go in the report; a run much slower than the last one asked
 # the same way says so, as the network is the likely cause.
-python3 - "$out/android-$model.json" "$out/android-$model.last" "$network" "{${extra#, }}" <<'PY'
+python3 - "$out/$name.json" "$out/$name.last" "$network" "{${extra#, }}" <<'PY'
 import json, os, statistics, sys
 path, last_path, network, asked = sys.argv[1], sys.argv[2], sys.argv[3], json.loads(sys.argv[4])
 r = json.load(open(path))
@@ -162,13 +166,13 @@ if os.path.exists(last_path):
             line += ": much slower, check the network before blaming the extensions"
 print(line)
 PY
-echo "Took $(( $(date +%s) - start )) s. Report: $out/android-$model.json (device $serial)"
+echo "Took $(( $(date +%s) - start )) s. Report: $out/$name.json (device $serial)"
 
 if (( record )); then
   kill -TERM "$proxy_pid" && wait "$proxy_pid" || true
   proxy_pid=''
   # Only extensions that didn't fail are kept: a failing one's answers would replay the failure.
-  python3 - "$out/android-$model.json" "$stage" <<'PY'
+  python3 - "$out/$name.json" "$stage" <<'PY'
 import json, os, shutil, sys
 report, stage = sys.argv[1], sys.argv[2]
 os.makedirs('fixtures', exist_ok=True)

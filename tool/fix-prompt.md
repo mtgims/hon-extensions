@@ -5,7 +5,10 @@ and this repo's README before changing anything. Tonight's checkup reports are i
 
 Work through the open GitHub issues (`gh issue list --state open`), oldest first, at most five
 tonight. Issues labelled `checkup` come from the checkup; others come from people using Hon.
-Skip issues with a pull request already linked or labelled `needs-owner`.
+Skip issues with a pull request already linked or labelled `needs-owner`, and skip "Checkup: the
+run on … looks broken" and "Checkup: the nightly run didn't finish": they are about the checkup
+itself (the recording proxy, the network, Hon, this PC), for the owner, and close by themselves
+once a night runs normally.
 An issue that fails on "recorded answers" comes from `tool/replay.sh`: the checkup on answers
 recorded from the site earlier, offline. The site didn't change there; Hon or the extension did.
 `tool/replay.sh <name>` reproduces it in seconds and lists requests that weren't recorded
