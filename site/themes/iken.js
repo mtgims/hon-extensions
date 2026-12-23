@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<IKEN_REVISION>.<its own rev>.
-const IKEN_REVISION = 3;
+const IKEN_REVISION = 4;
 
 /**
  * @typedef {object} IkenSite
@@ -193,7 +193,18 @@ function iken(c) {
   const API = (c.api || SITE.replace('://', '://api.')) + '/api';
   const PER_PAGE = 18;
   const REF = { Referer: SITE + '/' };
-  const seriesUrl = (/** @type {string} */ id) => SITE + '/series/' + id;
+  // An id is the slug as it stands in the series' address, so a pasted link gives the same one:
+  // some slugs hold characters an address can't ("the-knight-%22bond%22"). The API wants the
+  // slug itself, which older versions gave as the id.
+  const idOf = (/** @type {string} */ slug) => encodeURI(slug);
+  const slugOf = (/** @type {string} */ id) => {
+    try {
+      return decodeURI(id);
+    } catch (_) {
+      return id;
+    }
+  };
+  const seriesUrl = (/** @type {string} */ id) => SITE + '/series/' + idOf(slugOf(id));
 
   /** @param {ExtensionHost.Response} r */
   function checked(r) {
@@ -234,7 +245,7 @@ function iken(c) {
    * @param {string} id @param {string} chapter
    */
   async function pagesFromSite(id, chapter) {
-    const d = await api('/post', { postSlug: id });
+    const d = await api('/post', { postSlug: slugOf(id) });
     if (!d.post) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
     const ch = (await chapterList(d.post)).find((x) => String(x.id) === chapter);
     if (!ch?.slug) throw host.error('notFound', 'This chapter is no longer on ' + c.name + '.');
@@ -262,9 +273,9 @@ function iken(c) {
   /** @param {any} p @returns {Hon.Item} */
   function card(p) {
     return {
-      id: String(p.slug),
+      id: idOf(String(p.slug)),
       title: clean(p.postTitle),
-      url: seriesUrl(p.slug),
+      url: seriesUrl(String(p.slug)),
       kind: 'series',
       thumb: p.featuredImage ? { url: String(p.featuredImage).replace(/ /g, '%20'), headers: REF } : undefined,
     };
@@ -341,7 +352,7 @@ function iken(c) {
     },
 
     async item(id) {
-      const d = await api('/post', { postSlug: id });
+      const d = await api('/post', { postSlug: slugOf(id) });
       const p = d.post;
       if (!p) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
       if (p.isNovel || isNovel(p.seriesType)) throw host.error('site', 'This is a novel: Hon reads pictures only.');
@@ -412,4 +423,4 @@ function iken(c) {
   };
 }
 
-var theme = { manifest: {"id": "iken", "name": "Iken", "version": "1.3.0", "fields": []}, extension: iken };
+var theme = { manifest: {"id": "iken", "name": "Iken", "version": "1.4.0", "fields": []}, extension: iken };

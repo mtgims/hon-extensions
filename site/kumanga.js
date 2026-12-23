@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.2.1';
+const VERSION = '1.2.2';
 const SITE = 'https://www.kumanga.com';
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
@@ -69,6 +69,16 @@ function pageUrl(src) {
     if (/^https?:\/\//.test(decoded)) return decoded;
   }
   return url;
+}
+
+/** The chapters in a schema.org block; none when it's about something else. @param {string} json @returns {any[]} */
+function listedIn(json) {
+  try {
+    const list = JSON.parse(json)?.workExample;
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
 }
 
 /** @param {string[][]} list @param {string} name */
@@ -184,12 +194,12 @@ var extension = {
       const sub = line.startsWith(name) ? line.slice(name.length).trim() : '';
       if (n && !chapters.has(n)) chapters.set(n, { id: n, title: sub, number: chapterNumber(name || n), language: 'es' });
     }
-    // Long series list only their latest chapters as links; the rest come in a script.
-    const others = /(?:EXTRA|OTHER)_CHAPTERS\s*=\s*(\[[\s\S]*?\])\s*;/.exec(await r.text())?.[1];
-    if (others) {
-      for (const c of JSON.parse(others)) {
-        const n = String(c.NumCap || '');
-        if (n && !chapters.has(n)) chapters.set(n, { id: n, title: String(c.title || '').trim(), number: chapterNumber(n), language: 'es' });
+    // Only the latest 15 are links. All of them are in the page's schema.org data for search
+    // engines, which stays put when the site renames its own scripts and classes.
+    for (const { json } of await r.select('script[type="application/ld+json"]', { json: '' })) {
+      for (const c of listedIn(String(json || ''))) {
+        const n = /\/capitulo\/([^/?#]+)/.exec(String(c.url || ''))?.[1];
+        if (n && !chapters.has(n)) chapters.set(n, { id: n, title: String(c.name || '').trim(), number: chapterNumber(n), language: 'es' });
       }
     }
     const year = Number(fact('Año'));
@@ -215,12 +225,13 @@ var extension = {
   /** @param {{ id: string, chapter: string | null }} req @returns {Promise<Hon.Image[]>} */
   async pages(req) {
     if (!req.chapter) throw host.error('site', 'Pick a chapter of this series.');
-    // A chapter's address leads to its upload (/manga/c/N), whose reader is /manga/leer/N.
+    // A chapter's address leads to its upload (/manga/c/N), whose reader is /manga/leer/N, or
+    // shows a Read button for each when several groups uploaded it.
     const r = await host.fetch(SITE + '/manga/' + req.id + '/capitulo/' + req.chapter, { redirect: 'manual' });
     let upload = /\/manga\/c\/(\d+)/.exec(r.headers.location || '')?.[1];
     if (!upload) {
       const [read] = await (await checked(r)).select('a#leer, a.readButton', { href: '@href' });
-      upload = /manga\/leer\/(\d+)/.exec(String(read?.href || ''))?.[1];
+      upload = /manga\/(?:leer|c)\/(\d+)/.exec(String(read?.href || ''))?.[1];
     }
     // Some chapters the site lists open its own error page ("¡Oops! ¡Error nuestro!").
     if (!upload) throw host.error('site', 'KuManga has no upload of this chapter: its own page for it shows an error.');
@@ -249,6 +260,7 @@ var extension = {
       const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: 'top', minPages: 0, maxPages: 0, filters: {} }, null);
       const item = await this.item(r.items[0].id);
       if (!item.chapters?.length) throw new Error('no chapters');
+      if (item.chapters.length <= 15) throw new Error('only the ' + item.chapters.length + ' latest chapters of ' + item.title);
       const pages = await this.pages({ id: item.id, chapter: item.chapters[item.chapters.length - 1].id });
       if (!pages.length) throw new Error('no pages');
     },
