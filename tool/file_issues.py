@@ -14,7 +14,7 @@ datacenter networks that many sites refuse or challenge, so they only count next
   - one that fails at home only because the site was slow or down (timed out, 5xx) becomes an
     issue after two nights in a row: a site has a bad night now and then.
 "Recorded answers" is the offline replay: Hon or the extension changed, not the site, so it gets
-its own issue. Blocked runs (a browser check that wasn't passed) say nothing about the extension,
+its own issue. Blocked runs (a browser check that wasn't passed, a VPN the site refuses) say nothing about the extension,
 nor do failures that only need a hidden page where the checkup has no web engine.
 A failure at home counts only if it fails again when checked a second time at the end of the
 night (recheck-*.json, made from --recheck-names); one that passes then is left out. A run where
@@ -96,7 +96,7 @@ def network_shaped(c):
     if not fails:
         return False
     net = c.get('net') or {}
-    if any(net.get(k) for k in ('refused', 'challenged', 'timeouts', 'unreachable', 'elsewhere')):
+    if any(net.get(k) for k in ('refused', 'blocked', 'challenged', 'timeouts', 'unreachable', 'elsewhere')):
         return True
     # A step stopped by a browser check that couldn't be passed: what else failed followed it.
     if any(s['status'] == 'blocked' for s in c['steps']):

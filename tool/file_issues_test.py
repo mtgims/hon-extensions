@@ -50,7 +50,8 @@ class Plan(unittest.TestCase):
     def test_what_only_github_fails_the_way_a_refused_network_does_is_left_out(self):
         for fails, net in [(REFUSED, None),
                            ([('Self-tests', 'www.google.com is not one of this extension\'s hosts')], None),
-                           ([('Listing', 'the first page is empty')], {'timeouts': 3})]:
+                           ([('Listing', 'the first page is empty')], {'timeouts': 3}),
+                           ([('Search', '"Moon" found nothing')], {'blocked': 1})]:
             actions, notes, after = fi.plan([linux(checkup('pass')), ios(checkup('fail', fails, net=net))], set(), {})
             self.assertEqual(actions, [], fails)
             self.assertEqual(after, {})

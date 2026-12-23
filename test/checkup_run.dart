@@ -105,8 +105,7 @@ class _Worker {
     final c = await checkSource(s, seed: tape?.seed, samples: tape != null && tape.seed == null ? 0 : 4, fetch: (u) async {
       if (images == null) {
         final r = await hon.net.get(u);
-        if (r.status >= 400 || r.bytes.isEmpty) throw Exception('HTTP ${r.status} for $u');
-        return s.fixPage(u, r.bytes);
+        return s.fixPage(u, imageOf(r.status, r.bytes, u));
       }
       final req = await images.getUrl(u);
       if (hon.net.userAgent.isNotEmpty) req.headers.set(HttpHeaders.userAgentHeader, hon.net.userAgent);
@@ -114,8 +113,7 @@ class _Worker {
       hon.net.authHeaders(u).forEach(req.headers.set);
       final res = await req.close();
       final bytes = await res.fold<BytesBuilder>(BytesBuilder(), (b, x) => b..add(x)).then((b) => b.takeBytes());
-      if (res.statusCode >= 400 || bytes.isEmpty) throw Exception('HTTP ${res.statusCode} for $u');
-      return s.fixPage(u, bytes);
+      return s.fixPage(u, imageOf(res.statusCode, bytes, u));
     });
     var line = '${c.name}: ${c.status.name} (${c.took.inSeconds} s)';
     if (proxy != null && proxy.recording && (c.status == CheckStatus.pass || c.status == CheckStatus.warn)) {
