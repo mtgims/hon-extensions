@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 3;
+const MADARA_REVISION = 4;
 
 /**
  * @typedef {object} MadaraSite
@@ -15,6 +15,7 @@ const MADARA_REVISION = 3;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]  what the site has, for the description: "Manhwa", "Adult manhwa"…
@@ -394,6 +395,7 @@ function madara(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: hosts.map((h) => ({ host: h, requests, seconds: 1, path: '^/(?!wp-content/)' })),
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + FOLDER + '/' + PATH + '/([^/?#]+)', id: '$1' }],

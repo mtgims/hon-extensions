@@ -10,6 +10,9 @@ is Hon's [`docs/EXTENSIONS.md`](https://github.com/mtgims/Hon/blob/main/docs/EXT
   “Locked: …” and say why when opened, never left out. Anything the site's search can narrow
   (language, type, adult content) is a filter the user sees and can change, not a setting and
   not a default the extension picks.
+- **Adult sites say so**: `adult: true` in the manifest when everything on the site is adult
+  (`"adult": true` in a theme's `.sites.json`), so Hon can leave it out for people who chose
+  that. A site with other things too leaves it out; Hon goes by its tags there.
 - **Respect the site.** Declare its rate limits, keep requests to what Hon asks for, and don't
   work around a site that refuses apps.
 - **Sign-ins** only through the manifest's declared secrets and login cookies: never stored in

@@ -91,6 +91,19 @@ void main() {
     expect((await links('heavenmanga.js')).idFor('https://heavenmanga.com/manga/ver/662990'), isNull);
   });
 
+  test('only sites that are all adult say so', () async {
+    final adults = {
+      for (final MapEntry(:key, :value) in files.entries)
+        if ((await Extension.readManifest(await value.readAsString()))['adult'] == true) key,
+    };
+    expect(adults, hasLength(43));
+    expect(adults, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'hentaiforce.js', 'hentai20ink.js']));
+    for (final mixed in ['mangadex.js', 'shademanga.js', 'tmomanhwa.js', 'comix.js']) {
+      expect(files.keys, contains(mixed));
+      expect(adults, isNot(contains(mixed)), reason: 'it has other things too');
+    }
+  });
+
   test('ShadeManga leaves nothing out unless the user does', () async {
     final m = checkHonManifest(await Extension.readManifest(await files['shademanga.js']!.readAsString()));
     final filters = {for (final f in m['filters'] as List) SearchFilter.parse(f)!.key: SearchFilter.parse(f)!};

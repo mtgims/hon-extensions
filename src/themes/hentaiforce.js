@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<HENTAIFORCE_REVISION>.<its own rev>.
-const HENTAIFORCE_REVISION = 0;
+const HENTAIFORCE_REVISION = 1;
 
 /**
  * @typedef {object} HentaiForceSite
@@ -15,6 +15,7 @@ const HENTAIFORCE_REVISION = 0;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]
  */
@@ -81,6 +82,7 @@ function hentaiforce(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts: [BARE],
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/view/(\\d+)', id: '$1' }],

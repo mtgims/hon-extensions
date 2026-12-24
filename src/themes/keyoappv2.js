@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<KEYOAPPV2_REVISION>.<its own rev>.
-const KEYOAPPV2_REVISION = 0;
+const KEYOAPPV2_REVISION = 1;
 
 /**
  * @typedef {object} KeyoappV2Site
@@ -14,6 +14,7 @@ const KEYOAPPV2_REVISION = 0;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]
@@ -55,6 +56,7 @@ function keyoappv2(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts: [BARE],
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/(?!chapter|series|browse|latest)([a-z0-9][a-z0-9-]*)/?(?:[?#]|$)', id: '$1' }],

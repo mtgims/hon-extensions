@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<DOUJINHENTAI_REVISION>.<its own rev>.
-const DOUJINHENTAI_REVISION = 0;
+const DOUJINHENTAI_REVISION = 1;
 
 /**
  * @typedef {object} DoujinHentaiSite
@@ -14,6 +14,7 @@ const DOUJINHENTAI_REVISION = 0;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string[]} [moreHosts]  image hosts
@@ -59,6 +60,7 @@ function doujinhentai(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts: [BARE, ...(c.moreHosts || [])],
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/manga-hentai/([^/?#]+)', id: '$1' }],

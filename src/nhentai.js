@@ -160,13 +160,14 @@ var extension = {
   manifest: {
     id: 'net.nhentai',
     name: 'nHentai',
-    version: '1.2.1',
+    version: '1.3.0',
     support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download from nhentai.net. Add an API key for favorites and your blacklist',
     icon: '@icon:nhentai.png',
     site: 'https://nhentai.net/',
     languages: ['en', 'ja', 'zh'],
+    adult: true,
     hosts: ['nhentai.net'],
     login: { secrets: ['apiKey'] },
     settings: [
