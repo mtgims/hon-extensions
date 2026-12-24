@@ -309,14 +309,14 @@
     {
       "id": "moe.atsu",
       "name": "Atsumaru",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "Search, read and download manga, manhwa and manhua from atsu.moe, chapter by chapter. Its pages are AVIF pictures",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRg4CAABXRUJQVlA4IAICAADQDQCdASpgAGAAPlEmkkWjoiITmwS4OAUEtIAK8Y7GP6zybp5x+Qrn67FqBXR3GDTD/7j6JefL6LIGc3FpJn7SrMtsi3aRPAQPxsN9EcbDutx7UG9v91TidJTKLZxVyjcenvdHW5R+9jNnczuihtIcazX9LeOHAAD++y5HDyAz4qQNUH5zH+r/dfjd1HGdfJASFO2avo41K7NfkRCa9jEqfl4hxwraWWFlThMuxl3UrEMC1D2vRieCI4w7n+rVo/5cx1bLsbAYiQ4oz9UBiJ3bgbf7MGQ92vlYuw74muh3swabCJ2G12Vc2syeFH8/KD57eFGHcvO+YJ1Up0bLDAO+PV8GjUhLTLaKszF97SGoLZ/QLC4ss5wRSdfo278Wfd5CPNT4gZvECdiuhaOz4ejnk0tIhfeGK/TV/Y01ZTW7Ee3sP4KgfLVo5MuPvTsUwyUmuDHXKuH/Jf+r0rmOaBn37U+tJWOtK3jWN0IPz7S22nh/PS6JO5z+itwOQBZ2xwpRT280TJGupvtrLWBthwziS1h2RGIoKM+/c9Bg/8Ry/FICfL/6rrKgh7NEPz9L3gXkiAXKIYnER64NqTAVgqrGB8k1WXH7PR+aRZUv/IEk2y9pPuAmRNHReJv780T5YEzH/Rt/uErXkhipJjNEDLD9e9kDexRQbjUJqkKmJ8vsAAAA",
       "url": "atsumaru.js",
-      "sha256": "0e478a662a5cf0e09e45c20616843de224c94f16de149374bcb6343464129034"
+      "sha256": "3c74902840554018c79a613a24d8746d0c4e3952ae25fa4ca68caa3d94ff4af0"
     },
     {
       "id": "com.baetoon",

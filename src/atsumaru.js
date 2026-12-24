@@ -2,7 +2,7 @@
 // Atsumaru (atsu.moe), through the API and the search index its own pages use. Its pages are
 // AVIF pictures only.
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const SITE = 'https://atsu.moe';
 const CDN = 'https://cdn.atsu.moe/static/';
 const LIMIT = 40;
@@ -18,9 +18,13 @@ async function checked(r) {
   throw host.error('site', 'Atsumaru answered ' + r.status + '.');
 }
 
-/** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
+/**
+ * The site mixes up a chapter's pages, with nothing in the answer to tell, for a request that
+ * doesn't say it comes from its own pages as a browser's does.
+ * @param {string} path @param {ExtensionHost.FetchOptions['query']} [query]
+ */
 async function get(path, query) {
-  return checked(await host.fetch(SITE + path, { query, headers: { Accept: 'application/json' } }));
+  return checked(await host.fetch(SITE + path, { query, headers: { Accept: 'application/json', 'Sec-Fetch-Site': 'same-origin' } }));
 }
 
 /** @param {unknown} p */
@@ -324,6 +328,13 @@ var extension = {
       if (!item.chapters?.length) throw new Error('no chapters');
       const pages = await this.pages({ id: item.id, chapter: item.chapters[item.chapters.length - 1].id });
       if (!pages.length || !String(pages[0]).startsWith('https://')) throw new Error('bad pages');
+    },
+    async "a chapter's pages come in order"() {
+      // One upload whose files are numbered as they're read; most are named by a hash.
+      const pages = await this.pages({ id: 'N7JpR', chapter: 'K0pE5ORo' });
+      const files = pages.map((/** @type {any} */ p) => Number(String(p).replace(/^.*\/(\d+)\.\w+$/, '$1')));
+      if (files.some(Number.isNaN)) throw new Error('the files are not numbered any more: pick another chapter');
+      if (files.some((n, i) => n !== i)) throw new Error('out of order: ' + files.slice(0, 8).join(', ') + '…');
     },
   },
 };
