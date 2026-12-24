@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<ZEIST_REVISION>.<its own rev>.
-const ZEIST_REVISION = 0;
+const ZEIST_REVISION = 1;
 
 /**
  * @typedef {object} ZeistSite
@@ -179,6 +179,7 @@ const ZEIST_REVISION = 0;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]
@@ -284,6 +285,7 @@ function zeistmanga(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts: [BARE, 'googleusercontent.com', 'blogspot.com', 'blogger.com'],
       rateLimits: [{ host: BARE, requests: c.requests || 2, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/(\\d{4}/\\d{2}/[^/?#]+)\\.html', id: '$1' }],
@@ -414,6 +416,6 @@ function zeistmanga(c) {
   };
 }
 
-var theme = { manifest: {"id": "zeistmanga", "name": "ZeistManga", "version": "1.0.0", "fields": []}, extension: zeistmanga };
+var theme = { manifest: {"id": "zeistmanga", "name": "ZeistManga", "version": "1.1.0", "fields": []}, extension: zeistmanga };
 
-;var extension = theme.extension({"id":"com.blogspot.jentranslation11","name":"JenTranslation","site":"https://jentranslation11.blogspot.com","languages":["es"],"about":"Manga para adultos","version":"1.0.0"});
+;var extension = theme.extension({"id":"com.blogspot.jentranslation11","name":"JenTranslation","site":"https://jentranslation11.blogspot.com","languages":["es"],"adult":true,"about":"Manga para adultos","version":"1.1.0"});

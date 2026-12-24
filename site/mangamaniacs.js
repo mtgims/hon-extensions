@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 3;
+const MADARA_REVISION = 4;
 
 /**
  * @typedef {object} MadaraSite
@@ -179,6 +179,7 @@ const MADARA_REVISION = 3;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]  what the site has, for the description: "Manhwa", "Adult manhwa"…
@@ -558,6 +559,7 @@ function madara(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: hosts.map((h) => ({ host: h, requests, seconds: 1, path: '^/(?!wp-content/)' })),
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + FOLDER + '/' + PATH + '/([^/?#]+)', id: '$1' }],
@@ -695,6 +697,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.3.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"org.mangamaniacs","name":"MangaManiacs","site":"https://mangamaniacs.org","languages":["en"],"about":"Adult manhwa","version":"1.3.0"});
+;var extension = theme.extension({"id":"org.mangamaniacs","name":"MangaManiacs","site":"https://mangamaniacs.org","languages":["en"],"adult":true,"about":"Adult manhwa","version":"1.4.0"});

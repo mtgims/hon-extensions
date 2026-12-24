@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 3;
+const MADARA_REVISION = 4;
 
 /**
  * @typedef {object} MadaraSite
@@ -179,6 +179,7 @@ const MADARA_REVISION = 3;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]  what the site has, for the description: "Manhwa", "Adult manhwa"…
@@ -558,6 +559,7 @@ function madara(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: hosts.map((h) => ({ host: h, requests, seconds: 1, path: '^/(?!wp-content/)' })),
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + FOLDER + '/' + PATH + '/([^/?#]+)', id: '$1' }],
@@ -695,6 +697,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.3.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"org.orchisasia","name":"Orchisasia","site":"https://www.orchisasia.org","languages":["en"],"path":"comic","about":"Adult manhwa","icon":"data:image/webp;base64,UklGRoICAABXRUJQVlA4WAoAAAAQAAAAMQAAMQAAQUxQSHsAAAABcFpt27J8uOZfKhJlAGcD3cVZgUR0GhvQSdbcHSZw+/76vPVPETEBTJ1sCWSK4LTfAhJaXIHztgDRlW4K4busRcgjTsH3MsKzVEivXoSXyqemcc85BT+7EfbOl+LXtSNYbENxSTGoKVztDcH9StSMYVrR4QQ7RC1TiwMAVlA4IOABAACQCwCdASoyADIAPlEij0WjoiESDAYAOAUEswBo+oAaxV03ATtBBgNsB5gP2K6jHkQdZf6AHSe/tf+0HswkzcTpG4F7pXFa7nLYpAUkJfPGD69Jn/krZKkEXxqSQLQ3obiq7maIqAD+/IZ//7u7//dxH//uw88UQs/Ttz90F5PsBQ7w7KD3YBkv89q/kOyN/xkWsKjGMwv//58C8MyKjiCAp7eSf/Nwl/cXcSp8e7hY//13Q/+COrCD/T195yxvI9w58wsAuaAK5bU4TPZAOK39CRlZPNoyEqhqRz00xLEi9Qtjr8oSQraTOpzyYCOubuep6EpM3EhxuGMScTGMeA8Alg7xNa7mN/PBiteEgAY6IOJzC153PAZP7jbZFX9zzCVvtH/O/Isjq7vMN/dVzYVEMkRZp80UzSNDDjskjMJ1gf8XxYg/qeTRkgWKa3n7nr8OVCR05SWp+cC2f28XEoxfXi0l2v950arvn9XJJ+hGKTLhp/AiyH0t/9YkuO/cR3b5sO4OK4jajqBoW6V/1V3OxOJ2z659YrjP0bjrubx/fVE3xosDw7Rr2zv+JH+3O7Wn4DLAOEXGsix4LiAqg2No2V0i9ALeTB6AKGW/3odY5P4rf7RW4WCZQr/yzqhAAAA=","version":"1.3.0"});
+;var extension = theme.extension({"id":"org.orchisasia","name":"Orchisasia","site":"https://www.orchisasia.org","languages":["en"],"adult":true,"path":"comic","about":"Adult manhwa","icon":"data:image/webp;base64,UklGRoICAABXRUJQVlA4WAoAAAAQAAAAMQAAMQAAQUxQSHsAAAABcFpt27J8uOZfKhJlAGcD3cVZgUR0GhvQSdbcHSZw+/76vPVPETEBTJ1sCWSK4LTfAhJaXIHztgDRlW4K4busRcgjTsH3MsKzVEivXoSXyqemcc85BT+7EfbOl+LXtSNYbENxSTGoKVztDcH9StSMYVrR4QQ7RC1TiwMAVlA4IOABAACQCwCdASoyADIAPlEij0WjoiESDAYAOAUEswBo+oAaxV03ATtBBgNsB5gP2K6jHkQdZf6AHSe/tf+0HswkzcTpG4F7pXFa7nLYpAUkJfPGD69Jn/krZKkEXxqSQLQ3obiq7maIqAD+/IZ//7u7//dxH//uw88UQs/Ttz90F5PsBQ7w7KD3YBkv89q/kOyN/xkWsKjGMwv//58C8MyKjiCAp7eSf/Nwl/cXcSp8e7hY//13Q/+COrCD/T195yxvI9w58wsAuaAK5bU4TPZAOK39CRlZPNoyEqhqRz00xLEi9Qtjr8oSQraTOpzyYCOubuep6EpM3EhxuGMScTGMeA8Alg7xNa7mN/PBiteEgAY6IOJzC153PAZP7jbZFX9zzCVvtH/O/Isjq7vMN/dVzYVEMkRZp80UzSNDDjskjMJ1gf8XxYg/qeTRkgWKa3n7nr8OVCR05SWp+cC2f28XEoxfXi0l2v950arvn9XJJ+hGKTLhp/AiyH0t/9YkuO/cR3b5sO4OK4jajqBoW6V/1V3OxOJ2z659YrjP0bjrubx/fVE3xosDw7Rr2zv+JH+3O7Wn4DLAOEXGsix4LiAqg2No2V0i9ALeTB6AKGW/3odY5P4rf7RW4WCZQr/yzqhAAAA=","version":"1.4.0"});

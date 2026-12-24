@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 3;
+const MADARA_REVISION = 4;
 
 /**
  * @typedef {object} MadaraSite
@@ -179,6 +179,7 @@ const MADARA_REVISION = 3;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]  what the site has, for the description: "Manhwa", "Adult manhwa"…
@@ -558,6 +559,7 @@ function madara(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: hosts.map((h) => ({ host: h, requests, seconds: 1, path: '^/(?!wp-content/)' })),
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + FOLDER + '/' + PATH + '/([^/?#]+)', id: '$1' }],
@@ -695,6 +697,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.3.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.topcomicporno","name":"TopComicPorno","site":"https://topcomicporno.com","languages":["es"],"about":"Adult comics","icon":"data:image/webp;base64,UklGRkwCAABXRUJQVlA4IEACAAAwEQCdASpgAGAAPlEkjUQjoqGYDAQAOAUEsQBpUAC9V/GD8meSJ7k4RL+Afqr2APtm31/mA/XT9APeg9AHkgdYx6AH65emJ+pvwv/tv6R+rOpm1yf9jXPY0dDBD900JNDtlxaPm69aYNTKfk5h9mOeJskvTpd7yxyRU2PdJYZcttjrygfkONglUdXQcKYkyTTIAAD++3sX/+rP6gaq+fuYMEbN7lYrLO5rlctvua5F7Ujui+n/AOudEa9ILBHJ/X0w2zxcf8y6TDuP8jiKILj/wb7duak47c3kYvUPUv7e7trWkAESQCqM7xopbX/8xmQLWnhAXA8x59MLnOMvrhCTBIUds9SOwlIyOLzOdKMkcRI7u7zPsApDDaTvyGGi6lvDIE/zVmZeXuGWO5fxK7qi+iFDoosuAT8ISmhn6xdwuHmcpFpp/6e33ZGuz1zn1WEDMSSAPKIXauGMg22cVn7DlUshAWP0W+Xn7ctpdqFRHhUtv+KR8dVhitGXpNB+beChcHXJWCdcfr+lb5/IUjS2zxuzCQ0IHgZ/Pz0F19AT+XFT8X+6c/WLSQ3L1Mr/SiL9gyv40dNeUigXiPzWr0cUobjSfh95gOZz5PVF7Pky/qr9eYUJf8ugHmmDGa/Nj9FU6lVJ373CJBBzksyFmMuIsFLc4+XCDo5yueUHdlvDM0CQvAkTODIUeaCLAfHUKskJpgN4LSxR8YP2UwvwM8GkNG3CCUke7LYfH6zwe/wpwz03j8Ode3RElcYwTDgAAAA=","version":"1.3.0"});
+;var extension = theme.extension({"id":"com.topcomicporno","name":"TopComicPorno","site":"https://topcomicporno.com","languages":["es"],"adult":true,"about":"Adult comics","icon":"data:image/webp;base64,UklGRkwCAABXRUJQVlA4IEACAAAwEQCdASpgAGAAPlEkjUQjoqGYDAQAOAUEsQBpUAC9V/GD8meSJ7k4RL+Afqr2APtm31/mA/XT9APeg9AHkgdYx6AH65emJ+pvwv/tv6R+rOpm1yf9jXPY0dDBD900JNDtlxaPm69aYNTKfk5h9mOeJskvTpd7yxyRU2PdJYZcttjrygfkONglUdXQcKYkyTTIAAD++3sX/+rP6gaq+fuYMEbN7lYrLO5rlctvua5F7Ujui+n/AOudEa9ILBHJ/X0w2zxcf8y6TDuP8jiKILj/wb7duak47c3kYvUPUv7e7trWkAESQCqM7xopbX/8xmQLWnhAXA8x59MLnOMvrhCTBIUds9SOwlIyOLzOdKMkcRI7u7zPsApDDaTvyGGi6lvDIE/zVmZeXuGWO5fxK7qi+iFDoosuAT8ISmhn6xdwuHmcpFpp/6e33ZGuz1zn1WEDMSSAPKIXauGMg22cVn7DlUshAWP0W+Xn7ctpdqFRHhUtv+KR8dVhitGXpNB+beChcHXJWCdcfr+lb5/IUjS2zxuzCQ0IHgZ/Pz0F19AT+XFT8X+6c/WLSQ3L1Mr/SiL9gyv40dNeUigXiPzWr0cUobjSfh95gOZz5PVF7Pky/qr9eYUJf8ugHmmDGa/Nj9FU6lVJ373CJBBzksyFmMuIsFLc4+XCDo5yueUHdlvDM0CQvAkTODIUeaCLAfHUKskJpgN4LSxR8YP2UwvwM8GkNG3CCUke7LYfH6zwe/wpwz03j8Ode3RElcYwTDgAAAA=","version":"1.4.0"});

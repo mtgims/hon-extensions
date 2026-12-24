@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<THEMESIA_REVISION>.<its own rev>.
-const THEMESIA_REVISION = 2;
+const THEMESIA_REVISION = 3;
 
 /**
  * @typedef {object} ThemesiaSite
@@ -178,6 +178,7 @@ const THEMESIA_REVISION = 2;
  * @property {string} name
  * @property {string} site  https://host or https://host/folder, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]
@@ -312,6 +313,7 @@ function mangathemesia(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: hosts.map((h) => ({ host: h, requests, seconds: 1, path: '^/(?!wp-content/)' })),
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + SITE.slice(ORIGIN.length) + '/' + PATH + '/([^/?#]+)', id: '$1' }],
@@ -463,4 +465,4 @@ function atobText(b64) {
   }
 }
 
-var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.2.0", "fields": []}, extension: mangathemesia };
+var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.3.0", "fields": []}, extension: mangathemesia };

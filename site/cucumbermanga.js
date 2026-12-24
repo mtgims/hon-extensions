@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 3;
+const MADARA_REVISION = 4;
 
 /**
  * @typedef {object} MadaraSite
@@ -179,6 +179,7 @@ const MADARA_REVISION = 3;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]  what the site has, for the description: "Manhwa", "Adult manhwa"…
@@ -558,6 +559,7 @@ function madara(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: hosts.map((h) => ({ host: h, requests, seconds: 1, path: '^/(?!wp-content/)' })),
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + FOLDER + '/' + PATH + '/([^/?#]+)', id: '$1' }],
@@ -695,6 +697,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.3.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.cucumbermanga","name":"Cucumber Manga","site":"https://cucumbermanga.com","languages":["en"],"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRlwFAABXRUJQVlA4IFAFAAAQGQCdASpgAGAAPlEijkSjoiGWO210OAUEoA013vPM8kW2N0eQnb79De3A8wHnOekfoiPUd9ADpZP73W++kohKNI/6DhplhcKO2g5KqO30S9Fj05/1PcK/XPrGIBlKMpcsuf9yhpD8Dn4xBcbUQlKmslaaq0WwY32XwkksB7+i7vCECH/a5jLdJnKooK79KrhM1xNK5oOQCoYVrBvZc74YC9++2Pue4veFUqtfoFUa8WYK56OZIRo2fdh5/KJLZSzBe6HRLbuu2/r2EHlllGAaAAD+/XcY3wh2R8vcVAGF+pua3+ugntBNf6SOiTQMz/MKAyMNV1EUoeYr0wPpMw80v/Z33Lw3lyivJ6Mo6SAbVmNzOa7vi7XhloW5AfNsz6dpYxk+HzvtmN5w88ux/NkiZ4K1IfeFHQK7+YEWXs+osc/CsFaHJyWxEWXdp5fe/QgluPcc6cpcAfvUvMMn/6uazBhcuXOpHcGlHh4X1VrBZOyu5cwfn4/LjukSnvLzdvz5QI1NBf3lL8bCYEBorPSjA9rpbCv+rzRL+qLI1k5qtFABS6/PV4h09Xsc/Y25eEXjCIeZBw5vPAcFg6qSdcjsnSkMq0/an1UGtwvHc1vPAya5nU26r1zejvx+8eWXQMq4oZbcZ+0NT6L/sbUboy3siuLq8ONbmfnafMZW5m9qcT8rUb+YPK+tMHV5yE8sAIFcwP6m/sXKtcjWtIznnup/0r4utzLXdDMca7G/2eHRVY8bp2cWQ+pgYNK710k+LN59L8l89ZZVIPv96PGlUAtQYg2iNT1p6TQfiQ5Uv+zRjPlqClP0npPPf5+CvAU6xshJ+JnX4ZLGRB1GTKvurpCtJR0lLb9yDmaZ/BkrHt96z+8oLroe+R3ueM96u34QG3XBonyu1k2vVF8aoM34T9F9rQnkH+eym0XPDnb3Drd/3PWRcPveT8ABL/vVRFoU+mWV87oOY9OPwq7Dvy1QY5db5NpNjJxvvcs3/xa8knOpknl8k9sq2X+CFoLUfKXGBxc+aWHIH7w8i2gdWO9oT1CMFlS3xYBheFCbV/CCNRax4RAdIMntflbsJArD3983ldqIl7sgu7nhnnrSwEF2ar5WIZV2aKKOfGNktDF2vO7cLu4vljNJmW24d6ETKrePHGenpkOrFOQ3jlbLs6uK/xM6el1pRqpe11FIJtS4WMnDMBytR7Sjm3PFqxK0FhY4VRMOCiIi7Ku+VEhJ9sCMeZLD2WbyaKrEQzJr60JYDr9r8a1CLpqwo4Uu5biNvKycSPM3lL90tYpaSRpYn7NYTWdU989Xd5HltXzLsHKfD4HWHfzew7pypZFIoe2C6w+dxNeH8HS030KY9B9oFKRhxym/9XL5LGKwTcVrBKrb4sEcPXdPZ+t0KV6415i0L/8qYIiLWeE2PZmf0PHIyRY5STjZe34B6SaiDeuDeASuhs0WrU5TvVWKfuNF3JYgCxczZzSM7GFFnsJDGCAYuYl61Zl/d6Aldqm5kgKQhPhSBaIX3kSKrtoPS1bGOzHZf9D3Tv0MYeCoTrkhiZzFAfbVofM3K0b5LLF+oJLxr+rslszKWcFZUymESB2YfFMEZ++iZaOL/n06VUG3RYCRUod7wAKLc44QOXLU0yA36Ygk0EHqgNb0TQKAqtS438VdDvsAh58kk6vB3gbJWFbKgZtI4rSiQdgdzrThiLrZJdfhuJ1tDnWdQfkuVYwZfuuZCtlPUHxQ4i01OfyvhvzijPRkOVwsSF5gcdI3iFzM6DKX5JV92VA5MYDnRqW2HH35X9vL42zGPBqsMBrJ0b61oGR/aAAA","version":"1.3.0"});
+;var extension = theme.extension({"id":"com.cucumbermanga","name":"Cucumber Manga","site":"https://cucumbermanga.com","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRlwFAABXRUJQVlA4IFAFAAAQGQCdASpgAGAAPlEijkSjoiGWO210OAUEoA013vPM8kW2N0eQnb79De3A8wHnOekfoiPUd9ADpZP73W++kohKNI/6DhplhcKO2g5KqO30S9Fj05/1PcK/XPrGIBlKMpcsuf9yhpD8Dn4xBcbUQlKmslaaq0WwY32XwkksB7+i7vCECH/a5jLdJnKooK79KrhM1xNK5oOQCoYVrBvZc74YC9++2Pue4veFUqtfoFUa8WYK56OZIRo2fdh5/KJLZSzBe6HRLbuu2/r2EHlllGAaAAD+/XcY3wh2R8vcVAGF+pua3+ugntBNf6SOiTQMz/MKAyMNV1EUoeYr0wPpMw80v/Z33Lw3lyivJ6Mo6SAbVmNzOa7vi7XhloW5AfNsz6dpYxk+HzvtmN5w88ux/NkiZ4K1IfeFHQK7+YEWXs+osc/CsFaHJyWxEWXdp5fe/QgluPcc6cpcAfvUvMMn/6uazBhcuXOpHcGlHh4X1VrBZOyu5cwfn4/LjukSnvLzdvz5QI1NBf3lL8bCYEBorPSjA9rpbCv+rzRL+qLI1k5qtFABS6/PV4h09Xsc/Y25eEXjCIeZBw5vPAcFg6qSdcjsnSkMq0/an1UGtwvHc1vPAya5nU26r1zejvx+8eWXQMq4oZbcZ+0NT6L/sbUboy3siuLq8ONbmfnafMZW5m9qcT8rUb+YPK+tMHV5yE8sAIFcwP6m/sXKtcjWtIznnup/0r4utzLXdDMca7G/2eHRVY8bp2cWQ+pgYNK710k+LN59L8l89ZZVIPv96PGlUAtQYg2iNT1p6TQfiQ5Uv+zRjPlqClP0npPPf5+CvAU6xshJ+JnX4ZLGRB1GTKvurpCtJR0lLb9yDmaZ/BkrHt96z+8oLroe+R3ueM96u34QG3XBonyu1k2vVF8aoM34T9F9rQnkH+eym0XPDnb3Drd/3PWRcPveT8ABL/vVRFoU+mWV87oOY9OPwq7Dvy1QY5db5NpNjJxvvcs3/xa8knOpknl8k9sq2X+CFoLUfKXGBxc+aWHIH7w8i2gdWO9oT1CMFlS3xYBheFCbV/CCNRax4RAdIMntflbsJArD3983ldqIl7sgu7nhnnrSwEF2ar5WIZV2aKKOfGNktDF2vO7cLu4vljNJmW24d6ETKrePHGenpkOrFOQ3jlbLs6uK/xM6el1pRqpe11FIJtS4WMnDMBytR7Sjm3PFqxK0FhY4VRMOCiIi7Ku+VEhJ9sCMeZLD2WbyaKrEQzJr60JYDr9r8a1CLpqwo4Uu5biNvKycSPM3lL90tYpaSRpYn7NYTWdU989Xd5HltXzLsHKfD4HWHfzew7pypZFIoe2C6w+dxNeH8HS030KY9B9oFKRhxym/9XL5LGKwTcVrBKrb4sEcPXdPZ+t0KV6415i0L/8qYIiLWeE2PZmf0PHIyRY5STjZe34B6SaiDeuDeASuhs0WrU5TvVWKfuNF3JYgCxczZzSM7GFFnsJDGCAYuYl61Zl/d6Aldqm5kgKQhPhSBaIX3kSKrtoPS1bGOzHZf9D3Tv0MYeCoTrkhiZzFAfbVofM3K0b5LLF+oJLxr+rslszKWcFZUymESB2YfFMEZ++iZaOL/n06VUG3RYCRUod7wAKLc44QOXLU0yA36Ygk0EHqgNb0TQKAqtS438VdDvsAh58kk6vB3gbJWFbKgZtI4rSiQdgdzrThiLrZJdfhuJ1tDnWdQfkuVYwZfuuZCtlPUHxQ4i01OfyvhvzijPRkOVwsSF5gcdI3iFzM6DKX5JV92VA5MYDnRqW2HH35X9vL42zGPBqsMBrJ0b61oGR/aAAA","version":"1.4.0"});

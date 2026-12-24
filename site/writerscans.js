@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<KEYOAPP_REVISION>.<its own rev>.
-const KEYOAPP_REVISION = 1;
+const KEYOAPP_REVISION = 2;
 
 /**
  * @typedef {object} KeyoappSite
@@ -178,6 +178,7 @@ const KEYOAPP_REVISION = 1;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]
@@ -269,6 +270,7 @@ function keyoapp(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/series/([^/?#]+)', id: '$1' }],
@@ -393,6 +395,6 @@ function keyoapp(c) {
   };
 }
 
-var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.1.0", "fields": []}, extension: keyoapp };
+var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.2.0", "fields": []}, extension: keyoapp };
 
-;var extension = theme.extension({"id":"com.writerscans","name":"Writer Scans","site":"https://writerscans.com","languages":["en"],"icon":"data:image/webp;base64,UklGRjIDAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSNkAAAABgGJr2yLknX+gQXOHpAuA7BZJ7g6NDbgkSB7dpRItORtwp7n+/3wvOsMSImICACgLEeX9U2Pt5cFQFn7aiBx9pJDC0xZ/KAA2sm4ojjZGOw43w6BgI/eNWvir88GDYFiIvqChyw8uwsIwNV0b5iP2juJlFTU0dC98jB6g9kBh3gqNF4fli/9R0kftQcjUAjqebgMCLynuNMeAVn64EnlPBvy2qF3IB7ugFOIOqY38EG04qQAoxK5RKMYI6fT6WBYABd+KbUOSD/MpUBZ+KgU7qaC5Pi8EUBYAAFZQOCAyAgAAcA0AnQEqFAAUAD5RIoxEo6IhFAaoOAUEtgbYAhyrDvE+u/hLyBmxPaX9gMpZ42/zPmr0AHmA/Tf+6byr1oHoAfqr6VX+O/s3wefsp+zPsmmwzZbJmqeffYA/UP/ecA1+qoZabd28WZmOr/6Gdt6V1blq4QAA4n204E7Cp/q+awuAv5hEDZv22Iw372U36mJ7/2AYzH57LBY//ZLZt+14cnO13f/fdvP83HwCZyo9JC5GVvjvNv4mVCpT5n/EBHddj/j/iP/3/1Hwl1qHGR5b3av73SPntBnx/xj9UdhMcchoM1Of+e1buk9PeQPxpLcv/TEOuwAuXRPb5vl2oZ17Ya5/piu/47/hx5McrvIeGDJMrD7DzQ/t+kg21BX0pD+JR/oSd+cAAhRAbgf/024MEAGlgGp491b9+QONwLX069PtDplT7MI5Y9KH6+Nr7k69nZ/L/ks/5/HurL8J9RcqWJmoC5a7kqt7klugHnKbi+9L61QztR1CPbX7/kOFLnvY6vwV9P37wHOMx7rr4gapnJb57140BVm595PP/oUZjljA5Fg9Sj9/WOHYfndex/jUHNtscD6wfvoJLnfY1gH2cVfabVKgVbzea3FyUbN43/nV9f8+IKB/UeZW1ZNr7ZPH+/LPgCGfvmB0vsZCBGp99LqwTGYMJFb/jLwqp+YydlexLfyuS/Br/guiAxU7nXYxILUJM/y34dkOkIflge/iSya/npfahs+smvAaSzB4gAAAAA==","version":"1.1.0"});
+;var extension = theme.extension({"id":"com.writerscans","name":"Writer Scans","site":"https://writerscans.com","languages":["en"],"icon":"data:image/webp;base64,UklGRjIDAABXRUJQVlA4WAoAAAAQAAAAEwAAEwAAQUxQSNkAAAABgGJr2yLknX+gQXOHpAuA7BZJ7g6NDbgkSB7dpRItORtwp7n+/3wvOsMSImICACgLEeX9U2Pt5cFQFn7aiBx9pJDC0xZ/KAA2sm4ojjZGOw43w6BgI/eNWvir88GDYFiIvqChyw8uwsIwNV0b5iP2juJlFTU0dC98jB6g9kBh3gqNF4fli/9R0kftQcjUAjqebgMCLynuNMeAVn64EnlPBvy2qF3IB7ugFOIOqY38EG04qQAoxK5RKMYI6fT6WBYABd+KbUOSD/MpUBZ+KgU7qaC5Pi8EUBYAAFZQOCAyAgAAcA0AnQEqFAAUAD5RIoxEo6IhFAaoOAUEtgbYAhyrDvE+u/hLyBmxPaX9gMpZ42/zPmr0AHmA/Tf+6byr1oHoAfqr6VX+O/s3wefsp+zPsmmwzZbJmqeffYA/UP/ecA1+qoZabd28WZmOr/6Gdt6V1blq4QAA4n204E7Cp/q+awuAv5hEDZv22Iw372U36mJ7/2AYzH57LBY//ZLZt+14cnO13f/fdvP83HwCZyo9JC5GVvjvNv4mVCpT5n/EBHddj/j/iP/3/1Hwl1qHGR5b3av73SPntBnx/xj9UdhMcchoM1Of+e1buk9PeQPxpLcv/TEOuwAuXRPb5vl2oZ17Ya5/piu/47/hx5McrvIeGDJMrD7DzQ/t+kg21BX0pD+JR/oSd+cAAhRAbgf/024MEAGlgGp491b9+QONwLX069PtDplT7MI5Y9KH6+Nr7k69nZ/L/ks/5/HurL8J9RcqWJmoC5a7kqt7klugHnKbi+9L61QztR1CPbX7/kOFLnvY6vwV9P37wHOMx7rr4gapnJb57140BVm595PP/oUZjljA5Fg9Sj9/WOHYfndex/jUHNtscD6wfvoJLnfY1gH2cVfabVKgVbzea3FyUbN43/nV9f8+IKB/UeZW1ZNr7ZPH+/LPgCGfvmB0vsZCBGp99LqwTGYMJFb/jLwqp+YydlexLfyuS/Br/guiAxU7nXYxILUJM/y34dkOkIflge/iSya/npfahs+smvAaSzB4gAAAAA==","version":"1.2.0"});

@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<KEYOAPP_REVISION>.<its own rev>.
-const KEYOAPP_REVISION = 1;
+const KEYOAPP_REVISION = 2;
 
 /**
  * @typedef {object} KeyoappSite
@@ -178,6 +178,7 @@ const KEYOAPP_REVISION = 1;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]
@@ -269,6 +270,7 @@ function keyoapp(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/series/([^/?#]+)', id: '$1' }],
@@ -393,6 +395,6 @@ function keyoapp(c) {
   };
 }
 
-var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.1.0", "fields": []}, extension: keyoapp };
+var theme = { manifest: {"id": "keyoapp", "name": "Keyoapp", "version": "1.2.0", "fields": []}, extension: keyoapp };
 
-;var extension = theme.extension({"id":"com.nyanukafe","name":"Nyanu Kafe","site":"https://nyanukafe.com","languages":["en"],"icon":"data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAQBQCdASoUABQAPlEkjkWjoiEUBAA4BQS2AF2XgTwD8gOQM0A4h0iCQeLSqe30AtIAAPxTCMqfOGs/rD/s1e7WMTzGf/g1grqI5xX/gughG11WNw8pX86LUbVpl3qgGgmLDn0Q/pg6PepHeGKHu3fL6SR4Z+3KLOR/s5B2QI+g26URX9yRkzJ3+YHbd6TSSYl5//ql/2l+v4rlc0Qy97hpeGax4eXmIoeulLfn3y937mUDUtpl/brr9mt1ec4DO9IGyHgAAAA=","version":"1.1.0"});
+;var extension = theme.extension({"id":"com.nyanukafe","name":"Nyanu Kafe","site":"https://nyanukafe.com","languages":["en"],"icon":"data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAQBQCdASoUABQAPlEkjkWjoiEUBAA4BQS2AF2XgTwD8gOQM0A4h0iCQeLSqe30AtIAAPxTCMqfOGs/rD/s1e7WMTzGf/g1grqI5xX/gughG11WNw8pX86LUbVpl3qgGgmLDn0Q/pg6PepHeGKHu3fL6SR4Z+3KLOR/s5B2QI+g26URX9yRkzJ3+YHbd6TSSYl5//ql/2l+v4rlc0Qy97hpeGax4eXmIoeulLfn3y937mUDUtpl/brr9mt1ec4DO9IGyHgAAAA=","version":"1.2.0"});

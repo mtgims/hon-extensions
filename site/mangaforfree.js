@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 3;
+const MADARA_REVISION = 4;
 
 /**
  * @typedef {object} MadaraSite
@@ -179,6 +179,7 @@ const MADARA_REVISION = 3;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]  what the site has, for the description: "Manhwa", "Adult manhwa"…
@@ -558,6 +559,7 @@ function madara(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts,
       rateLimits: hosts.map((h) => ({ host: h, requests, seconds: 1, path: '^/(?!wp-content/)' })),
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + FOLDER + '/' + PATH + '/([^/?#]+)', id: '$1' }],
@@ -695,6 +697,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.3.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"net.mangaforfree","name":"MangaForFree.net","site":"https://mangaforfree.net","languages":["en"],"pagedChapters":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABQDACdASouAC4APlEmjkYjoiEhI4sAcAoJbAEEAThjcWtfG/w85MLdHFnl7X47aOekB5gOgt6AH9k/0fWc+hL5Z37M/Cb+337M+zMngB1bU9NXoLrq2ZkvR2NjQHJVnNeP8yJ7qJStYtqYAAD+7afql0/7f2f0urzHjIJthG/rvRLmSkjv/fKY2r//MvMy8y1/nhtq3f4fblstGyR9NangF7iFqlbEX6BE7X3ukqtTtADzk+kFVWrfJs8s81dO+y99FrZzcoPde3g5e3tq7sZY6jkqDerZgEF5L9nCyoJ55cNvtPpW4lqjM+F7OfxVwhA9Zv7Gk6y+erwQeaNLgrfp7p1q0piy20LeZKYoAPbDpWm6P9LzBnkIQZNHyGCfDbWLWOMDtgFiy9pEIqsTdSbBDy5+KR32Y72Go2uDin8kn+mAoHf7bsF8DCqUwTHBnd1Fvf9U/RzyjSlFH3Wib/8Nf8p80gzVQ5GTXjO0L/ofRa1r5/qkV8srbP5GyIgbsrDFY+TRfZyxsftcg6BK/+aFhrC/C2O3/n8fcwbaNgAAAA==","version":"1.3.0"});
+;var extension = theme.extension({"id":"net.mangaforfree","name":"MangaForFree.net","site":"https://mangaforfree.net","languages":["en"],"adult":true,"pagedChapters":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABQDACdASouAC4APlEmjkYjoiEhI4sAcAoJbAEEAThjcWtfG/w85MLdHFnl7X47aOekB5gOgt6AH9k/0fWc+hL5Z37M/Cb+337M+zMngB1bU9NXoLrq2ZkvR2NjQHJVnNeP8yJ7qJStYtqYAAD+7afql0/7f2f0urzHjIJthG/rvRLmSkjv/fKY2r//MvMy8y1/nhtq3f4fblstGyR9NangF7iFqlbEX6BE7X3ukqtTtADzk+kFVWrfJs8s81dO+y99FrZzcoPde3g5e3tq7sZY6jkqDerZgEF5L9nCyoJ55cNvtPpW4lqjM+F7OfxVwhA9Zv7Gk6y+erwQeaNLgrfp7p1q0piy20LeZKYoAPbDpWm6P9LzBnkIQZNHyGCfDbWLWOMDtgFiy9pEIqsTdSbBDy5+KR32Y72Go2uDin8kn+mAoHf7bsF8DCqUwTHBnd1Fvf9U/RzyjSlFH3Wib/8Nf8p80gzVQ5GTXjO0L/ofRa1r5/qkV8srbP5GyIgbsrDFY+TRfZyxsftcg6BK/+aFhrC/C2O3/n8fcwbaNgAAAA==","version":"1.4.0"});

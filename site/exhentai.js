@@ -287,9 +287,10 @@ var extension = {
   manifest: {
     id: EX ? 'org.exhentai' : 'org.e-hentai',
     name: NAME,
-    version: '1.4.1',
+    version: '1.5.0',
     support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
+    adult: true,
     description: EX
       ? 'Search, read and download from exhentai.org. Needs an E-Hentai account with access'
       : 'Search, read and download from e-hentai.org. Sign in for favorites, Watched and original images',

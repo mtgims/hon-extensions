@@ -160,13 +160,14 @@ var extension = {
   manifest: {
     id: 'net.nhentai',
     name: 'nHentai',
-    version: '1.2.1',
+    version: '1.3.0',
     support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download from nhentai.net. Add an API key for favorites and your blacklist',
     icon: 'data:image/webp;base64,UklGRvgCAABXRUJQVlA4IOwCAABQEgCdASpgAGAAPlEkjkSjoiEVy7SwOAUEoA1efFfIcnru73E5NOwPkz3WPqteYD9AP8z/K+EA/arrAPQA8pf9Wvgv/bv0df//eRFcGaUqwIVm9UvPDyXI7iENJiQWv/Lmr+9P9m4xfXt3W1/3wObCO8PnZhkw+vAiqef99JLHebTuNhCoeXheMa3zrXXbCYRWwKBroJDNmT4W+AD+/IwgCO4B7FuPskjP0/178e5t2XKgNxP7US3wCZieosFwgplx5YLIxl2TkLTuwIKipbpekXrThA819fT7k3m1gVj+SCejOrbu13If+swzNW2KQWdV3xOSZJL07xZSfkFkKyUR0hIS3A1wlvozeJcpAj5YPdMaa6MYTzKrlmMCxuSdujcPtJ7kKcd5XUrbvmRoVcHkUdFmgFgCyPo/9QMc1hBL7xwCWLX9FoBN+GLZolFxwKQqVAlEjFvd5gr/cPMBNtorPP8IEKO3Yme8k/5UrJSSURHHcMOVl990O4cCe3tKU23MDju14itVnw60ywlp4JrsQ//4mOiLBwLDaCSSes5/M4ro7JV6PZwFuVNw030U+3KZ8sJRmGX+hUhEDf/xcXMN/QB/PFjbJcOIBNmQStgtEzMWHOOHfqL7PHYwwcGcX6wGkpmAfYci5uLoqI3QqdyxOmhsk7wYsnjIkrjFgFMa1/fEH++NA25WNqn2yt38XaPMZomwbx/TU7/I06LjHzzAlW/8527mQzq2bt+N2KBCf/+CLynr3tYOrGM57LKh8cf8jLQ+0l/igNFlf4qW96WPvleAk0Q31NyNixhuv+B/XqWVvNwDqbIKqgC/1xxX92rI+iwJ9ZKeoyHR/Dq2evdHk21/bpqmE4WUxN5Ctim9JK/WJAUqvrgYaArTFxAnX9Woocldre0/GRQnGKVtLDs9sldhlRIfZL+ff8HnR/zarU37s7TrlPZrtv4qUnkZh/+Tb0x9X7f/kVxWfCe/x4Vc7/WqIk80AAAAAAAA',
     site: 'https://nhentai.net/',
     languages: ['en', 'ja', 'zh'],
+    adult: true,
     hosts: ['nhentai.net'],
     login: { secrets: ['apiKey'] },
     settings: [

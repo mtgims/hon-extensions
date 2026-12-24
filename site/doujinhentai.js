@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<DOUJINHENTAI_REVISION>.<its own rev>.
-const DOUJINHENTAI_REVISION = 0;
+const DOUJINHENTAI_REVISION = 1;
 
 /**
  * @typedef {object} DoujinHentaiSite
@@ -178,6 +178,7 @@ const DOUJINHENTAI_REVISION = 0;
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [adult]  everything on the site is
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string[]} [moreHosts]  image hosts
@@ -223,6 +224,7 @@ function doujinhentai(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
+      ...(c.adult ? { adult: true } : {}),
       hosts: [BARE, ...(c.moreHosts || [])],
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/manga-hentai/([^/?#]+)', id: '$1' }],
@@ -352,4 +354,4 @@ function doujinhentai(c) {
   };
 }
 
-var extension = doujinhentai({"file": "doujinhentai", "id": "net.doujinhentai", "name": "DoujinHentai", "site": "https://doujinhentai.net", "languages": ["es"], "moreHosts": ["zx89.site"], "icon": "data:image/webp;base64,UklGRrQDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSJ8AAAABcGLb1rJ86/8jNol/kX4G4DAJd+uQWSTPRNcvMQp3mIU3y/AScpEeERNARCWDwN4q6Iv0mEdl8TlBjnB6edbJxYN2ezCebc/oj25Qxx5qUkbxJCrtQQVNKJuE0ipQGnYHMXbCXD/hhiGmILBGQmlNKJsH5U+iUmVUrYcabFB7+qMLnktE7PZIotBdv8ZjOpE9LcpR/kTJLLK3CoYiEQEAVlA4IO4CAADQEACdASogACAAPkUYiUQioaEb9AAoBES2AE6ZQjq7zP8QPyAvQ7aQYDbAeYD9dv1m4QD9gOsU9ADpJv2m9gD9S7to/Ac+x4NPbvunzAe9/9y29m8EZA7gKQm1RD+7+fLmlejv997hv6kf6f81viA9inogNcjfNNz0jr2t8M/v+godaZGLeh9+qO4/KWM5gAD+/q+ae13gKEfRgXCFTndOSAlKE4f/R5az52Rj3vZtwSYbaJKsBuNYoGiOimv/yg3ubDl8vIIbf3wN6WfmIV+0tUZB/fz5DMV+XBPlWmKln1P+QsDmOqcftnJcnEu5Nz8UpzC52V7f//41ydnDjP7myJ/jt9IQM4rmm1xeXzY9lqLC/9KP/f91pO7h9QXXF5/+eXNCUdDl57r7/Si7Jzkh2O3DCTsF0beavLs591pbTKqEo8FLRnbw46bKVDNBNutmOXtK5MEGQQsG1vT//yj8alLkAxCihVX8bdDid6puXrYgdQVeK7TP09WKS25pwBM4QNYqbeF6f+9eJC/Mk0YZPrEjUFgDyFDvdzzI2TX5/DWl/zS3kJS1/R/wxYcW3+FsZbc62hZ47fTRhz+lI1eOe7M/H3TMuRaJdp/05WPPg+DwY9jc8m6oFfyWL8XpL/Sfcwg0qHSf2HBv/+VcpjgFZz+qsU0xp4VlTcsnf7xCr1uefHttEOtsTTbcVWvBDIMKlS/agdqrZMMeyh08fFmvzMIuZLfK8IHZIFGpLWM3Dm0/A7JyG5yp3BMg65F5GEqcAU3RuM0jP/bnoaBvWE8anP73TUixkai78gag36J/6If5/ugtSpM3X8Sqyi3jBBxCP9knGNnLgZa9MbszTbmBNYrU6D/jN3p+XXqUjL8mQELrQ/YvMnXpERfknsYdcUyfBPlm11E7aZjHidatZeVZUxSRStCi/6x4sV3AlWN5Fqep6PL3JNO/55LbUqkEAt/Y0Hxe+dNeq8Mkqs4aX9dYRHhwKCYaEInMkPAAAAA=", "version": "1.0.0"});
+var extension = doujinhentai({"file": "doujinhentai", "id": "net.doujinhentai", "name": "DoujinHentai", "site": "https://doujinhentai.net", "languages": ["es"], "adult": true, "moreHosts": ["zx89.site"], "icon": "data:image/webp;base64,UklGRrQDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSJ8AAAABcGLb1rJ86/8jNol/kX4G4DAJd+uQWSTPRNcvMQp3mIU3y/AScpEeERNARCWDwN4q6Iv0mEdl8TlBjnB6edbJxYN2ezCebc/oj25Qxx5qUkbxJCrtQQVNKJuE0ipQGnYHMXbCXD/hhiGmILBGQmlNKJsH5U+iUmVUrYcabFB7+qMLnktE7PZIotBdv8ZjOpE9LcpR/kTJLLK3CoYiEQEAVlA4IO4CAADQEACdASogACAAPkUYiUQioaEb9AAoBES2AE6ZQjq7zP8QPyAvQ7aQYDbAeYD9dv1m4QD9gOsU9ADpJv2m9gD9S7to/Ac+x4NPbvunzAe9/9y29m8EZA7gKQm1RD+7+fLmlejv997hv6kf6f81viA9inogNcjfNNz0jr2t8M/v+godaZGLeh9+qO4/KWM5gAD+/q+ae13gKEfRgXCFTndOSAlKE4f/R5az52Rj3vZtwSYbaJKsBuNYoGiOimv/yg3ubDl8vIIbf3wN6WfmIV+0tUZB/fz5DMV+XBPlWmKln1P+QsDmOqcftnJcnEu5Nz8UpzC52V7f//41ydnDjP7myJ/jt9IQM4rmm1xeXzY9lqLC/9KP/f91pO7h9QXXF5/+eXNCUdDl57r7/Si7Jzkh2O3DCTsF0beavLs591pbTKqEo8FLRnbw46bKVDNBNutmOXtK5MEGQQsG1vT//yj8alLkAxCihVX8bdDid6puXrYgdQVeK7TP09WKS25pwBM4QNYqbeF6f+9eJC/Mk0YZPrEjUFgDyFDvdzzI2TX5/DWl/zS3kJS1/R/wxYcW3+FsZbc62hZ47fTRhz+lI1eOe7M/H3TMuRaJdp/05WPPg+DwY9jc8m6oFfyWL8XpL/Sfcwg0qHSf2HBv/+VcpjgFZz+qsU0xp4VlTcsnf7xCr1uefHttEOtsTTbcVWvBDIMKlS/agdqrZMMeyh08fFmvzMIuZLfK8IHZIFGpLWM3Dm0/A7JyG5yp3BMg65F5GEqcAU3RuM0jP/bnoaBvWE8anP73TUixkai78gag36J/6If5/ugtSpM3X8Sqyi3jBBxCP9knGNnLgZa9MbszTbmBNYrU6D/jN3p+XXqUjL8mQELrQ/YvMnXpERfknsYdcUyfBPlm11E7aZjHidatZeVZUxSRStCi/6x4sV3AlWN5Fqep6PL3JNO/55LbUqkEAt/Y0Hxe+dNeq8Mkqs4aX9dYRHhwKCYaEInMkPAAAAA=", "version": "1.1.0"});
