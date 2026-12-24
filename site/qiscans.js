@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<EZMANHWA_REVISION>.<its own rev>.
-const EZMANHWA_REVISION = 1;
+const EZMANHWA_REVISION = 2;
 
 /**
  * @typedef {object} EZManhwaSite
@@ -315,7 +315,11 @@ function ezmanhwa(c) {
       /** @type {Array<{ url: string }>} */
       const images = d.images || [];
       if (!images.length) throw host.error('site', d.requiresPurchase ? 'This chapter is locked on ' + c.name + ' (paid).' : c.name + ' has no pages for this chapter.');
-      return images.map((i) => ({ url: String(i.url), headers: REF }));
+      // Some series are listed in the order their files were uploaded, `order` counting up all the
+      // same: files numbered one by one say the reading order.
+      const numbered = images.map((i) => ({ i, n: Number((/\/(\d+)\.\w+$/.exec(String(i.url).split('?')[0]) || [])[1]) })).sort((a, b) => a.n - b.n);
+      const whole = numbered[0].n <= 1 && numbered.every((x, at) => x.n === numbered[0].n + at);
+      return (whole ? numbered.map((x) => x.i) : images).map((i) => ({ url: String(i.url), headers: REF }));
     },
 
     tests: {
@@ -331,6 +335,6 @@ function ezmanhwa(c) {
   };
 }
 
-var theme = { manifest: {"id": "ezmanhwa", "name": "EZManhwa", "version": "1.1.0", "fields": []}, extension: ezmanhwa };
+var theme = { manifest: {"id": "ezmanhwa", "name": "EZManhwa", "version": "1.2.0", "fields": []}, extension: ezmanhwa };
 
-;var extension = theme.extension({"id":"com.qimanga","name":"Qi Scans","site":"https://qimanga.com","api":"https://api.qimanga.com/api/v1","languages":["en"],"icon":"data:image/webp;base64,UklGRjADAABXRUJQVlA4ICQDAABwEQCdASpgAGAAPlEmkUWjoiGUC4yYOAUEsoA74hQrwOABtgPMB+pvUA8mb1Rv8B7AHoAdJVMhvxmzN3u/4POU/4reB4AdxV/lOQzjS9DPP+9PewIRFXDGrze5iEHpvONAe0VOQsjVrdtxLoCohXVJETqpJgMOI/eo3RNnOSmF//qmOuDrPYnMaPtZHq/M2EFeb3coAP79GZZ0jgA655VGr50LpiUAu2kf/5bkAyowaa9Jw8YeXFzYZh8qL+Xi6NTE6b3P0fn9bH8xwJcOsRmZt52cVlIN6z2IOK5bMFni9ksvr5PP4+VK6HOQiFmh+0HLqGKQvL4G9c/kJq1xiZGN7ik/3lPSyyfK2aFz3snO8ywO4epQU77Zdicum/q+br1jfPlK/9SXe32VK1cqJctaUls69d/PVpQK5nLjBZzvZSLR2Hg/J4/H0gVMgy8bn91jbP8Y8rNIYPDqvxB1CGlCGsgWhe4F2kAbR7GbjF1S7tjEboc/7NMWcO3G577hhSy8LujP4bxDrwQhXMRzx3+maJQWuHY8nZMtwb311hdljcXify1fBC3Zfmmpk7itmMoaF3qrSKce5uv3+jUhoZIQMKR/5tSFc4OD6ToWFb8hoIslIwWPr9DcXFH4HPNqJiE7JmS3wMgx1cj70VGZQ0asTEBXFz9uzmb9jrrq0XSioNG+oJ+huziCCXNdUlBnBKYXQps4U/Wa8q1AsRWXf1mIU1dpIRQKELyHM2hsHvM3XUkjI/9+5Hq/97CYLhePv9fHWa2QdPBEJl9YLP+YP/OP6DIf1Xupd/WYmrh1epf7/gquu3Us8JgoEdlWAnq2uMl8VG6utdUPUYuG11CBV2xmRi0fCwG6gveFxfKy/G4Xc9igOcZv1VsO5gRMF1G7VvPzLsHfV+f+ceZmH+tThgYLAcrIN5D8iXtcJtvENpViVh0zRi1z4tdkJwEkVdpcv8XHSmN7OaTG8FPVX7IUU9rS8Tc+OXq7n+n/GrL5v7kJvB92MBB9FPpsscd1ELRHL5VWYVNRTiWOOiYD5gPy+n/FWqX6rxZHZ1orUmlqMBMfwAAAAAA=","version":"1.1.0"});
+;var extension = theme.extension({"id":"com.qimanga","name":"Qi Scans","site":"https://qimanga.com","api":"https://api.qimanga.com/api/v1","languages":["en"],"icon":"data:image/webp;base64,UklGRjADAABXRUJQVlA4ICQDAABwEQCdASpgAGAAPlEmkUWjoiGUC4yYOAUEsoA74hQrwOABtgPMB+pvUA8mb1Rv8B7AHoAdJVMhvxmzN3u/4POU/4reB4AdxV/lOQzjS9DPP+9PewIRFXDGrze5iEHpvONAe0VOQsjVrdtxLoCohXVJETqpJgMOI/eo3RNnOSmF//qmOuDrPYnMaPtZHq/M2EFeb3coAP79GZZ0jgA655VGr50LpiUAu2kf/5bkAyowaa9Jw8YeXFzYZh8qL+Xi6NTE6b3P0fn9bH8xwJcOsRmZt52cVlIN6z2IOK5bMFni9ksvr5PP4+VK6HOQiFmh+0HLqGKQvL4G9c/kJq1xiZGN7ik/3lPSyyfK2aFz3snO8ywO4epQU77Zdicum/q+br1jfPlK/9SXe32VK1cqJctaUls69d/PVpQK5nLjBZzvZSLR2Hg/J4/H0gVMgy8bn91jbP8Y8rNIYPDqvxB1CGlCGsgWhe4F2kAbR7GbjF1S7tjEboc/7NMWcO3G577hhSy8LujP4bxDrwQhXMRzx3+maJQWuHY8nZMtwb311hdljcXify1fBC3Zfmmpk7itmMoaF3qrSKce5uv3+jUhoZIQMKR/5tSFc4OD6ToWFb8hoIslIwWPr9DcXFH4HPNqJiE7JmS3wMgx1cj70VGZQ0asTEBXFz9uzmb9jrrq0XSioNG+oJ+huziCCXNdUlBnBKYXQps4U/Wa8q1AsRWXf1mIU1dpIRQKELyHM2hsHvM3XUkjI/9+5Hq/97CYLhePv9fHWa2QdPBEJl9YLP+YP/OP6DIf1Xupd/WYmrh1epf7/gquu3Us8JgoEdlWAnq2uMl8VG6utdUPUYuG11CBV2xmRi0fCwG6gveFxfKy/G4Xc9igOcZv1VsO5gRMF1G7VvPzLsHfV+f+ceZmH+tThgYLAcrIN5D8iXtcJtvENpViVh0zRi1z4tdkJwEkVdpcv8XHSmN7OaTG8FPVX7IUU9rS8Tc+OXq7n+n/GrL5v7kJvB92MBB9FPpsscd1ELRHL5VWYVNRTiWOOiYD5gPy+n/FWqX6rxZHZ1orUmlqMBMfwAAAAAA=","version":"1.2.0"});

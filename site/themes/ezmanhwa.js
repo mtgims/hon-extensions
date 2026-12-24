@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<EZMANHWA_REVISION>.<its own rev>.
-const EZMANHWA_REVISION = 1;
+const EZMANHWA_REVISION = 2;
 
 /**
  * @typedef {object} EZManhwaSite
@@ -315,7 +315,11 @@ function ezmanhwa(c) {
       /** @type {Array<{ url: string }>} */
       const images = d.images || [];
       if (!images.length) throw host.error('site', d.requiresPurchase ? 'This chapter is locked on ' + c.name + ' (paid).' : c.name + ' has no pages for this chapter.');
-      return images.map((i) => ({ url: String(i.url), headers: REF }));
+      // Some series are listed in the order their files were uploaded, `order` counting up all the
+      // same: files numbered one by one say the reading order.
+      const numbered = images.map((i) => ({ i, n: Number((/\/(\d+)\.\w+$/.exec(String(i.url).split('?')[0]) || [])[1]) })).sort((a, b) => a.n - b.n);
+      const whole = numbered[0].n <= 1 && numbered.every((x, at) => x.n === numbered[0].n + at);
+      return (whole ? numbered.map((x) => x.i) : images).map((i) => ({ url: String(i.url), headers: REF }));
     },
 
     tests: {
@@ -331,4 +335,4 @@ function ezmanhwa(c) {
   };
 }
 
-var theme = { manifest: {"id": "ezmanhwa", "name": "EZManhwa", "version": "1.1.0", "fields": []}, extension: ezmanhwa };
+var theme = { manifest: {"id": "ezmanhwa", "name": "EZManhwa", "version": "1.2.0", "fields": []}, extension: ezmanhwa };
