@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 4;
+const MADARA_REVISION = 5;
 
 /**
  * @typedef {object} MadaraSite
@@ -670,16 +670,21 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
-        // and the newest chapter of one of the three latest series must open.
-        let last = 'no chapters';
-        for (const listed of r.items.slice(0, 3)) {
-          const item = await this.item(listed.id);
-          const ch = item.chapters || [];
+        // Some series or chapters can be paid or empty: one of the first, a middle and the newest
+        // chapter of one of three series must open. Series wholly behind ads don't count.
+        let last = 'no chapters', tried = 0;
+        for (const listed of r.items.slice(0, 8)) {
+          const all = (await this.item(listed.id)).chapters || [];
+          const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
+          if (all.length && !ch.length) {
+            if (!tried) last = 'every chapter is behind ads';
+            continue;
+          }
+          if (++tried > 3) break;
           if (!ch.length) continue;
           for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
             try {
-              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+              if ((await this.pages({ id: listed.id, chapter: c.id })).length) return;
             } catch (e) {
               last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
             }
@@ -697,6 +702,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"ink.hentai20","name":"Hentai20.ink","site":"https://www.hentai20.ink","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRkIFAABXRUJQVlA4IDYFAACQGwCdASpgAGAAPlEgjkQjoiGXieWsOAUEtgBovsPeb/bvxm/FX5aKk/Pft/+4f+c42AvXVn+e+5H4EepLzAP1l/zvVA8wH8P/tf7Xe6x/ev6r7CP1a/sfuAfsd1mXoAfxP+4enB7J37l/uB7R7ydqB6UhtgGRL5gVTIuwTse9oHEZuCGnDC1ZjrA2iORa8OoBXSvP6kdpwIbuMncV8ZJjv9f0z/G+JNRx6MfvqA4HIKwXPvi2OVorCZDo/oqc/mjoVXU3rtRxkXPpwRWsw2d/079UO0k3tad9I78+GXUDhQAgJ1vAAP7rjl/ex+wbYBP/3cHogwwfkADftN1wZhQYZP//75txPKUSDJTc4X5U/nS1UPfVaidZ6PYDjYP1n1+QQe8bVpVvP1j8Xub7+/LIxj0nv38ZnCpWSr5xN5RxZ7uBP6v19wAf9gkYawuBlcVysGdreT+xSab+GIMtCE4KtUSlCkLFlk5MQnWdnliamkgM4KqpCdCxTcnjqZI1/iBr+SdGc3PVLIldLt708lXZTYXicnHne3dIYX8X3RdIWSLxiWBMSRVVa/pbDkP0S2wm8EH1CJBRZ+/Fkn78wQOFpbVrMAgiIfwcS4mnyebuDAPe8XbniKk3nqWtewIk+TEQJnahfXornkf1OGAzZQHn7D5Dtn8B9sFdWDnlqgzNIL5HhZRBE/Yh12kGUY5E2HSH76Pbs1dtr1KVKWQyrRTa8vnzJSIBJ2GMZz5stn16UhHGDpY2I2zpt26q1XHorwI0wxoa+rtV5Ftj+D1pug/VCTd6oFVeFRcrtumP898qPwfZ/fS28wY3RTrtxhs2o6BFmOYzUZ9isfKONCWJtPQoPwxmtC5tSfXJTHfquUCOuimZpj7b9tF8pv1ErrLDmSQ6Gn/Iz9kNmHKWkpl4Q9bqCYe7KOWMn53XIjrSIVHFUiaPZy8n9+WJoGtyrF6ggUP79KFBjzYXD/8OTpt/foSd8QygBwH6KeY2KvWIoUF/VE8cldvv8TogBiQrdvVxhNq71FGOpcaqIvDhPQewRkVEdQ5ZLiQQz1b5NMAxs7FoRxL8FMR12NJpK0zOqE/I87j/sUFCzOK9pLyg/NWI9jOFiFkY06CWg++s+Fdcv4uCgvoGd/ZbEI8Wj/HB9w8an0EICXDryoSrMroUNC4fx/3BPlaayCr9b/fdXUo+zwn+6EhAdAvmsYtn59Ane3v/EU247JtCgG+J+WoVL3yeStZHPzlPYJemd7C5vq6g8X43NlnywV0xH/R0QLg8Oan6psfyDytcGoImoyg17MhyV9lTYPsQS+qiHAg2Fm/+yQXIQEaXZZsfkL8Vq3sN6rm77dLQLWtZ/JFdqywCiH4swYcc2zDX+6ixEtdXW4XDcRTVztrpZ7rPi4ZCaPYVgk7SI6c88AU2w7LB95OEcC+dScy1sd5yRTxhkgUueSGZ8FRna1+WJZj2n2SbP1XKuhO5K2MNhfRqiNcwAfrylUoO7kwY9FHfQzMqbiMhZ0aOGOpfLjpbxZvKZLsbaHFoqWfdcEwWsPJ4b+0tJYLEuz4cWY2Ud/wAc78OLIhVytu+vgpdv/AKUbxOKvlGGic2eCBWsPhbJiQcf5Y4OTbHdptLpFGw1jEqtqrGoRksrx4WGQi2C7kvAKX+bfRd6mE+pjgmvTnmRb2+UAw6DJ53743jrAW1yGFsqaVUcqKgeiyAcMJTyq7ojBLZf4q7XKsUwCftLlAh9EHfiVsrKJekEvM24UoODKjWG38EGXAIhm6lnQFxKAAEkQAAAA==","version":"1.4.0"});
+;var extension = theme.extension({"id":"ink.hentai20","name":"Hentai20.ink","site":"https://www.hentai20.ink","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRkIFAABXRUJQVlA4IDYFAACQGwCdASpgAGAAPlEgjkQjoiGXieWsOAUEtgBovsPeb/bvxm/FX5aKk/Pft/+4f+c42AvXVn+e+5H4EepLzAP1l/zvVA8wH8P/tf7Xe6x/ev6r7CP1a/sfuAfsd1mXoAfxP+4enB7J37l/uB7R7ydqB6UhtgGRL5gVTIuwTse9oHEZuCGnDC1ZjrA2iORa8OoBXSvP6kdpwIbuMncV8ZJjv9f0z/G+JNRx6MfvqA4HIKwXPvi2OVorCZDo/oqc/mjoVXU3rtRxkXPpwRWsw2d/079UO0k3tad9I78+GXUDhQAgJ1vAAP7rjl/ex+wbYBP/3cHogwwfkADftN1wZhQYZP//75txPKUSDJTc4X5U/nS1UPfVaidZ6PYDjYP1n1+QQe8bVpVvP1j8Xub7+/LIxj0nv38ZnCpWSr5xN5RxZ7uBP6v19wAf9gkYawuBlcVysGdreT+xSab+GIMtCE4KtUSlCkLFlk5MQnWdnliamkgM4KqpCdCxTcnjqZI1/iBr+SdGc3PVLIldLt708lXZTYXicnHne3dIYX8X3RdIWSLxiWBMSRVVa/pbDkP0S2wm8EH1CJBRZ+/Fkn78wQOFpbVrMAgiIfwcS4mnyebuDAPe8XbniKk3nqWtewIk+TEQJnahfXornkf1OGAzZQHn7D5Dtn8B9sFdWDnlqgzNIL5HhZRBE/Yh12kGUY5E2HSH76Pbs1dtr1KVKWQyrRTa8vnzJSIBJ2GMZz5stn16UhHGDpY2I2zpt26q1XHorwI0wxoa+rtV5Ftj+D1pug/VCTd6oFVeFRcrtumP898qPwfZ/fS28wY3RTrtxhs2o6BFmOYzUZ9isfKONCWJtPQoPwxmtC5tSfXJTHfquUCOuimZpj7b9tF8pv1ErrLDmSQ6Gn/Iz9kNmHKWkpl4Q9bqCYe7KOWMn53XIjrSIVHFUiaPZy8n9+WJoGtyrF6ggUP79KFBjzYXD/8OTpt/foSd8QygBwH6KeY2KvWIoUF/VE8cldvv8TogBiQrdvVxhNq71FGOpcaqIvDhPQewRkVEdQ5ZLiQQz1b5NMAxs7FoRxL8FMR12NJpK0zOqE/I87j/sUFCzOK9pLyg/NWI9jOFiFkY06CWg++s+Fdcv4uCgvoGd/ZbEI8Wj/HB9w8an0EICXDryoSrMroUNC4fx/3BPlaayCr9b/fdXUo+zwn+6EhAdAvmsYtn59Ane3v/EU247JtCgG+J+WoVL3yeStZHPzlPYJemd7C5vq6g8X43NlnywV0xH/R0QLg8Oan6psfyDytcGoImoyg17MhyV9lTYPsQS+qiHAg2Fm/+yQXIQEaXZZsfkL8Vq3sN6rm77dLQLWtZ/JFdqywCiH4swYcc2zDX+6ixEtdXW4XDcRTVztrpZ7rPi4ZCaPYVgk7SI6c88AU2w7LB95OEcC+dScy1sd5yRTxhkgUueSGZ8FRna1+WJZj2n2SbP1XKuhO5K2MNhfRqiNcwAfrylUoO7kwY9FHfQzMqbiMhZ0aOGOpfLjpbxZvKZLsbaHFoqWfdcEwWsPJ4b+0tJYLEuz4cWY2Ud/wAc78OLIhVytu+vgpdv/AKUbxOKvlGGic2eCBWsPhbJiQcf5Y4OTbHdptLpFGw1jEqtqrGoRksrx4WGQi2C7kvAKX+bfRd6mE+pjgmvTnmRb2+UAw6DJ53743jrAW1yGFsqaVUcqKgeiyAcMJTyq7ojBLZf4q7XKsUwCftLlAh9EHfiVsrKJekEvM24UoODKjWG38EGXAIhm6lnQFxKAAEkQAAAA==","version":"1.5.0"});

@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 4;
+const MADARA_REVISION = 5;
 
 /**
  * @typedef {object} MadaraSite
@@ -670,16 +670,21 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
-        // and the newest chapter of one of the three latest series must open.
-        let last = 'no chapters';
-        for (const listed of r.items.slice(0, 3)) {
-          const item = await this.item(listed.id);
-          const ch = item.chapters || [];
+        // Some series or chapters can be paid or empty: one of the first, a middle and the newest
+        // chapter of one of three series must open. Series wholly behind ads don't count.
+        let last = 'no chapters', tried = 0;
+        for (const listed of r.items.slice(0, 8)) {
+          const all = (await this.item(listed.id)).chapters || [];
+          const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
+          if (all.length && !ch.length) {
+            if (!tried) last = 'every chapter is behind ads';
+            continue;
+          }
+          if (++tried > 3) break;
           if (!ch.length) continue;
           for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
             try {
-              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+              if ((await this.pages({ id: listed.id, chapter: c.id })).length) return;
             } catch (e) {
               last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
             }
@@ -697,6 +702,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.topcomicporno","name":"TopComicPorno","site":"https://topcomicporno.com","languages":["es"],"adult":true,"about":"Adult comics","icon":"data:image/webp;base64,UklGRkwCAABXRUJQVlA4IEACAAAwEQCdASpgAGAAPlEkjUQjoqGYDAQAOAUEsQBpUAC9V/GD8meSJ7k4RL+Afqr2APtm31/mA/XT9APeg9AHkgdYx6AH65emJ+pvwv/tv6R+rOpm1yf9jXPY0dDBD900JNDtlxaPm69aYNTKfk5h9mOeJskvTpd7yxyRU2PdJYZcttjrygfkONglUdXQcKYkyTTIAAD++3sX/+rP6gaq+fuYMEbN7lYrLO5rlctvua5F7Ujui+n/AOudEa9ILBHJ/X0w2zxcf8y6TDuP8jiKILj/wb7duak47c3kYvUPUv7e7trWkAESQCqM7xopbX/8xmQLWnhAXA8x59MLnOMvrhCTBIUds9SOwlIyOLzOdKMkcRI7u7zPsApDDaTvyGGi6lvDIE/zVmZeXuGWO5fxK7qi+iFDoosuAT8ISmhn6xdwuHmcpFpp/6e33ZGuz1zn1WEDMSSAPKIXauGMg22cVn7DlUshAWP0W+Xn7ctpdqFRHhUtv+KR8dVhitGXpNB+beChcHXJWCdcfr+lb5/IUjS2zxuzCQ0IHgZ/Pz0F19AT+XFT8X+6c/WLSQ3L1Mr/SiL9gyv40dNeUigXiPzWr0cUobjSfh95gOZz5PVF7Pky/qr9eYUJf8ugHmmDGa/Nj9FU6lVJ373CJBBzksyFmMuIsFLc4+XCDo5yueUHdlvDM0CQvAkTODIUeaCLAfHUKskJpgN4LSxR8YP2UwvwM8GkNG3CCUke7LYfH6zwe/wpwz03j8Ode3RElcYwTDgAAAA=","version":"1.4.0"});
+;var extension = theme.extension({"id":"com.topcomicporno","name":"TopComicPorno","site":"https://topcomicporno.com","languages":["es"],"adult":true,"about":"Adult comics","icon":"data:image/webp;base64,UklGRkwCAABXRUJQVlA4IEACAAAwEQCdASpgAGAAPlEkjUQjoqGYDAQAOAUEsQBpUAC9V/GD8meSJ7k4RL+Afqr2APtm31/mA/XT9APeg9AHkgdYx6AH65emJ+pvwv/tv6R+rOpm1yf9jXPY0dDBD900JNDtlxaPm69aYNTKfk5h9mOeJskvTpd7yxyRU2PdJYZcttjrygfkONglUdXQcKYkyTTIAAD++3sX/+rP6gaq+fuYMEbN7lYrLO5rlctvua5F7Ujui+n/AOudEa9ILBHJ/X0w2zxcf8y6TDuP8jiKILj/wb7duak47c3kYvUPUv7e7trWkAESQCqM7xopbX/8xmQLWnhAXA8x59MLnOMvrhCTBIUds9SOwlIyOLzOdKMkcRI7u7zPsApDDaTvyGGi6lvDIE/zVmZeXuGWO5fxK7qi+iFDoosuAT8ISmhn6xdwuHmcpFpp/6e33ZGuz1zn1WEDMSSAPKIXauGMg22cVn7DlUshAWP0W+Xn7ctpdqFRHhUtv+KR8dVhitGXpNB+beChcHXJWCdcfr+lb5/IUjS2zxuzCQ0IHgZ/Pz0F19AT+XFT8X+6c/WLSQ3L1Mr/SiL9gyv40dNeUigXiPzWr0cUobjSfh95gOZz5PVF7Pky/qr9eYUJf8ugHmmDGa/Nj9FU6lVJ373CJBBzksyFmMuIsFLc4+XCDo5yueUHdlvDM0CQvAkTODIUeaCLAfHUKskJpgN4LSxR8YP2UwvwM8GkNG3CCUke7LYfH6zwe/wpwz03j8Ode3RElcYwTDgAAAA=","version":"1.5.0"});
