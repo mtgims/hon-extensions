@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 4;
+const MADARA_REVISION = 5;
 
 /**
  * @typedef {object} MadaraSite
@@ -670,16 +670,21 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
-        // and the newest chapter of one of the three latest series must open.
-        let last = 'no chapters';
-        for (const listed of r.items.slice(0, 3)) {
-          const item = await this.item(listed.id);
-          const ch = item.chapters || [];
+        // Some series or chapters can be paid or empty: one of the first, a middle and the newest
+        // chapter of one of three series must open. Series wholly behind ads don't count.
+        let last = 'no chapters', tried = 0;
+        for (const listed of r.items.slice(0, 8)) {
+          const all = (await this.item(listed.id)).chapters || [];
+          const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
+          if (all.length && !ch.length) {
+            if (!tried) last = 'every chapter is behind ads';
+            continue;
+          }
+          if (++tried > 3) break;
           if (!ch.length) continue;
           for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
             try {
-              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+              if ((await this.pages({ id: listed.id, chapter: c.id })).length) return;
             } catch (e) {
               last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
             }
@@ -697,6 +702,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"org.orchisasia","name":"Orchisasia","site":"https://www.orchisasia.org","languages":["en"],"adult":true,"path":"comic","about":"Adult manhwa","icon":"data:image/webp;base64,UklGRoICAABXRUJQVlA4WAoAAAAQAAAAMQAAMQAAQUxQSHsAAAABcFpt27J8uOZfKhJlAGcD3cVZgUR0GhvQSdbcHSZw+/76vPVPETEBTJ1sCWSK4LTfAhJaXIHztgDRlW4K4busRcgjTsH3MsKzVEivXoSXyqemcc85BT+7EfbOl+LXtSNYbENxSTGoKVztDcH9StSMYVrR4QQ7RC1TiwMAVlA4IOABAACQCwCdASoyADIAPlEij0WjoiESDAYAOAUEswBo+oAaxV03ATtBBgNsB5gP2K6jHkQdZf6AHSe/tf+0HswkzcTpG4F7pXFa7nLYpAUkJfPGD69Jn/krZKkEXxqSQLQ3obiq7maIqAD+/IZ//7u7//dxH//uw88UQs/Ttz90F5PsBQ7w7KD3YBkv89q/kOyN/xkWsKjGMwv//58C8MyKjiCAp7eSf/Nwl/cXcSp8e7hY//13Q/+COrCD/T195yxvI9w58wsAuaAK5bU4TPZAOK39CRlZPNoyEqhqRz00xLEi9Qtjr8oSQraTOpzyYCOubuep6EpM3EhxuGMScTGMeA8Alg7xNa7mN/PBiteEgAY6IOJzC153PAZP7jbZFX9zzCVvtH/O/Isjq7vMN/dVzYVEMkRZp80UzSNDDjskjMJ1gf8XxYg/qeTRkgWKa3n7nr8OVCR05SWp+cC2f28XEoxfXi0l2v950arvn9XJJ+hGKTLhp/AiyH0t/9YkuO/cR3b5sO4OK4jajqBoW6V/1V3OxOJ2z659YrjP0bjrubx/fVE3xosDw7Rr2zv+JH+3O7Wn4DLAOEXGsix4LiAqg2No2V0i9ALeTB6AKGW/3odY5P4rf7RW4WCZQr/yzqhAAAA=","version":"1.4.0"});
+;var extension = theme.extension({"id":"org.orchisasia","name":"Orchisasia","site":"https://www.orchisasia.org","languages":["en"],"adult":true,"path":"comic","about":"Adult manhwa","icon":"data:image/webp;base64,UklGRoICAABXRUJQVlA4WAoAAAAQAAAAMQAAMQAAQUxQSHsAAAABcFpt27J8uOZfKhJlAGcD3cVZgUR0GhvQSdbcHSZw+/76vPVPETEBTJ1sCWSK4LTfAhJaXIHztgDRlW4K4busRcgjTsH3MsKzVEivXoSXyqemcc85BT+7EfbOl+LXtSNYbENxSTGoKVztDcH9StSMYVrR4QQ7RC1TiwMAVlA4IOABAACQCwCdASoyADIAPlEij0WjoiESDAYAOAUEswBo+oAaxV03ATtBBgNsB5gP2K6jHkQdZf6AHSe/tf+0HswkzcTpG4F7pXFa7nLYpAUkJfPGD69Jn/krZKkEXxqSQLQ3obiq7maIqAD+/IZ//7u7//dxH//uw88UQs/Ttz90F5PsBQ7w7KD3YBkv89q/kOyN/xkWsKjGMwv//58C8MyKjiCAp7eSf/Nwl/cXcSp8e7hY//13Q/+COrCD/T195yxvI9w58wsAuaAK5bU4TPZAOK39CRlZPNoyEqhqRz00xLEi9Qtjr8oSQraTOpzyYCOubuep6EpM3EhxuGMScTGMeA8Alg7xNa7mN/PBiteEgAY6IOJzC153PAZP7jbZFX9zzCVvtH/O/Isjq7vMN/dVzYVEMkRZp80UzSNDDjskjMJ1gf8XxYg/qeTRkgWKa3n7nr8OVCR05SWp+cC2f28XEoxfXi0l2v950arvn9XJJ+hGKTLhp/AiyH0t/9YkuO/cR3b5sO4OK4jajqBoW6V/1V3OxOJ2z659YrjP0bjrubx/fVE3xosDw7Rr2zv+JH+3O7Wn4DLAOEXGsix4LiAqg2No2V0i9ALeTB6AKGW/3odY5P4rf7RW4WCZQr/yzqhAAAA=","version":"1.5.0"});

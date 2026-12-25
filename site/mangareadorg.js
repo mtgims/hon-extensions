@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 4;
+const MADARA_REVISION = 5;
 
 /**
  * @typedef {object} MadaraSite
@@ -670,16 +670,21 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
-        // and the newest chapter of one of the three latest series must open.
-        let last = 'no chapters';
-        for (const listed of r.items.slice(0, 3)) {
-          const item = await this.item(listed.id);
-          const ch = item.chapters || [];
+        // Some series or chapters can be paid or empty: one of the first, a middle and the newest
+        // chapter of one of three series must open. Series wholly behind ads don't count.
+        let last = 'no chapters', tried = 0;
+        for (const listed of r.items.slice(0, 8)) {
+          const all = (await this.item(listed.id)).chapters || [];
+          const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
+          if (all.length && !ch.length) {
+            if (!tried) last = 'every chapter is behind ads';
+            continue;
+          }
+          if (++tried > 3) break;
           if (!ch.length) continue;
           for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
             try {
-              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+              if ((await this.pages({ id: listed.id, chapter: c.id })).length) return;
             } catch (e) {
               last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
             }
@@ -697,6 +702,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"org.mangaread","name":"MangaRead.org","site":"https://www.mangaread.org","languages":["en"],"icon":"data:image/webp;base64,UklGRrwDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSOgAAAABgLpt2/FX/v3DbCMbyUhGthe9tGgr2vbS0o5fnKMZf2lO9vb5+94nIiYAqo0BQWm5aQFGsHVM6ts3f3Acxz1NxVsyCF//41T+maK1eC5xmsfs1ehDrjmGJ7EqCp84pn+lCn4vHOOfFBnPfY75rbukiSOcAGD/SPHnB9RwpL3AAc2t0ZcjjsykKquj6hyhGpij2uijWqulakijynD8IgqHiebaiEyabsB4QfHhCyCNoh0A9CPszmwlsN5ldeUHeed9Nh9hULZdYGFOgFp97rWmXW9otK25UPXTbgnt+pCqic2zN8lVJJQBVlA4IK4CAAAwDgCdASogACAAPlEgjUQjoiEUBqg4BQS2AE6ZQjrzznhCXd4AG2Au1X0AP1V9L79o/hO/bP9gPakpf7078hsly90rgZYHa2eff9N4ZfnTZwPpb2Cf1X6u/oZ/sAeMZTsghYX4eoN0zEE3VA4qYLszz4qhoqbprWwwAAD+8NjYkmjsrYP3ey2rMUsYrMdB1L+OmKjYRgr8fNBYmT4InF4/9vf2R/ZvxqPhbEnppziPQhnbAZ1bm+clZcf0WfYFNBfsnF1CrDObIMkC6zFuJmTHnW0lEULeXJ/3/D14IhIZPME9/tDlw/7Hm+pf4i7DXr7LKGYvOhH/k2/3zQnM1aV8pd99Wy/ri5+CkH+9V2gfWMUg29kfyXnVsH9tOQZB1+f3Pklqs9XB1TW795RWIvs0k9udtKVbGqYQd1PXl5cTmLVJcZrKUzSKZKZGKiDnvBlPGR6IEpxYv7rGv/SvhjoxZcST9QusEbphyDFzhynalCkB5wV8q4Cbd47/J4QRdRCfIOHZJnIB5omfHq+BXSEs6IgJLfYmwGsBOSIcCNHckF27eA3Ytr61+Y42cNoFjaJXjM5NA+b4J7Ic8/Kyk3RP9X0h0w4FsenPalQw1lZlIDmn752g76ezvMlOQOy6v8XfLhcfcdSMxcQOh9XR99b79beCPomJY2mwfzDd4G8fGJYv0yuUWHVRflvWBof/GLUfL4lxLY37+Al4uuvO1CHX9o+U9V9+YqAiWRy6hfDfDN89sSTPSKjmw1SDY6/+iNnPLl5gCEzydn5z5FQYHitxhVb7nJPksIVM5SQR2Dq2LFRSQ3RYv1KfMpvWkPHUYJcxXUrDWnVZIzskMSY6++ycztLoyL2YcpUdIJ8zl+nn2/n5SfqeOsLnQoff8iMXREeuSr/9199f7ySeTWAAAA==","version":"1.4.0"});
+;var extension = theme.extension({"id":"org.mangaread","name":"MangaRead.org","site":"https://www.mangaread.org","languages":["en"],"icon":"data:image/webp;base64,UklGRrwDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSOgAAAABgLpt2/FX/v3DbCMbyUhGthe9tGgr2vbS0o5fnKMZf2lO9vb5+94nIiYAqo0BQWm5aQFGsHVM6ts3f3Acxz1NxVsyCF//41T+maK1eC5xmsfs1ehDrjmGJ7EqCp84pn+lCn4vHOOfFBnPfY75rbukiSOcAGD/SPHnB9RwpL3AAc2t0ZcjjsykKquj6hyhGpij2uijWqulakijynD8IgqHiebaiEyabsB4QfHhCyCNoh0A9CPszmwlsN5ldeUHeed9Nh9hULZdYGFOgFp97rWmXW9otK25UPXTbgnt+pCqic2zN8lVJJQBVlA4IK4CAAAwDgCdASogACAAPlEgjUQjoiEUBqg4BQS2AE6ZQjrzznhCXd4AG2Au1X0AP1V9L79o/hO/bP9gPakpf7078hsly90rgZYHa2eff9N4ZfnTZwPpb2Cf1X6u/oZ/sAeMZTsghYX4eoN0zEE3VA4qYLszz4qhoqbprWwwAAD+8NjYkmjsrYP3ey2rMUsYrMdB1L+OmKjYRgr8fNBYmT4InF4/9vf2R/ZvxqPhbEnppziPQhnbAZ1bm+clZcf0WfYFNBfsnF1CrDObIMkC6zFuJmTHnW0lEULeXJ/3/D14IhIZPME9/tDlw/7Hm+pf4i7DXr7LKGYvOhH/k2/3zQnM1aV8pd99Wy/ri5+CkH+9V2gfWMUg29kfyXnVsH9tOQZB1+f3Pklqs9XB1TW795RWIvs0k9udtKVbGqYQd1PXl5cTmLVJcZrKUzSKZKZGKiDnvBlPGR6IEpxYv7rGv/SvhjoxZcST9QusEbphyDFzhynalCkB5wV8q4Cbd47/J4QRdRCfIOHZJnIB5omfHq+BXSEs6IgJLfYmwGsBOSIcCNHckF27eA3Ytr61+Y42cNoFjaJXjM5NA+b4J7Ic8/Kyk3RP9X0h0w4FsenPalQw1lZlIDmn752g76ezvMlOQOy6v8XfLhcfcdSMxcQOh9XR99b79beCPomJY2mwfzDd4G8fGJYv0yuUWHVRflvWBof/GLUfL4lxLY37+Al4uuvO1CHX9o+U9V9+YqAiWRy6hfDfDN89sSTPSKjmw1SDY6/+iNnPLl5gCEzydn5z5FQYHitxhVb7nJPksIVM5SQR2Dq2LFRSQ3RYv1KfMpvWkPHUYJcxXUrDWnVZIzskMSY6++ycztLoyL2YcpUdIJ8zl+nn2/n5SfqeOsLnQoff8iMXREeuSr/9199f7ySeTWAAAA==","version":"1.5.0"});

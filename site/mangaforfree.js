@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 4;
+const MADARA_REVISION = 5;
 
 /**
  * @typedef {object} MadaraSite
@@ -670,16 +670,21 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
-        // and the newest chapter of one of the three latest series must open.
-        let last = 'no chapters';
-        for (const listed of r.items.slice(0, 3)) {
-          const item = await this.item(listed.id);
-          const ch = item.chapters || [];
+        // Some series or chapters can be paid or empty: one of the first, a middle and the newest
+        // chapter of one of three series must open. Series wholly behind ads don't count.
+        let last = 'no chapters', tried = 0;
+        for (const listed of r.items.slice(0, 8)) {
+          const all = (await this.item(listed.id)).chapters || [];
+          const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
+          if (all.length && !ch.length) {
+            if (!tried) last = 'every chapter is behind ads';
+            continue;
+          }
+          if (++tried > 3) break;
           if (!ch.length) continue;
           for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
             try {
-              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+              if ((await this.pages({ id: listed.id, chapter: c.id })).length) return;
             } catch (e) {
               last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
             }
@@ -697,6 +702,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"net.mangaforfree","name":"MangaForFree.net","site":"https://mangaforfree.net","languages":["en"],"adult":true,"pagedChapters":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABQDACdASouAC4APlEmjkYjoiEhI4sAcAoJbAEEAThjcWtfG/w85MLdHFnl7X47aOekB5gOgt6AH9k/0fWc+hL5Z37M/Cb+337M+zMngB1bU9NXoLrq2ZkvR2NjQHJVnNeP8yJ7qJStYtqYAAD+7afql0/7f2f0urzHjIJthG/rvRLmSkjv/fKY2r//MvMy8y1/nhtq3f4fblstGyR9NangF7iFqlbEX6BE7X3ukqtTtADzk+kFVWrfJs8s81dO+y99FrZzcoPde3g5e3tq7sZY6jkqDerZgEF5L9nCyoJ55cNvtPpW4lqjM+F7OfxVwhA9Zv7Gk6y+erwQeaNLgrfp7p1q0piy20LeZKYoAPbDpWm6P9LzBnkIQZNHyGCfDbWLWOMDtgFiy9pEIqsTdSbBDy5+KR32Y72Go2uDin8kn+mAoHf7bsF8DCqUwTHBnd1Fvf9U/RzyjSlFH3Wib/8Nf8p80gzVQ5GTXjO0L/ofRa1r5/qkV8srbP5GyIgbsrDFY+TRfZyxsftcg6BK/+aFhrC/C2O3/n8fcwbaNgAAAA==","version":"1.4.0"});
+;var extension = theme.extension({"id":"net.mangaforfree","name":"MangaForFree.net","site":"https://mangaforfree.net","languages":["en"],"adult":true,"pagedChapters":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABQDACdASouAC4APlEmjkYjoiEhI4sAcAoJbAEEAThjcWtfG/w85MLdHFnl7X47aOekB5gOgt6AH9k/0fWc+hL5Z37M/Cb+337M+zMngB1bU9NXoLrq2ZkvR2NjQHJVnNeP8yJ7qJStYtqYAAD+7afql0/7f2f0urzHjIJthG/rvRLmSkjv/fKY2r//MvMy8y1/nhtq3f4fblstGyR9NangF7iFqlbEX6BE7X3ukqtTtADzk+kFVWrfJs8s81dO+y99FrZzcoPde3g5e3tq7sZY6jkqDerZgEF5L9nCyoJ55cNvtPpW4lqjM+F7OfxVwhA9Zv7Gk6y+erwQeaNLgrfp7p1q0piy20LeZKYoAPbDpWm6P9LzBnkIQZNHyGCfDbWLWOMDtgFiy9pEIqsTdSbBDy5+KR32Y72Go2uDin8kn+mAoHf7bsF8DCqUwTHBnd1Fvf9U/RzyjSlFH3Wib/8Nf8p80gzVQ5GTXjO0L/ofRa1r5/qkV8srbP5GyIgbsrDFY+TRfZyxsftcg6BK/+aFhrC/C2O3/n8fcwbaNgAAAA==","version":"1.5.0"});

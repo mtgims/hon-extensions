@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 4;
+const MADARA_REVISION = 5;
 
 /**
  * @typedef {object} MadaraSite
@@ -670,16 +670,21 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
-        // and the newest chapter of one of the three latest series must open.
-        let last = 'no chapters';
-        for (const listed of r.items.slice(0, 3)) {
-          const item = await this.item(listed.id);
-          const ch = item.chapters || [];
+        // Some series or chapters can be paid or empty: one of the first, a middle and the newest
+        // chapter of one of three series must open. Series wholly behind ads don't count.
+        let last = 'no chapters', tried = 0;
+        for (const listed of r.items.slice(0, 8)) {
+          const all = (await this.item(listed.id)).chapters || [];
+          const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
+          if (all.length && !ch.length) {
+            if (!tried) last = 'every chapter is behind ads';
+            continue;
+          }
+          if (++tried > 3) break;
           if (!ch.length) continue;
           for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
             try {
-              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+              if ((await this.pages({ id: listed.id, chapter: c.id })).length) return;
             } catch (e) {
               last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
             }
@@ -697,6 +702,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.manhuaplus","name":"Manhua Plus","site":"https://manhuaplus.com","languages":["en"],"icon":"data:image/webp;base64,UklGRuICAABXRUJQVlA4INYCAACQEACdASpgAGAAPlEokEWjoqGUCqyYOAUEoAeDH278a6k7qm+pD7bt9L5gP10/YDsHfrh6MHWAfrd7AH7Y+l77In7cekz//9bFDkRRDroi2tSWb3ebzoNn/wGcV0VmFqdQrNB5ukgW+AEJFhK2wL+5otrbpldWoF9qBObi+yLTRaMLBxK1xakWoV5vdygA/vrXgEJrpXqY3Z4nKiQCY+cg8b8RSjf+db+FDEFK3246drw/Uu9woVyZaUs8MMTfy8M91dQ6RyX8jzxXVXZn/ZnRdex8jfy37GIL+lyG+jBkk/z1X2UImx6bWkxgDrCq719GEy+Wvi/H6mOWSdWDx7IFawX0Ubi++pHBmvl7UaB+gUTc4rjk/HPYnchCn0e5leApmVDiC5lchsYEcbOiO7nO2zRt3Wdu/JB9/vt7VbHiY8Q5Irv8f92GAdVjlUFKFonkpQL/GtQxXUV+Zw3/VecSNNGuW7tGMG+HImkL/CpMqrAvLG1d3UUzP1jBNEf6I51AjMHcK854b3Wk1tvx1KIPZuTpnE/zB+hSP7wifP1K09HLF9gNg6FpjwBA+5HG7bmGh20OIYjSO+FLigU5D1ZvJ+LzTbKe5Ejnpt8OKXpZEPzBGoQ3oKKN8+VguWB+vOS3y7HfltH9qz034JT4HG420aeg+MkKRb0638bjmf4eHXYiHrovhindZJXqPjylQ3+OsWGLrl5v+D7e3u6WMa7ljrFAFNCGavNTfXgK77/P4dhf9wrtqwS2B8KUV4CvVapMzZQzCfwmhc1F3KbyFxfaHaiRhqGymfAABP/LLWDUh0N1dZVqtqHx2hlr76rQGv/C6b7IeI13YLoqavDmErZLO3ZhMn16SVzUEn2Ya7tkX4dCmHjO0ik9+H2z8ivR3z0cfVH3b6WnYrfN3amDqMC7TtqLnb75uA7YD0JEoXgD44efwTxAUJnsQ71rH9evoUTYAAAAAAA=","version":"1.4.0"});
+;var extension = theme.extension({"id":"com.manhuaplus","name":"Manhua Plus","site":"https://manhuaplus.com","languages":["en"],"icon":"data:image/webp;base64,UklGRuICAABXRUJQVlA4INYCAACQEACdASpgAGAAPlEokEWjoqGUCqyYOAUEoAeDH278a6k7qm+pD7bt9L5gP10/YDsHfrh6MHWAfrd7AH7Y+l77In7cekz//9bFDkRRDroi2tSWb3ebzoNn/wGcV0VmFqdQrNB5ukgW+AEJFhK2wL+5otrbpldWoF9qBObi+yLTRaMLBxK1xakWoV5vdygA/vrXgEJrpXqY3Z4nKiQCY+cg8b8RSjf+db+FDEFK3246drw/Uu9woVyZaUs8MMTfy8M91dQ6RyX8jzxXVXZn/ZnRdex8jfy37GIL+lyG+jBkk/z1X2UImx6bWkxgDrCq719GEy+Wvi/H6mOWSdWDx7IFawX0Ubi++pHBmvl7UaB+gUTc4rjk/HPYnchCn0e5leApmVDiC5lchsYEcbOiO7nO2zRt3Wdu/JB9/vt7VbHiY8Q5Irv8f92GAdVjlUFKFonkpQL/GtQxXUV+Zw3/VecSNNGuW7tGMG+HImkL/CpMqrAvLG1d3UUzP1jBNEf6I51AjMHcK854b3Wk1tvx1KIPZuTpnE/zB+hSP7wifP1K09HLF9gNg6FpjwBA+5HG7bmGh20OIYjSO+FLigU5D1ZvJ+LzTbKe5Ejnpt8OKXpZEPzBGoQ3oKKN8+VguWB+vOS3y7HfltH9qz034JT4HG420aeg+MkKRb0638bjmf4eHXYiHrovhindZJXqPjylQ3+OsWGLrl5v+D7e3u6WMa7ljrFAFNCGavNTfXgK77/P4dhf9wrtqwS2B8KUV4CvVapMzZQzCfwmhc1F3KbyFxfaHaiRhqGymfAABP/LLWDUh0N1dZVqtqHx2hlr76rQGv/C6b7IeI13YLoqavDmErZLO3ZhMn16SVzUEn2Ya7tkX4dCmHjO0ik9+H2z8ivR3z0cfVH3b6WnYrfN3amDqMC7TtqLnb75uA7YD0JEoXgD44efwTxAUJnsQ71rH9evoUTYAAAAAAA=","version":"1.5.0"});

@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 4;
+const MADARA_REVISION = 5;
 
 /**
  * @typedef {object} MadaraSite
@@ -670,16 +670,21 @@ function madara(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        // Some series or chapters can be paid, behind ads or empty: one of the first, a middle
-        // and the newest chapter of one of the three latest series must open.
-        let last = 'no chapters';
-        for (const listed of r.items.slice(0, 3)) {
-          const item = await this.item(listed.id);
-          const ch = item.chapters || [];
+        // Some series or chapters can be paid or empty: one of the first, a middle and the newest
+        // chapter of one of three series must open. Series wholly behind ads don't count.
+        let last = 'no chapters', tried = 0;
+        for (const listed of r.items.slice(0, 8)) {
+          const all = (await this.item(listed.id)).chapters || [];
+          const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
+          if (all.length && !ch.length) {
+            if (!tried) last = 'every chapter is behind ads';
+            continue;
+          }
+          if (++tried > 3) break;
           if (!ch.length) continue;
           for (const c of new Set([ch[0], ch[ch.length >> 1], ch[ch.length - 1]])) {
             try {
-              if ((await this.pages({ id: item.id, chapter: c.id })).length) return;
+              if ((await this.pages({ id: listed.id, chapter: c.id })).length) return;
             } catch (e) {
               last = 'no chapter opens: ' + (e instanceof Error ? e.message : String(e));
             }
@@ -697,6 +702,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.4.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.manhwareads","name":"Manhwa Reads","site":"https://manhwareads.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.4.0"});
+;var extension = theme.extension({"id":"com.manhwareads","name":"Manhwa Reads","site":"https://manhwareads.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.5.0"});
