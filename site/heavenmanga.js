@@ -1,7 +1,7 @@
 // @ts-check
 // HeavenManga (heavenmanga.com), from its HTML pages and the chapter table its pages load.
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const SITE = 'https://heavenmanga.com';
 /** The site's genre pages: [slug, name]. Types (Manga, Manhwa…) are genres there too. */
 const GENRES = [
@@ -241,8 +241,18 @@ var extension = {
       const ch = item.chapters || [];
       if (ch.length < 1000) throw new Error('only ' + ch.length + ' chapters');
       if (!ch.some((/** @type {Hon.Chapter} */ c) => c.groups?.length)) throw new Error('no groups');
-      const pages = await this.pages({ id: item.id, chapter: ch[ch.length - 1].id });
-      if (pages.length < 5) throw new Error('only ' + pages.length + ' pages');
+      // The newest uploads can be a page of spoilers, or gone from their image host.
+      let last = '';
+      for (const c of ch.slice(-6).reverse()) {
+        try {
+          const pages = await this.pages({ id: item.id, chapter: c.id });
+          if (pages.length >= 5) return;
+          last = 'only ' + pages.length + ' pages';
+        } catch (e) {
+          last = e instanceof Error ? e.message : String(e);
+        }
+      }
+      throw new Error(last);
     },
     async 'a genre lists series'() {
       /** @type {Hon.Page} */
