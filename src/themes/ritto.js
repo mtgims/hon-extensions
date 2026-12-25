@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<RITTO_REVISION>.<its own rev>.
-const RITTO_REVISION = 1;
+const RITTO_REVISION = 2;
 
 /**
  * @typedef {object} RittoSite
@@ -250,10 +250,15 @@ function ritto(c) {
       async 'the latest list has covers, and a series opens with a free chapter'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        // A group can lock every chapter of a series: one of the first five must have a free one.
+        for (const listed of r.items.slice(0, 5)) {
+          const item = await this.item(listed.id);
+          const free = (item.chapters || []).find((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+          if (!free) continue;
+          if (!(await this.pages({ id: item.id, chapter: free.id })).length) throw new Error('no pages');
+          return;
+        }
+        throw new Error('no free chapters');
       },
       async 'the second page goes on from the first, and every genre is offered'() {
         const first = await this.search(query({}), null);
