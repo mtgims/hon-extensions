@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<THEMESIA_REVISION>.<its own rev>.
-const THEMESIA_REVISION = 3;
+const THEMESIA_REVISION = 4;
 
 /**
  * @typedef {object} ThemesiaSite
@@ -225,18 +225,22 @@ function mangathemesia(c) {
     return q.sort || (q.text.trim() ? '' : 'update');
   }
 
-  /** @returns {Promise<Record<string, string>>} name → value */
+  /**
+   * Name → the site's numbers for it. Arena Scans has some genres twice, each with titles of its own.
+   * @returns {Promise<Record<string, string[]>>}
+   */
   async function genreList() {
-    /** @type {Record<string, string> | null} */
-    const kept = await host.cache.get('genres');
+    /** @type {Record<string, string[]> | null} */
+    const kept = await host.cache.get('genreIds');
     if (kept) return kept;
     const r = await get(SITE + '/' + PATH + '/');
-    /** @type {Record<string, string>} */
+    /** @type {Record<string, string[]>} */
     const out = {};
-    for (const g of await r.select('ul.genrez li, .genrez .genre-item, ul.dropdown-menu.c4 li', { value: 'input@value', label: 'label' })) {
-      if (g.value && g.label) out[tagName(g.label)] = g.value;
+    for (const g of await r.select('ul.genrez li, .genrez .genre-item, ul.dropdown-menu.c4 li, .mrc-chips__list label', { value: 'input@value', label: 'label', chip: 'span' })) {
+      const name = tagName(g.label || g.chip || '');
+      if (g.value && name && !out[name]?.includes(g.value)) (out[name] ||= []).push(g.value);
     }
-    await host.cache.set('genres', out, 86400);
+    await host.cache.set('genreIds', out, 86400);
     return out;
   }
 
@@ -252,33 +256,39 @@ function mangathemesia(c) {
     if (status) p.status = status;
     const type = String(q.filters.type ?? '');
     if (type) p.type = type;
-    /** @type {string[]} */
-    const genres = [];
+    // The site shows only titles with every number asked for, so each mix of them is a list.
+    /** @type {string[][]} */
+    let mixes = [[]];
     for (const t of q.include) {
       const at = t.indexOf(':'), ns = at < 0 ? 'genre' : t.slice(0, at), name = at < 0 ? t : t.slice(at + 1);
       if (ns === 'author') p.author = name;
-      else if (ns === 'genre' || ns === 'tag') genres.push((await genreList())[tagName(name)] || slugify(name));
-      else throw host.error('site', c.name + ' searches by genre or author, not "' + t + '".');
+      else if (ns === 'genre' || ns === 'tag') {
+        const ids = (await genreList())[tagName(name)] || [slugify(name)];
+        mixes = mixes.flatMap((m) => ids.map((id) => [...m, id]));
+      } else throw host.error('site', c.name + ' searches by genre or author, not "' + t + '".');
     }
-    if (genres.length) p['genre[]'] = genres;
-    const r = await get(SITE + '/' + PATH + '/', { query: p });
-    const rows = await r.select('.utao .uta .imgu, .listupd .bs .bsx, .listo .bs .bsx', {
-      href: 'a@href', title: 'a@title', name: '.tt', novel: '.novelabel', ...imgFields('img'),
-    });
     /** @type {Map<string, Hon.Item>} */
     const seen = new Map();
-    for (const row of rows) {
-      const id = idOf(row.href);
-      // Novels are text, not pictures.
-      if (!id || seen.has(id) || row.novel) continue;
-      const thumb = bestImage(row, SITE + '/');
-      seen.set(id, {
-        id, title: clean(row.title || row.name), url: seriesUrl(id), kind: 'series',
-        thumb: thumb ? { url: thumb, headers: REF } : undefined,
+    let more = false;
+    for (const genres of mixes) {
+      const r = await get(SITE + '/' + PATH + '/', { query: genres.length ? { ...p, 'genre[]': genres } : p });
+      // Arena Scans' own design lists li.mrc-title.
+      const rows = await r.select('.utao .uta .imgu, .listupd .bs .bsx, .listo .bs .bsx, .mrc-titles .mrc-title', {
+        href: 'a@href', title: 'a@title', name: '.tt, .mrc-title__name', novel: '.novelabel', ...imgFields('img'),
       });
+      for (const row of rows) {
+        const id = idOf(row.href);
+        // Novels are text, not pictures.
+        if (!id || seen.has(id) || row.novel) continue;
+        const thumb = bestImage(row, SITE + '/');
+        seen.set(id, {
+          id, title: clean(row.title || row.name), url: seriesUrl(id), kind: 'series',
+          thumb: thumb ? { url: thumb, headers: REF } : undefined,
+        });
+      }
+      if (rows.length && (await r.select('div.pagination .next, div.hpage .r')).length) more = true;
     }
-    const more = (await r.select('div.pagination .next, div.hpage .r')).length > 0;
-    return { items: [...seen.values()], next: more && rows.length ? page + 1 : null };
+    return { items: [...seen.values()], next: more ? page + 1 : null };
   }
 
   /** @param {string} html */
@@ -465,6 +475,6 @@ function atobText(b64) {
   }
 }
 
-var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.3.0", "fields": []}, extension: mangathemesia };
+var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.4.0", "fields": []}, extension: mangathemesia };
 
-;var extension = theme.extension({"id":"com.scythescans","name":"Scythe Scans","site":"https://scythescans.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.3.0"});
+;var extension = theme.extension({"id":"com.scythescans","name":"Scythe Scans","site":"https://scythescans.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.4.0"});
