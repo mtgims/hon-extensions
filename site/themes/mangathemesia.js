@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<THEMESIA_REVISION>.<its own rev>.
-const THEMESIA_REVISION = 3;
+const THEMESIA_REVISION = 4;
 
 /**
  * @typedef {object} ThemesiaSite
@@ -233,8 +233,9 @@ function mangathemesia(c) {
     const r = await get(SITE + '/' + PATH + '/');
     /** @type {Record<string, string>} */
     const out = {};
-    for (const g of await r.select('ul.genrez li, .genrez .genre-item, ul.dropdown-menu.c4 li', { value: 'input@value', label: 'label' })) {
-      if (g.value && g.label) out[tagName(g.label)] = g.value;
+    for (const g of await r.select('ul.genrez li, .genrez .genre-item, ul.dropdown-menu.c4 li, .mrc-chips__list label', { value: 'input@value', label: 'label', chip: 'span' })) {
+      const name = g.label || g.chip;
+      if (g.value && name) out[tagName(name)] = g.value;
     }
     await host.cache.set('genres', out, 86400);
     return out;
@@ -262,8 +263,9 @@ function mangathemesia(c) {
     }
     if (genres.length) p['genre[]'] = genres;
     const r = await get(SITE + '/' + PATH + '/', { query: p });
-    const rows = await r.select('.utao .uta .imgu, .listupd .bs .bsx, .listo .bs .bsx', {
-      href: 'a@href', title: 'a@title', name: '.tt', novel: '.novelabel', ...imgFields('img'),
+    // Arena Scans' own design lists li.mrc-title.
+    const rows = await r.select('.utao .uta .imgu, .listupd .bs .bsx, .listo .bs .bsx, .mrc-titles .mrc-title', {
+      href: 'a@href', title: 'a@title', name: '.tt, .mrc-title__name', novel: '.novelabel', ...imgFields('img'),
     });
     /** @type {Map<string, Hon.Item>} */
     const seen = new Map();
@@ -465,4 +467,4 @@ function atobText(b64) {
   }
 }
 
-var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.3.0", "fields": []}, extension: mangathemesia };
+var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.4.0", "fields": []}, extension: mangathemesia };
