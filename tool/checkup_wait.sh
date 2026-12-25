@@ -35,14 +35,23 @@ checkup_wait() {
     echo "$why, before any extension was checked. Is Hon new enough, and did it start?" >&2
     return 1
   fi
-  echo "$why: keeping the $done_n that were checked" >&2
+  local running; running=$(read_file checkup-partial.json | _running)
+  echo "$why: keeping the $done_n that were checked${running:+; still running: $running}" >&2
   report=checkup-partial
   return 2
 }
 
-# How many extensions a report on stdin holds; -1 when it isn't a whole report.
+# How many finished checkups a report on stdin holds; -1 when it isn't a whole report. Hon lists an
+# extension from its first step on, marked unfinished until its last.
 _checkups() {
   python3 -c 'import json, sys
-try: print(len(json.load(sys.stdin)["checkups"]))
+try: print(sum(not (isinstance(c, dict) and c.get("unfinished")) for c in json.load(sys.stdin)["checkups"]))
 except Exception: print(-1)'
+}
+
+# The names of those a report on stdin says are still running, and the step each is at.
+_running() {
+  python3 -c 'import json, sys
+try: print(", ".join("%s (%s)" % (c["name"], c["steps"][-1]["name"] if c["steps"] else "not started") for c in json.load(sys.stdin)["checkups"] if c.get("unfinished")))
+except Exception: pass'
 }

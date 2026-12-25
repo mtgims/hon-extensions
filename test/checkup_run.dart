@@ -8,6 +8,7 @@ import 'package:extension_engine/extension_engine.dart';
 import 'package:hon/core/app.dart';
 import 'package:hon/core/secrets.dart';
 import 'package:hon/extensions/checkup.dart';
+import 'package:hon/extensions/checkup_run.dart' show netFetch;
 import 'package:hon/extensions/extension_source.dart';
 
 import '../tool/tape.dart';
@@ -103,10 +104,7 @@ class _Worker {
     }
     proxy?.load(tape);
     final c = await checkSource(s, seed: tape?.seed, samples: tape != null && tape.seed == null ? 0 : 4, fetch: (u) async {
-      if (images == null) {
-        final r = await hon.net.get(u);
-        return s.fixPage(u, imageOf(r.status, r.bytes, u));
-      }
+      if (images == null) return netFetch(hon.net)(s, u);
       final req = await images.getUrl(u);
       if (hon.net.userAgent.isNotEmpty) req.headers.set(HttpHeaders.userAgentHeader, hon.net.userAgent);
       // As Hon's own client does: an extension's image headers (a Referer, say).

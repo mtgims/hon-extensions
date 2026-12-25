@@ -53,4 +53,9 @@ check 'Hon quitting ends the wait' 2 checkup-partial 30
 step() { case $now in 10) touch "$d/quit" ;; esac; }
 check 'nothing checked' 1 checkup-report
 
+# An extension still running isn't one that was checked: it neither counts nor is left unnamed.
+step() { case $now in 10) echo '{"checkups":[{"name":"A"},{"name":"B","unfinished":true,"steps":[{"name":"Pages"}]}]}' >"$d/checkup-partial.json" ;; esac; }
+said=$(checkup_wait 2 60 2>&1)
+if [[ $said == *'1 of 2 checked'* && $said == *'still running: B (Pages)'* ]]; then echo 'ok: what still runs is named'; else echo "FAILED: what still runs is named: $said"; failed=1; fi
+
 exit $failed

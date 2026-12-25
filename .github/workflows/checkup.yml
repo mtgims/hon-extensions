@@ -23,6 +23,9 @@ concurrency:
 env:
   FLUTTER_VERSION: 3.50.2
   HON_LIVE: '1'
+  # A pull request fails when an extension it changes does. A daily run fails only when it didn't
+  # check them all: what a site broke becomes an issue (tool/file_issues.py).
+  CHECK: ${{ github.event_name == 'pull_request' && '--check' || '--check-run' }}
 
 jobs:
   select:
@@ -79,7 +82,7 @@ jobs:
           # One report per part, so they don't overwrite each other in the issues job.
           mv build/checkup/windows.json build/checkup/windows-$PART.json
           mv build/checkup/windows.txt build/checkup/windows-$PART.txt
-          python tool/file_issues.py --check build/checkup/windows-$PART.json
+          python tool/file_issues.py $CHECK build/checkup/windows-$PART.json "$(echo "$NAMES" | wc -w)"
         env:
           NAMES: ${{ matrix.names }}
           PART: ${{ matrix.part }}
@@ -119,7 +122,7 @@ jobs:
           tool/ios_checkup.sh $NAMES || true
           mv build/checkup/ios-simulator.json build/checkup/ios-simulator-$PART.json
           mv build/checkup/ios-simulator.txt build/checkup/ios-simulator-$PART.txt
-          python3 tool/file_issues.py --check build/checkup/ios-simulator-$PART.json
+          python3 tool/file_issues.py $CHECK build/checkup/ios-simulator-$PART.json "$(echo "$NAMES" | wc -w)"
         env:
           NAMES: ${{ matrix.names }}
           PART: ${{ matrix.part }}

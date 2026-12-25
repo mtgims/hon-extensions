@@ -36,11 +36,11 @@ def button():
 
 
 def main():
-    with tempfile.NamedTemporaryFile('w', suffix='.svg') as t:
+    with tempfile.NamedTemporaryFile('w', suffix='.svg', encoding='utf-8') as t:
         t.write(button())
         t.flush()
         subprocess.run(['rsvg-convert', '-z', '2', '-o', 'docs/add-to-hon-button.png', t.name], check=True)
-    with open('docs/hon-icon.svg', 'w') as f:
+    with open('docs/hon-icon.svg', 'w', encoding='utf-8') as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">{icon(512)}</svg>\n')
     print('wrote docs/add-to-hon-button.png, docs/hon-icon.svg')
 

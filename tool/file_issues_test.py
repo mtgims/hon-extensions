@@ -2,6 +2,7 @@
 """Offline: which checkup results become issues.   python3 tool/file_issues_test.py"""
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -152,8 +153,8 @@ class Plan(unittest.TestCase):
 
 
 def write(path, data):
-    with open(path, 'w') as f:
-        json.dump(data, f)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False)
 
 
 def recheck(*c):
@@ -245,7 +246,7 @@ class Nightly(unittest.TestCase):
     def test_a_message_naming_a_private_word_is_not_posted(self):
         d = tempfile.mkdtemp()
         private = os.path.join(d, 'words')
-        with open(private, 'w') as f:
+        with open(private, 'w', encoding='utf-8') as f:
             f.write('Zyxwordq\n')
         text = fi.nightly_text('build failed in zyxwordq/src', private=private)
         self.assertNotIn('zyxwordq', text.lower())
@@ -266,6 +267,31 @@ class Check(unittest.TestCase):
         blocked['steps'].append({'name': 'Filters', 'status': 'blocked', 'detail': 'The site still asks to check the browser after it was passed', 'ms': 1})
         self.assertTrue(fi.network_shaped(blocked))
 
+    def _check(self, *checkups, asked=2, strict=True):
+        path = os.path.join(tempfile.mkdtemp(), 'windows-1.json')
+        write(path, {'hon': 'test', 'platform': 'windows', 'checkups': list(checkups)})
+        return fi.check(path, asked, strict)
+
+    def test_a_daily_run_is_red_only_when_it_did_not_check_them_all(self):
+        bad = checkup('fail', BROKEN, name='Bad')
+        self.assertEqual(self._check(checkup(), bad, strict=False), ([], ['Bad fails']))
+        self.assertEqual(self._check(checkup(), bad), (['Bad fails'], []))
+        cut = dict(checkup(name='Slow'), unfinished=True)
+        self.assertEqual(self._check(checkup(), cut, strict=False), (['only 1 of 2 checked; not over: Slow'], []))
+        self.assertIn('no report', fi.check('/nonexistent.json', 2, False)[0][0])
+
+    def test_a_checkup_that_was_cut_off_says_nothing_of_the_extension(self):
+        title = 'Checkup: Site fails'
+        actions, _, _ = fi.plan([linux(dict(checkup('pass'), unfinished=True))], {title}, {})
+        self.assertEqual(actions, [])
+
+    def test_reports_are_read_as_utf8_whatever_the_system_reads_files_as(self):
+        path = os.path.join(tempfile.mkdtemp(), 'windows-1.json')
+        write(path, {'hon': 'test', 'platform': 'windows', 'checkups': [checkup(name='漫画 “Á”')]})
+        # Python in the C locale without UTF-8 mode, as cp1252 on Windows: neither reads this file.
+        env = {**os.environ, 'LC_ALL': 'C', 'PYTHONUTF8': '0', 'PYTHONCOERCECLOCALE': '0'}
+        ran = subprocess.run([sys.executable, fi.__file__, '--check', path, '1'], env=env, capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual((ran.returncode, ran.stderr), (0, ''))
 
 
 class Ours(unittest.TestCase):

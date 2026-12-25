@@ -11,7 +11,8 @@
 # installed Hon, whose data folder it then writes into. Needs the phone on the network the
 # sites should be tested from, unlocked when it starts, and Hon newer than 1.3.0 (which keeps
 # itself running for a checkup with the screen off). HON_CHECKUP_TIMEOUT: seconds with no
-# extension finished before the run is stopped and what it checked kept (default 600).
+# extension finished before the run is stopped and what it checked kept (default 900: more than the 10
+# minutes Hon gives one call).
 # --record (Hon with recorded checkups, session 25 on): the extensions' traffic goes through the
 # tape proxy on this PC (adb reverse), with what the phone's browser did for them (passed
 # checks, hidden pages), and each one that doesn't fail is saved to fixtures/ for
@@ -49,7 +50,7 @@ esac
 dir=/sdcard/Android/data/$pkg/files
 # Seconds with no extension finished before the run counts as stuck (one waiting on a browser
 # check a person has to pass can take minutes).
-stall=${HON_CHECKUP_TIMEOUT:-600}
+stall=${HON_CHECKUP_TIMEOUT:-900}
 
 files=()
 if [[ $# -gt 0 ]]; then

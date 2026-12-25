@@ -4,11 +4,11 @@
 # needs Xcode and Hon checked out at ../hon.
 #   tool/ios_checkup.sh [name|file.js ...]
 # HON_CHECKUP_TIMEOUT: seconds with no extension finished before the run is stopped and what it
-# checked kept (default 600). Exits 1 for a run cut off, with its partial report in place.
+# checked kept (default 900: more than the 10 minutes Hon gives one call). Exits 1 for a run cut off, with its partial report in place.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 bundle=io.reader.hon
-stall=${HON_CHECKUP_TIMEOUT:-600}
+stall=${HON_CHECKUP_TIMEOUT:-900}
 
 files=()
 if [[ $# -gt 0 ]]; then

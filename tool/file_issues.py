@@ -22,7 +22,9 @@ many extensions fail at once, or many the same way, is the checkup's own trouble
 proxy, the network, Hon): it becomes one issue about the run instead of one per extension. When
 the nightly can't run its checkups at all, --nightly says so in one issue, closed by --nightly ok.
     tool/file_issues.py [--state FILE] build/checkup/*.json
-    tool/file_issues.py --check report.json ...     (CI: exit 1 when something fails for real)
+    tool/file_issues.py --check report.json COUNT   (CI, a pull request: exit 1 when one of the COUNT
+        extensions wasn't checked, or fails for real)
+    tool/file_issues.py --check-run report.json COUNT     (CI, daily: exit 1 only when one wasn't checked)
     tool/file_issues.py --recheck-names report.json ...   (file names to check again)
     tool/file_issues.py --nightly 'what went wrong' | ok
 """
@@ -128,7 +130,7 @@ def kind_of(path):
 
 
 def counted(c):
-    return c['status'] != 'blocked' and not no_web_engine(c)
+    return c['status'] != 'blocked' and not c.get('unfinished') and not no_web_engine(c)
 
 
 def error_of(c):
@@ -192,11 +194,17 @@ def last_marker(text):
     return None
 
 
+def _read(path):
+    # Python on Windows reads files as cp1252 unless told, and titles are in every script.
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
 def load(paths):
     """[(path, kind, platform, report)]"""
     out = []
     for path in paths:
-        report = json.load(open(path))
+        report = _read(path)
         out.append((path, kind_of(path), platform_of(path, report), report))
     return out
 
@@ -343,7 +351,7 @@ def main(paths, state=None):
     streaks = {}
     if state:
         try:
-            streaks = json.load(open(state))
+            streaks = _read(state)
         except (OSError, ValueError):
             pass  # no streaks yet, or a damaged file: they start again
     actions, notes, after = plan(load(paths), set(open_issues), streaks)
@@ -360,29 +368,35 @@ def main(paths, state=None):
             _, title, results, hon = a
             _say(open_issues, labelled, title, body(results, hon))
     if state:
-        with open(state, 'w') as f:
+        with open(state, 'w', encoding='utf-8') as f:
             json.dump(after, f, indent=1, sort_keys=True)
 
 
-def check(paths):
-    """For CI: exit 1 when an extension fails for real (not the network, not blocked)."""
-    bad = [f"{c['name']} ({p})" for p in paths for c in json.load(open(p))['checkups']
-           if c['status'] == 'fail' and not network_shaped(c) and not no_web_engine(c)]
-    for b in bad:
-        print(f'fails: {b}')
-    sys.exit(1 if bad else 0)
+def check(path, asked, strict):
+    """For CI: what is wrong with a run over [asked] extensions, as lines to print. That it didn't
+    check them all, always; that some fail for real (not the network, not blocked), only when
+    [strict]: a pull request answers for the extensions it changes, while a daily run's failures are
+    the sites' and become issues."""
+    try:
+        done = [c for c in _read(path)['checkups'] if not c.get('unfinished')]
+        cut = [c['name'] for c in _read(path)['checkups'] if c.get('unfinished')]
+    except (OSError, ValueError) as e:
+        return [f'no report: {e}'], []
+    bad = [f"{c['name']} fails" for c in done if c['status'] == 'fail' and not network_shaped(c) and not no_web_engine(c)]
+    wrong = []
+    if len(done) < asked:
+        wrong.append(f"only {len(done)} of {asked} checked" + (f"; not over: {', '.join(cut)}" if cut else ''))
+    return wrong + (bad if strict else []), [] if strict else bad
 
 
 def recheck_names(paths, index='site/index.json'):
     """The file names (site/<name>.js) of what failed at home in a run that isn't broken: what the
     nightly checks a second time."""
-    with open(index) as f:
-        entries = json.load(f)
+    entries = _read(index)
     files = {e['id']: e['url'].removesuffix('.js') for e in (entries.get('extensions') or entries)}
     names = []
     for path in paths:
-        with open(path) as f:
-            report = json.load(f)
+        report = _read(path)
         if broken_run(report):
             continue
         names += [files[c['source']] for c in report['checkups']
@@ -395,7 +409,7 @@ def nightly_text(why, private=os.path.expanduser('~/.config/hon/private-words'))
     message with one of the private words in it isn't posted, only pointed at."""
     why = why.replace(os.path.expanduser('~'), '~').strip()
     try:
-        with open(private) as f:
+        with open(private, encoding='utf-8') as f:
             words = [w.strip().lower() for w in f if w.strip() and not w.startswith('#')]
     except OSError:
         words = []
@@ -419,8 +433,11 @@ def nightly(why):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    if args[:1] == ['--check']:
-        check(args[1:])
+    if args[:1] in (['--check'], ['--check-run']):
+        wrong, notes = check(args[1], int(args[2]), strict=args[0] == '--check')
+        for line in notes + wrong:
+            print(line)
+        sys.exit(1 if wrong else 0)
     elif args[:1] == ['--recheck-names']:
         print(' '.join(recheck_names(args[1:])))
     elif args[:1] == ['--nightly']:
