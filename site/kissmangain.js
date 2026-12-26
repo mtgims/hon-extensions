@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 5;
+const MADARA_REVISION = 6;
 
 /**
  * @typedef {object} MadaraSite
@@ -671,10 +671,20 @@ function madara(c) {
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
         // Some series or chapters can be paid or empty: one of the first, a middle and the newest
-        // chapter of one of three series must open. Series wholly behind ads don't count.
+        // chapter of one of three series must open. Series wholly behind ads don't count, nor do
+        // ones the site still lists after removing them.
         let last = 'no chapters', tried = 0;
         for (const listed of r.items.slice(0, 8)) {
-          const all = (await this.item(listed.id)).chapters || [];
+          /** @type {Hon.Chapter[]} */
+          let all;
+          try {
+            all = (await this.item(listed.id)).chapters || [];
+          } catch (e) {
+            const err = /** @type {{ code?: string, message?: string }} */ (e);
+            if (err.code !== 'notFound') throw e;
+            if (!tried) last = String(err.message);
+            continue;
+          }
           const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
           if (all.length && !ch.length) {
             if (!tried) last = 'every chapter is behind ads';
@@ -702,6 +712,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"in.kissmanga","name":"Kissmanga.in","site":"https://kissmanga.in","languages":["en"],"path":"kissmanga","version":"1.5.0"});
+;var extension = theme.extension({"id":"in.kissmanga","name":"Kissmanga.in","site":"https://kissmanga.in","languages":["en"],"path":"kissmanga","version":"1.6.0"});

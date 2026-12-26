@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 5;
+const MADARA_REVISION = 6;
 
 /**
  * @typedef {object} MadaraSite
@@ -671,10 +671,20 @@ function madara(c) {
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
         // Some series or chapters can be paid or empty: one of the first, a middle and the newest
-        // chapter of one of three series must open. Series wholly behind ads don't count.
+        // chapter of one of three series must open. Series wholly behind ads don't count, nor do
+        // ones the site still lists after removing them.
         let last = 'no chapters', tried = 0;
         for (const listed of r.items.slice(0, 8)) {
-          const all = (await this.item(listed.id)).chapters || [];
+          /** @type {Hon.Chapter[]} */
+          let all;
+          try {
+            all = (await this.item(listed.id)).chapters || [];
+          } catch (e) {
+            const err = /** @type {{ code?: string, message?: string }} */ (e);
+            if (err.code !== 'notFound') throw e;
+            if (!tried) last = String(err.message);
+            continue;
+          }
           const ch = all.filter((/** @type {Hon.Chapter} */ x) => !x.title.endsWith('Behind ads'));
           if (all.length && !ch.length) {
             if (!tried) last = 'every chapter is behind ads';
@@ -702,6 +712,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.nhentaiyaoi","name":"nHentai Yaoi","site":"https://nhentaiyaoi.com","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqYDAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSJQAAAABVwAUiD91L4aISIOzatuy5qHB+9CAlwa8NsAIRhhG0DWYEWaDndUEPV/7v4j+TwAuLekx/v33Y0Iu15KQx4YIN11LeHAaphmAkPQNT7qKquoPCLnMTwCk7iQBSLAY9cCUy7JUqrapng6QZJ0dOkzvFRCqmfW1RSWr3B+ay2v9AgjJLDc6U++q/uBh+lRUM2tYVJ4GVlA4IOwCAADwEwCdASpgAGAAPk0ejUQioaGZXVUQKATEsQBnNjIjXk+V5/C/hvoUUY8qumv4l/+ApXD0OUGTD2ymxOmVi6nxtEBL3SwXgtRtTKWAD2uFmu3djt8sHAZD3EelJHg+KcsqJTQ2LULPYQw2Cw6FHYCCbN2SfFtL6IUadtvu/KShihWhVj30TUDWmjKZiQi7mmY5rtLoFl2Zy20pC/bhCIDvqiCEz9AWpAAA/vtol/ZZm1Hr/k1SsXsHun3lkERAut+1kL5hBZW4EIUYSzeBrBAK4en6PY7UIvrzKYKXltGGhDy74Faio6Len6kllY2MuKS0Lts+ON54v6eXWCjA+7gmC9jLi+xDUMI6hIpqZjoLXfW/hfyNmg4/8QWOQ9U6QC/Vfr7b172k7nVERQ90OmJ6ay46U3Ye4+65ZQ7kelEJqbQ/yS3OawCvM1HlDZIWOU/+Z1+u70wpG3cMohVDfi8fw5MEuocNJA+RtySOhLC6lyuOfHG4Wk5ZYqLF6E0pY7YwnD9Bnn19kfFqekqywEzL0Io8nb9JzyfVYN7e/BKvbbMl1iglwLkWVzV/YSlOJ/6Sdrnhp9unOb/EsEwZfMyP49/+GGhL57i1ubgD81QoLrKkElVMhELFHAlW+S9v73JiXRU9MzViV+gM9mm5LjCSvyS5N2JtzrkEQ96zLpghKAnlP4HfU9yn2Z4qnPxs27UIbrxQ1G0vv9Jd7a4xzAF7xlToW5vrEwVbANFCjmKyNhHuYKyYPjTO2sznO55RB4E4ljajJdABQg+77MllMLnbN9JeanZN/53Q1kw2bnwSR6tZ3wwWwMAe8Xi8/Xp57UX9uQ3X19zMMd/9yCkZEVXtomHXw89L2kypHQUqPhmZ8YySdLcB4pMhKejMprNmRH0iAatbq/ooMOZGmxEHXxVS9XV/l0T2dwkoYcz/pl2rdiUoctAFcgNYoH2iHY4ap9+8QEljMQnKiMrkvWbPdi8F0Wao9BktcMcAVYAA","version":"1.5.0"});
+;var extension = theme.extension({"id":"com.nhentaiyaoi","name":"nHentai Yaoi","site":"https://nhentaiyaoi.com","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqYDAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSJQAAAABVwAUiD91L4aISIOzatuy5qHB+9CAlwa8NsAIRhhG0DWYEWaDndUEPV/7v4j+TwAuLekx/v33Y0Iu15KQx4YIN11LeHAaphmAkPQNT7qKquoPCLnMTwCk7iQBSLAY9cCUy7JUqrapng6QZJ0dOkzvFRCqmfW1RSWr3B+ay2v9AgjJLDc6U++q/uBh+lRUM2tYVJ4GVlA4IOwCAADwEwCdASpgAGAAPk0ejUQioaGZXVUQKATEsQBnNjIjXk+V5/C/hvoUUY8qumv4l/+ApXD0OUGTD2ymxOmVi6nxtEBL3SwXgtRtTKWAD2uFmu3djt8sHAZD3EelJHg+KcsqJTQ2LULPYQw2Cw6FHYCCbN2SfFtL6IUadtvu/KShihWhVj30TUDWmjKZiQi7mmY5rtLoFl2Zy20pC/bhCIDvqiCEz9AWpAAA/vtol/ZZm1Hr/k1SsXsHun3lkERAut+1kL5hBZW4EIUYSzeBrBAK4en6PY7UIvrzKYKXltGGhDy74Faio6Len6kllY2MuKS0Lts+ON54v6eXWCjA+7gmC9jLi+xDUMI6hIpqZjoLXfW/hfyNmg4/8QWOQ9U6QC/Vfr7b172k7nVERQ90OmJ6ay46U3Ye4+65ZQ7kelEJqbQ/yS3OawCvM1HlDZIWOU/+Z1+u70wpG3cMohVDfi8fw5MEuocNJA+RtySOhLC6lyuOfHG4Wk5ZYqLF6E0pY7YwnD9Bnn19kfFqekqywEzL0Io8nb9JzyfVYN7e/BKvbbMl1iglwLkWVzV/YSlOJ/6Sdrnhp9unOb/EsEwZfMyP49/+GGhL57i1ubgD81QoLrKkElVMhELFHAlW+S9v73JiXRU9MzViV+gM9mm5LjCSvyS5N2JtzrkEQ96zLpghKAnlP4HfU9yn2Z4qnPxs27UIbrxQ1G0vv9Jd7a4xzAF7xlToW5vrEwVbANFCjmKyNhHuYKyYPjTO2sznO55RB4E4ljajJdABQg+77MllMLnbN9JeanZN/53Q1kw2bnwSR6tZ3wwWwMAe8Xi8/Xp57UX9uQ3X19zMMd/9yCkZEVXtomHXw89L2kypHQUqPhmZ8YySdLcB4pMhKejMprNmRH0iAatbq/ooMOZGmxEHXxVS9XV/l0T2dwkoYcz/pl2rdiUoctAFcgNYoH2iHY4ap9+8QEljMQnKiMrkvWbPdi8F0Wao9BktcMcAVYAA","version":"1.6.0"});
