@@ -1,7 +1,7 @@
 // @ts-check
 // Olympus Scanlation (olympusbiblioteca.com, now served from olympusxyz.com), from the JSON its own pages load.
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const SITE = 'https://olympusxyz.com';
 // The site's numeric ids stay put; its slugs change now and then, so items are known by id.
 const PER_PAGE = 20;
@@ -57,6 +57,9 @@ async function vocabulary() {
 /** Covers come as paths on the site ("/img/240/…"). @param {string | undefined} c */
 const cover = (c) => (!c ? undefined : c.startsWith('/') ? SITE + c : c);
 
+/** The same at 1080 px. @param {string | undefined} c */
+const large = (c) => (c?.includes('/img/240/') ? cover(c.replace('/img/240/', '/img/1080/')) : undefined);
+
 /** @param {string} slug @param {string | number} id */
 const link = (slug, id) => SITE + '/series/comic-' + slug + '#' + id;
 
@@ -67,6 +70,7 @@ function brief(/** @type {any} */ s) {
     id: String(s.id),
     title: String(s.name || '').trim(),
     thumb: cover(s.cover),
+    cover: large(s.cover),
     url: link(s.slug, s.id),
     kind: 'series',
     tags: status ? ['status:' + tagName(status)] : [],
@@ -175,6 +179,7 @@ var extension = {
       id: found,
       title: String(s.name || '').trim(),
       thumb: cover(s.cover || all[found].cover),
+      cover: large(s.cover || all[found].cover),
       url: link(slug, found),
       kind: 'series',
       tags: [...new Set(tags)],

@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 5;
+const MADARA_REVISION = 6;
 
 /**
  * @typedef {object} MadaraSite
@@ -192,6 +192,18 @@ const MADARA_REVISION = 5;
  * @property {string} [searchPath]  where its search page is, under the site (e.g. /home)
  * @property {boolean} [chapterApi]  chapters come from /api/comics/<slug>/chapters (ZinManga's sites)
  */
+
+/**
+ * The upload WordPress made a smaller copy from ("cover-193x278.jpg", or its image server's
+ * "?resize=193,278"); nothing when `url` isn't such a copy.
+ * @param {string | undefined} url
+ */
+function fullSize(url) {
+  const u = String(url || '');
+  let full = u.replace(/-\d{2,4}x\d{2,4}(?=\.[a-z]+(?:[?#]|$))/i, '');
+  if (/^https?:\/\/i\d\.wp\.com\//i.test(full)) full = full.replace(/\?.*$/, '');
+  return full && full !== u ? full : undefined;
+}
 
 /** @param {MadaraSite} c @returns {Hon.Extension<number>} */
 function madara(c) {
@@ -230,6 +242,12 @@ function madara(c) {
     return m ? upperEscapes(m[1]) : undefined;
   }
 
+  /** @param {string | undefined} src @returns {{ thumb?: Hon.Image, cover?: Hon.Image }} */
+  function pictures(src) {
+    const headers = { Referer: SITE + '/' }, full = fullSize(src);
+    return { thumb: src ? { url: src, headers } : undefined, cover: full ? { url: full, headers } : undefined };
+  }
+
   /**
    * Cards from either list: the AJAX one's tiles or the search page's rows.
    * @param {ExtensionHost.Response} r @param {Map<string, string | undefined>} [dates] gets each newest chapter's date
@@ -249,7 +267,7 @@ function madara(c) {
       if (!title) continue;
       const thumb = bestImage(row, base);
       if (dates) dates.set(id, parseDate(row.ago || row.posted, ORDER));
-      seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: thumb ? { url: thumb, headers: { Referer: base } } : undefined });
+      seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', ...pictures(thumb) });
     }
     return [...seen.values()];
   }
@@ -375,7 +393,7 @@ function madara(c) {
     const only = r.url.replace(/[?#].*$/, '') !== at ? idOf(r.url) : undefined;
     if (only) {
       const { title, cover } = await seriesHead(r);
-      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined }] : [];
+      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), ...pictures(cover) }] : [];
       return { items, next: null };
     }
     const items = await cards(r, dates);
@@ -617,7 +635,7 @@ function madara(c) {
         id,
         title,
         altTitle: alt && alt !== title && !updating.test(alt) ? alt : undefined,
-        thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined,
+        ...pictures(cover),
         url: seriesUrl(id),
         kind: 'series',
         category: type && !updating.test(type) ? type : undefined,
@@ -702,6 +720,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"online.kunmanga","name":"Kun Manga Online","site":"https://www.kunmanga.online","languages":["en"],"listing":"search","chapterApi":true,"icon":"data:image/webp;base64,UklGRmAFAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSIMAAAABcFpt27K8OPlPJLpDc0gOySIrcEhOdqgyB4cBGIANSO7u7tC+7/vjHxETALSQrwkmE8hNxgPiP4JQ+/ZA8bGu+WUZPFFdpb5YqSeypuYvbhlde9+PCsL8TJkY/5XQtfPAd/iOrJb6h6yBqmtRCD/NteEKwctmTgR/KZ0bwQ6JAOggAABWUDggtgQAAHAcAJ0BKmAAYAA+USKORKOiIRcbBQA4BQSgDT1gFAT+3b6N3m5mM6/VP90+2btAbYDzAfsR6tH+g9UXoAfs76N3sRegn+nPWnftd+3Ptb6rYxP+98+j4B9WcnR95/KT8mecHeC/xr+7/k/wUfEP6rom3+A/Lzmp4v/+d6cX+75cfov/ue4V+sH/B/NY5zm1ObfN8j9rhF7o6ubuUvO3kj9e7wCj2J6+i08O4w7r6nAb6ekxsXQzWK7gQDOLcje+HaFF/OPuax3MimAWi6WxUYTie1n8eXC6N27J4tUife/WvD3C2mQQsjmdM3PAAP79GZv66zt5NJlQn3EJPl49VWIfPEE2n0YFof7Ff7/pQ5RIfT4Hi+Eg0OXQQHrT1omc6khGW0wfXUXncgSpnDV30lV4v9jkWU7+ZGOHy3EebeeVtqH15YE1wk1TESjlmJdNVWgz9Lo9ivqKvbbbVYfnVYnNZgIf6yNYxq2SwAbggnXBSdBTLY8zGzrjHk/K+Cl5aQpwLn1I/t+oI3AGz9awmL4zd6+waXYTa0SWnyo1uhh7R6OMntOQZ+wt7gsRaSVdy9p+2gmQ31ihBPaB7TVnitFIJXi7COMpMJ2x/wK61GpG5AH5hUw3gaBebV//g1jc8u19TuX0Of6H0pRo78d+dvI7l0fG3ps9ImU8Vl6+l6JrYfrb+MiR5CrJ6jumxD2lFJAaGe8EP6ANWMESDFsXxo+ePhDFQnu/1c7wjWqqtb/a8kUdi1FONr5G01SXztLKlXyGpxG99F3K2B2zLLLgfwdk/X2gw5kSCjgAdXIxzHQu0WYVZcbyfJhlsNNCKc/wS7FSOfBNUQVmufl+Re4T995ZCIxAKMEKsfLfjPVJUtduTYhfu7kCHfVWlIsEBdUyX4PROeOt80m2Wf+DuOTT9WbgPm+axA3BbKu+LmsPSRdwcS4u3dBi+TouO//0CD4Lq6iktsDUdKuvdB6c1f0qr7X2H8r6lK5/3D0Ix+h1qr5jSQOENM9ILu2+yF3PX/bAC4EZ8HiX/8W1n+OT4ufmvXEpGMUjhQtLV+6diZF4OlzzUhS0rHKGsyl0BWiSftYezYvdX77ezVeDI9fw7FFNXxyACisToGN1TBwJvmdCc0GUJsWDis3xcJnj+7idmOAJ9doJm57TIdXyN2pYryTeCweNbF46R7m5XE8Ct9aPVR5nJ+hIENsvxij/+0GlcI6SqGlzp7wMEmsO/3NBNf0w/ptrPfDNyVQbyq+VldMt608NJcXEDoxXj7qAhv0Yzy3ulYMvktSmOYS/8PXt5P0dNVaGSCv8czkZF8YK66egvbmX6R/sLEqA3EKiDUzhUhlclaMhMyGF/Yt1RQkLzkZikHbwyhf+xQ6C0dCdiQNHvH//qzEeH939amHCORQHd/9JU2yf83m6LZMKR4AmvTuIKm99GJKWr/GAfZkwViuoKREj2tXPdb9tJUUj4IAZRto07zIyXE+yt88JApwun0/FnY/TjzhIJdTFIALuFwhstV8ubEDlcytHZIDwifFaOJR30JN+DQ6f1u52tLooq35KITg1daAt4WX/WY99WcnrJ8bdpHUR2or8JqN+tD9PjyzlIva4XgAAAA==","version":"1.5.0"});
+;var extension = theme.extension({"id":"online.kunmanga","name":"Kun Manga Online","site":"https://www.kunmanga.online","languages":["en"],"listing":"search","chapterApi":true,"icon":"data:image/webp;base64,UklGRmAFAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSIMAAAABcFpt27K8OPlPJLpDc0gOySIrcEhOdqgyB4cBGIANSO7u7tC+7/vjHxETALSQrwkmE8hNxgPiP4JQ+/ZA8bGu+WUZPFFdpb5YqSeypuYvbhlde9+PCsL8TJkY/5XQtfPAd/iOrJb6h6yBqmtRCD/NteEKwctmTgR/KZ0bwQ6JAOggAABWUDggtgQAAHAcAJ0BKmAAYAA+USKORKOiIRcbBQA4BQSgDT1gFAT+3b6N3m5mM6/VP90+2btAbYDzAfsR6tH+g9UXoAfs76N3sRegn+nPWnftd+3Ptb6rYxP+98+j4B9WcnR95/KT8mecHeC/xr+7/k/wUfEP6rom3+A/Lzmp4v/+d6cX+75cfov/ue4V+sH/B/NY5zm1ObfN8j9rhF7o6ubuUvO3kj9e7wCj2J6+i08O4w7r6nAb6ekxsXQzWK7gQDOLcje+HaFF/OPuax3MimAWi6WxUYTie1n8eXC6N27J4tUife/WvD3C2mQQsjmdM3PAAP79GZv66zt5NJlQn3EJPl49VWIfPEE2n0YFof7Ff7/pQ5RIfT4Hi+Eg0OXQQHrT1omc6khGW0wfXUXncgSpnDV30lV4v9jkWU7+ZGOHy3EebeeVtqH15YE1wk1TESjlmJdNVWgz9Lo9ivqKvbbbVYfnVYnNZgIf6yNYxq2SwAbggnXBSdBTLY8zGzrjHk/K+Cl5aQpwLn1I/t+oI3AGz9awmL4zd6+waXYTa0SWnyo1uhh7R6OMntOQZ+wt7gsRaSVdy9p+2gmQ31ihBPaB7TVnitFIJXi7COMpMJ2x/wK61GpG5AH5hUw3gaBebV//g1jc8u19TuX0Of6H0pRo78d+dvI7l0fG3ps9ImU8Vl6+l6JrYfrb+MiR5CrJ6jumxD2lFJAaGe8EP6ANWMESDFsXxo+ePhDFQnu/1c7wjWqqtb/a8kUdi1FONr5G01SXztLKlXyGpxG99F3K2B2zLLLgfwdk/X2gw5kSCjgAdXIxzHQu0WYVZcbyfJhlsNNCKc/wS7FSOfBNUQVmufl+Re4T995ZCIxAKMEKsfLfjPVJUtduTYhfu7kCHfVWlIsEBdUyX4PROeOt80m2Wf+DuOTT9WbgPm+axA3BbKu+LmsPSRdwcS4u3dBi+TouO//0CD4Lq6iktsDUdKuvdB6c1f0qr7X2H8r6lK5/3D0Ix+h1qr5jSQOENM9ILu2+yF3PX/bAC4EZ8HiX/8W1n+OT4ufmvXEpGMUjhQtLV+6diZF4OlzzUhS0rHKGsyl0BWiSftYezYvdX77ezVeDI9fw7FFNXxyACisToGN1TBwJvmdCc0GUJsWDis3xcJnj+7idmOAJ9doJm57TIdXyN2pYryTeCweNbF46R7m5XE8Ct9aPVR5nJ+hIENsvxij/+0GlcI6SqGlzp7wMEmsO/3NBNf0w/ptrPfDNyVQbyq+VldMt608NJcXEDoxXj7qAhv0Yzy3ulYMvktSmOYS/8PXt5P0dNVaGSCv8czkZF8YK66egvbmX6R/sLEqA3EKiDUzhUhlclaMhMyGF/Yt1RQkLzkZikHbwyhf+xQ6C0dCdiQNHvH//qzEeH939amHCORQHd/9JU2yf83m6LZMKR4AmvTuIKm99GJKWr/GAfZkwViuoKREj2tXPdb9tJUUj4IAZRto07zIyXE+yt88JApwun0/FnY/TjzhIJdTFIALuFwhstV8ubEDlcytHZIDwifFaOJR30JN+DQ6f1u52tLooq35KITg1daAt4WX/WY99WcnrJ8bdpHUR2or8JqN+tD9PjyzlIva4XgAAAA==","version":"1.6.0"});

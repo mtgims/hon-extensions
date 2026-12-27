@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 5;
+const MADARA_REVISION = 6;
 
 /**
  * @typedef {object} MadaraSite
@@ -192,6 +192,18 @@ const MADARA_REVISION = 5;
  * @property {string} [searchPath]  where its search page is, under the site (e.g. /home)
  * @property {boolean} [chapterApi]  chapters come from /api/comics/<slug>/chapters (ZinManga's sites)
  */
+
+/**
+ * The upload WordPress made a smaller copy from ("cover-193x278.jpg", or its image server's
+ * "?resize=193,278"); nothing when `url` isn't such a copy.
+ * @param {string | undefined} url
+ */
+function fullSize(url) {
+  const u = String(url || '');
+  let full = u.replace(/-\d{2,4}x\d{2,4}(?=\.[a-z]+(?:[?#]|$))/i, '');
+  if (/^https?:\/\/i\d\.wp\.com\//i.test(full)) full = full.replace(/\?.*$/, '');
+  return full && full !== u ? full : undefined;
+}
 
 /** @param {MadaraSite} c @returns {Hon.Extension<number>} */
 function madara(c) {
@@ -230,6 +242,12 @@ function madara(c) {
     return m ? upperEscapes(m[1]) : undefined;
   }
 
+  /** @param {string | undefined} src @returns {{ thumb?: Hon.Image, cover?: Hon.Image }} */
+  function pictures(src) {
+    const headers = { Referer: SITE + '/' }, full = fullSize(src);
+    return { thumb: src ? { url: src, headers } : undefined, cover: full ? { url: full, headers } : undefined };
+  }
+
   /**
    * Cards from either list: the AJAX one's tiles or the search page's rows.
    * @param {ExtensionHost.Response} r @param {Map<string, string | undefined>} [dates] gets each newest chapter's date
@@ -249,7 +267,7 @@ function madara(c) {
       if (!title) continue;
       const thumb = bestImage(row, base);
       if (dates) dates.set(id, parseDate(row.ago || row.posted, ORDER));
-      seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: thumb ? { url: thumb, headers: { Referer: base } } : undefined });
+      seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', ...pictures(thumb) });
     }
     return [...seen.values()];
   }
@@ -375,7 +393,7 @@ function madara(c) {
     const only = r.url.replace(/[?#].*$/, '') !== at ? idOf(r.url) : undefined;
     if (only) {
       const { title, cover } = await seriesHead(r);
-      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined }] : [];
+      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), ...pictures(cover) }] : [];
       return { items, next: null };
     }
     const items = await cards(r, dates);
@@ -617,7 +635,7 @@ function madara(c) {
         id,
         title,
         altTitle: alt && alt !== title && !updating.test(alt) ? alt : undefined,
-        thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined,
+        ...pictures(cover),
         url: seriesUrl(id),
         kind: 'series',
         category: type && !updating.test(type) ? type : undefined,
@@ -702,6 +720,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.topcomicporno","name":"TopComicPorno","site":"https://topcomicporno.com","languages":["es"],"adult":true,"about":"Adult comics","icon":"data:image/webp;base64,UklGRkwCAABXRUJQVlA4IEACAAAwEQCdASpgAGAAPlEkjUQjoqGYDAQAOAUEsQBpUAC9V/GD8meSJ7k4RL+Afqr2APtm31/mA/XT9APeg9AHkgdYx6AH65emJ+pvwv/tv6R+rOpm1yf9jXPY0dDBD900JNDtlxaPm69aYNTKfk5h9mOeJskvTpd7yxyRU2PdJYZcttjrygfkONglUdXQcKYkyTTIAAD++3sX/+rP6gaq+fuYMEbN7lYrLO5rlctvua5F7Ujui+n/AOudEa9ILBHJ/X0w2zxcf8y6TDuP8jiKILj/wb7duak47c3kYvUPUv7e7trWkAESQCqM7xopbX/8xmQLWnhAXA8x59MLnOMvrhCTBIUds9SOwlIyOLzOdKMkcRI7u7zPsApDDaTvyGGi6lvDIE/zVmZeXuGWO5fxK7qi+iFDoosuAT8ISmhn6xdwuHmcpFpp/6e33ZGuz1zn1WEDMSSAPKIXauGMg22cVn7DlUshAWP0W+Xn7ctpdqFRHhUtv+KR8dVhitGXpNB+beChcHXJWCdcfr+lb5/IUjS2zxuzCQ0IHgZ/Pz0F19AT+XFT8X+6c/WLSQ3L1Mr/SiL9gyv40dNeUigXiPzWr0cUobjSfh95gOZz5PVF7Pky/qr9eYUJf8ugHmmDGa/Nj9FU6lVJ373CJBBzksyFmMuIsFLc4+XCDo5yueUHdlvDM0CQvAkTODIUeaCLAfHUKskJpgN4LSxR8YP2UwvwM8GkNG3CCUke7LYfH6zwe/wpwz03j8Ode3RElcYwTDgAAAA=","version":"1.5.0"});
+;var extension = theme.extension({"id":"com.topcomicporno","name":"TopComicPorno","site":"https://topcomicporno.com","languages":["es"],"adult":true,"about":"Adult comics","icon":"data:image/webp;base64,UklGRkwCAABXRUJQVlA4IEACAAAwEQCdASpgAGAAPlEkjUQjoqGYDAQAOAUEsQBpUAC9V/GD8meSJ7k4RL+Afqr2APtm31/mA/XT9APeg9AHkgdYx6AH65emJ+pvwv/tv6R+rOpm1yf9jXPY0dDBD900JNDtlxaPm69aYNTKfk5h9mOeJskvTpd7yxyRU2PdJYZcttjrygfkONglUdXQcKYkyTTIAAD++3sX/+rP6gaq+fuYMEbN7lYrLO5rlctvua5F7Ujui+n/AOudEa9ILBHJ/X0w2zxcf8y6TDuP8jiKILj/wb7duak47c3kYvUPUv7e7trWkAESQCqM7xopbX/8xmQLWnhAXA8x59MLnOMvrhCTBIUds9SOwlIyOLzOdKMkcRI7u7zPsApDDaTvyGGi6lvDIE/zVmZeXuGWO5fxK7qi+iFDoosuAT8ISmhn6xdwuHmcpFpp/6e33ZGuz1zn1WEDMSSAPKIXauGMg22cVn7DlUshAWP0W+Xn7ctpdqFRHhUtv+KR8dVhitGXpNB+beChcHXJWCdcfr+lb5/IUjS2zxuzCQ0IHgZ/Pz0F19AT+XFT8X+6c/WLSQ3L1Mr/SiL9gyv40dNeUigXiPzWr0cUobjSfh95gOZz5PVF7Pky/qr9eYUJf8ugHmmDGa/Nj9FU6lVJ373CJBBzksyFmMuIsFLc4+XCDo5yueUHdlvDM0CQvAkTODIUeaCLAfHUKskJpgN4LSxR8YP2UwvwM8GkNG3CCUke7LYfH6zwe/wpwz03j8Ode3RElcYwTDgAAAA=","version":"1.6.0"});

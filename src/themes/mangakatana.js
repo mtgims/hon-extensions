@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<MANGAKATANA_REVISION>.<its own rev>.
-const MANGAKATANA_REVISION = 1;
+const MANGAKATANA_REVISION = 2;
 const SITE = 'https://mangakatana.com';
 const REF = { Referer: SITE + '/' };
 const GENRES = [
@@ -30,6 +30,13 @@ const idOf = (href) => /\/manga\/([^/?#]+\.\d+)/.exec(String(href || ''))?.[1];
 /** @param {string} t */
 const genreSlug = (t) => slugify(t);
 
+/** The site keeps its larger covers as AVIF only. @param {string | null | undefined} src @returns {{ thumb?: Hon.Image, cover?: Hon.Image }} */
+function pictures(src) {
+  if (!src) return {};
+  const large = src.replace(/(\/imgs\/cover\/.+)\.(?:jpg|webp)$/, '$1.avif');
+  return { thumb: { url: src, headers: REF }, cover: large !== src ? { url: large, headers: REF } : undefined };
+}
+
 /** @param {ExtensionHost.Response} r @returns {Promise<Hon.Item[]>} */
 async function cards(r) {
   const rows = await r.select('div#book_list > div.item', { href: 'div.text > h3 > a@href', title: 'div.text > h3 > a', src: 'img@src' });
@@ -37,7 +44,7 @@ async function cards(r) {
   const items = [];
   for (const row of rows) {
     const id = idOf(row.href);
-    if (id) items.push({ id, title: clean(row.title), url: SITE + '/manga/' + id, kind: 'series', thumb: row.src ? { url: String(row.src), headers: REF } : undefined });
+    if (id) items.push({ id, title: clean(row.title), url: SITE + '/manga/' + id, kind: 'series', ...pictures(row.src) });
   }
   return items;
 }
@@ -66,6 +73,7 @@ function mangakatana(c) {
       site: SITE + '/',
       languages: ['en'],
       hosts: ['mangakatana.com'],
+      images: [{ host: 'mangakatana.com', headers: REF }],
       rateLimits: [{ host: 'mangakatana.com', requests: 2, seconds: 1, path: '^/(?!imgs/)' }],
       links: [{ match: '^https?://(?:www\\.)?mangakatana\\.com/manga/([^/?#]+\\.\\d+)', id: '$1' }],
       sorts: [
@@ -103,7 +111,7 @@ function mangakatana(c) {
         if (one) {
           if (page > 1) return { items: [] };
           const [d] = await r.select('html', { title: 'h1.heading', cover: 'div.media div.cover img@src' });
-          return { items: [{ id: one, title: clean(d?.title), url: SITE + '/manga/' + one, kind: 'series', thumb: d?.cover ? { url: String(d.cover), headers: REF } : undefined }] };
+          return { items: [{ id: one, title: clean(d?.title), url: SITE + '/manga/' + one, kind: 'series', ...pictures(d?.cover) }] };
         }
         const items = await cards(r);
         return { items, next: (await r.select('a.next.page-numbers')).length ? page + 1 : null };
@@ -158,7 +166,7 @@ function mangakatana(c) {
         title,
         altTitle: alts[0],
         altTitles: alts,
-        thumb: d?.cover ? { url: String(d.cover), headers: REF } : undefined,
+        ...pictures(d?.cover),
         url,
         kind: 'series',
         tags: [...new Set(tags)],

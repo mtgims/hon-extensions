@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 5;
+const MADARA_REVISION = 6;
 
 /**
  * @typedef {object} MadaraSite
@@ -192,6 +192,18 @@ const MADARA_REVISION = 5;
  * @property {string} [searchPath]  where its search page is, under the site (e.g. /home)
  * @property {boolean} [chapterApi]  chapters come from /api/comics/<slug>/chapters (ZinManga's sites)
  */
+
+/**
+ * The upload WordPress made a smaller copy from ("cover-193x278.jpg", or its image server's
+ * "?resize=193,278"); nothing when `url` isn't such a copy.
+ * @param {string | undefined} url
+ */
+function fullSize(url) {
+  const u = String(url || '');
+  let full = u.replace(/-\d{2,4}x\d{2,4}(?=\.[a-z]+(?:[?#]|$))/i, '');
+  if (/^https?:\/\/i\d\.wp\.com\//i.test(full)) full = full.replace(/\?.*$/, '');
+  return full && full !== u ? full : undefined;
+}
 
 /** @param {MadaraSite} c @returns {Hon.Extension<number>} */
 function madara(c) {
@@ -230,6 +242,12 @@ function madara(c) {
     return m ? upperEscapes(m[1]) : undefined;
   }
 
+  /** @param {string | undefined} src @returns {{ thumb?: Hon.Image, cover?: Hon.Image }} */
+  function pictures(src) {
+    const headers = { Referer: SITE + '/' }, full = fullSize(src);
+    return { thumb: src ? { url: src, headers } : undefined, cover: full ? { url: full, headers } : undefined };
+  }
+
   /**
    * Cards from either list: the AJAX one's tiles or the search page's rows.
    * @param {ExtensionHost.Response} r @param {Map<string, string | undefined>} [dates] gets each newest chapter's date
@@ -249,7 +267,7 @@ function madara(c) {
       if (!title) continue;
       const thumb = bestImage(row, base);
       if (dates) dates.set(id, parseDate(row.ago || row.posted, ORDER));
-      seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: thumb ? { url: thumb, headers: { Referer: base } } : undefined });
+      seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', ...pictures(thumb) });
     }
     return [...seen.values()];
   }
@@ -375,7 +393,7 @@ function madara(c) {
     const only = r.url.replace(/[?#].*$/, '') !== at ? idOf(r.url) : undefined;
     if (only) {
       const { title, cover } = await seriesHead(r);
-      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined }] : [];
+      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), ...pictures(cover) }] : [];
       return { items, next: null };
     }
     const items = await cards(r, dates);
@@ -617,7 +635,7 @@ function madara(c) {
         id,
         title,
         altTitle: alt && alt !== title && !updating.test(alt) ? alt : undefined,
-        thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined,
+        ...pictures(cover),
         url: seriesUrl(id),
         kind: 'series',
         category: type && !updating.test(type) ? type : undefined,
@@ -702,6 +720,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"net.mangaforfree","name":"MangaForFree.net","site":"https://mangaforfree.net","languages":["en"],"adult":true,"pagedChapters":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABQDACdASouAC4APlEmjkYjoiEhI4sAcAoJbAEEAThjcWtfG/w85MLdHFnl7X47aOekB5gOgt6AH9k/0fWc+hL5Z37M/Cb+337M+zMngB1bU9NXoLrq2ZkvR2NjQHJVnNeP8yJ7qJStYtqYAAD+7afql0/7f2f0urzHjIJthG/rvRLmSkjv/fKY2r//MvMy8y1/nhtq3f4fblstGyR9NangF7iFqlbEX6BE7X3ukqtTtADzk+kFVWrfJs8s81dO+y99FrZzcoPde3g5e3tq7sZY6jkqDerZgEF5L9nCyoJ55cNvtPpW4lqjM+F7OfxVwhA9Zv7Gk6y+erwQeaNLgrfp7p1q0piy20LeZKYoAPbDpWm6P9LzBnkIQZNHyGCfDbWLWOMDtgFiy9pEIqsTdSbBDy5+KR32Y72Go2uDin8kn+mAoHf7bsF8DCqUwTHBnd1Fvf9U/RzyjSlFH3Wib/8Nf8p80gzVQ5GTXjO0L/ofRa1r5/qkV8srbP5GyIgbsrDFY+TRfZyxsftcg6BK/+aFhrC/C2O3/n8fcwbaNgAAAA==","version":"1.5.0"});
+;var extension = theme.extension({"id":"net.mangaforfree","name":"MangaForFree.net","site":"https://mangaforfree.net","languages":["en"],"adult":true,"pagedChapters":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABQDACdASouAC4APlEmjkYjoiEhI4sAcAoJbAEEAThjcWtfG/w85MLdHFnl7X47aOekB5gOgt6AH9k/0fWc+hL5Z37M/Cb+337M+zMngB1bU9NXoLrq2ZkvR2NjQHJVnNeP8yJ7qJStYtqYAAD+7afql0/7f2f0urzHjIJthG/rvRLmSkjv/fKY2r//MvMy8y1/nhtq3f4fblstGyR9NangF7iFqlbEX6BE7X3ukqtTtADzk+kFVWrfJs8s81dO+y99FrZzcoPde3g5e3tq7sZY6jkqDerZgEF5L9nCyoJ55cNvtPpW4lqjM+F7OfxVwhA9Zv7Gk6y+erwQeaNLgrfp7p1q0piy20LeZKYoAPbDpWm6P9LzBnkIQZNHyGCfDbWLWOMDtgFiy9pEIqsTdSbBDy5+KR32Y72Go2uDin8kn+mAoHf7bsF8DCqUwTHBnd1Fvf9U/RzyjSlFH3Wib/8Nf8p80gzVQ5GTXjO0L/ofRa1r5/qkV8srbP5GyIgbsrDFY+TRfZyxsftcg6BK/+aFhrC/C2O3/n8fcwbaNgAAAA==","version":"1.6.0"});

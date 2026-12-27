@@ -160,7 +160,7 @@ var extension = {
   manifest: {
     id: 'net.nhentai',
     name: 'nHentai',
-    version: '1.3.0',
+    version: '1.4.0',
     support: 'https://github.com/mtgims/hon-extensions',
     api: 1,
     description: 'Search, read and download from nhentai.net. Add an API key for favorites and your blacklist',
@@ -223,7 +223,8 @@ var extension = {
 
   async item(id) {
     const j = await gallery(id);
-    const { thumb_servers } = await servers();
+    const { thumb_servers, image_servers } = await servers();
+    const first = j.pages?.[0]?.path;
     return {
       id: String(j.id),
       title: j.title?.english || j.title?.pretty || '',
@@ -233,6 +234,7 @@ var extension = {
       favorites: j.num_favorites || undefined,
       posted: j.upload_date ? j.upload_date * 1000 : undefined,
       thumb: j.thumbnail?.path ? pick(thumb_servers, j.id) + slash(j.thumbnail.path) : undefined,
+      cover: first ? pick(image_servers, Number(j.id)) + slash(first) : undefined,
       url: SITE + '/g/' + j.id + '/',
       tags: (j.tags || []).map(tagName),
       favorite: typeof j.is_favorited === 'boolean' ? j.is_favorited : undefined,

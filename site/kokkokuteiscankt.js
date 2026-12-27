@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<ZEIST_REVISION>.<its own rev>.
-const ZEIST_REVISION = 1;
+const ZEIST_REVISION = 2;
 
 /**
  * @typedef {object} ZeistSite
@@ -235,8 +235,17 @@ function zeistmanga(c) {
     return { url: u, headers: REF };
   }
 
+  /** The same picture up to 1600 px, which Blogger never makes larger than the upload. @param {{ url: string } | undefined} thumb */
+  function coverOf(thumb) {
+    const url = thumb?.url.replace(/\/w600\//, '/s1600/').replace(/=w600$/, '=s1600');
+    return url && url !== thumb?.url ? { url, headers: REF } : undefined;
+  }
+
   /** @param {any} e @returns {Hon.Item} */
-  const card = (e) => ({ id: idOf(e), title: clean(e.title?.$t), url: postUrl(idOf(e)), kind: 'series', thumb: thumbOf(e) });
+  function card(e) {
+    const thumb = thumbOf(e);
+    return { id: idOf(e), title: clean(e.title?.$t), url: postUrl(idOf(e)), kind: 'series', thumb, cover: coverOf(thumb) };
+  }
 
   /** @param {string} t */
   const words = (t) => new Set(plain(t).split(/\W+/).filter(Boolean));
@@ -366,6 +375,7 @@ function zeistmanga(c) {
         id,
         title: clean(e.title?.$t),
         thumb,
+        cover: coverOf(thumb),
         url,
         kind: 'series',
         tags: [...new Set(tags)],
@@ -416,6 +426,6 @@ function zeistmanga(c) {
   };
 }
 
-var theme = { manifest: {"id": "zeistmanga", "name": "ZeistManga", "version": "1.1.0", "fields": []}, extension: zeistmanga };
+var theme = { manifest: {"id": "zeistmanga", "name": "ZeistManga", "version": "1.2.0", "fields": []}, extension: zeistmanga };
 
-;var extension = theme.extension({"id":"com.blogspot.kokkokuteisukyankt","name":"Kokkokutei Scan KT","site":"https://kokkokuteisukyankt.blogspot.com","languages":["es"],"about":"Manga","requests":3,"version":"1.1.0"});
+;var extension = theme.extension({"id":"com.blogspot.kokkokuteisukyankt","name":"Kokkokutei Scan KT","site":"https://kokkokuteisukyankt.blogspot.com","languages":["es"],"about":"Manga","requests":3,"version":"1.2.0"});

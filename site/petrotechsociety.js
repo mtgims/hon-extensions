@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 5;
+const MADARA_REVISION = 6;
 
 /**
  * @typedef {object} MadaraSite
@@ -192,6 +192,18 @@ const MADARA_REVISION = 5;
  * @property {string} [searchPath]  where its search page is, under the site (e.g. /home)
  * @property {boolean} [chapterApi]  chapters come from /api/comics/<slug>/chapters (ZinManga's sites)
  */
+
+/**
+ * The upload WordPress made a smaller copy from ("cover-193x278.jpg", or its image server's
+ * "?resize=193,278"); nothing when `url` isn't such a copy.
+ * @param {string | undefined} url
+ */
+function fullSize(url) {
+  const u = String(url || '');
+  let full = u.replace(/-\d{2,4}x\d{2,4}(?=\.[a-z]+(?:[?#]|$))/i, '');
+  if (/^https?:\/\/i\d\.wp\.com\//i.test(full)) full = full.replace(/\?.*$/, '');
+  return full && full !== u ? full : undefined;
+}
 
 /** @param {MadaraSite} c @returns {Hon.Extension<number>} */
 function madara(c) {
@@ -230,6 +242,12 @@ function madara(c) {
     return m ? upperEscapes(m[1]) : undefined;
   }
 
+  /** @param {string | undefined} src @returns {{ thumb?: Hon.Image, cover?: Hon.Image }} */
+  function pictures(src) {
+    const headers = { Referer: SITE + '/' }, full = fullSize(src);
+    return { thumb: src ? { url: src, headers } : undefined, cover: full ? { url: full, headers } : undefined };
+  }
+
   /**
    * Cards from either list: the AJAX one's tiles or the search page's rows.
    * @param {ExtensionHost.Response} r @param {Map<string, string | undefined>} [dates] gets each newest chapter's date
@@ -249,7 +267,7 @@ function madara(c) {
       if (!title) continue;
       const thumb = bestImage(row, base);
       if (dates) dates.set(id, parseDate(row.ago || row.posted, ORDER));
-      seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: thumb ? { url: thumb, headers: { Referer: base } } : undefined });
+      seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', ...pictures(thumb) });
     }
     return [...seen.values()];
   }
@@ -375,7 +393,7 @@ function madara(c) {
     const only = r.url.replace(/[?#].*$/, '') !== at ? idOf(r.url) : undefined;
     if (only) {
       const { title, cover } = await seriesHead(r);
-      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined }] : [];
+      const items = title ? [{ id: only, title, url: seriesUrl(only), kind: /** @type {const} */ ('series'), ...pictures(cover) }] : [];
       return { items, next: null };
     }
     const items = await cards(r, dates);
@@ -617,7 +635,7 @@ function madara(c) {
         id,
         title,
         altTitle: alt && alt !== title && !updating.test(alt) ? alt : undefined,
-        thumb: cover ? { url: cover, headers: { Referer: SITE + '/' } } : undefined,
+        ...pictures(cover),
         url: seriesUrl(id),
         kind: 'series',
         category: type && !updating.test(type) ? type : undefined,
@@ -702,6 +720,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.5.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"org.petrotechsociety","name":"Petrotechsociety","site":"https://www.petrotechsociety.org","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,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","version":"1.5.0"});
+;var extension = theme.extension({"id":"org.petrotechsociety","name":"Petrotechsociety","site":"https://www.petrotechsociety.org","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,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","version":"1.6.0"});

@@ -10,7 +10,7 @@
   "adult": true,
   "about": "Manga para adultos",
   "requests": 3,
-  "version": "1.1.0"
+  "version": "1.2.0"
  },
  {
   "file": "datgarscanlation",
@@ -21,7 +21,7 @@
    "es"
   ],
   "about": "Manga",
-  "version": "1.1.0"
+  "version": "1.2.0"
  },
  {
   "file": "jentranslation",
@@ -33,7 +33,7 @@
   ],
   "adult": true,
   "about": "Manga para adultos",
-  "version": "1.1.0"
+  "version": "1.2.0"
  },
  {
   "file": "kokkokuteiscankt",
@@ -45,6 +45,6 @@
   ],
   "about": "Manga",
   "requests": 3,
-  "version": "1.1.0"
+  "version": "1.2.0"
  }
 ]
