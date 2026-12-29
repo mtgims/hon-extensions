@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<COMICHUBFREE_REVISION>.<its own rev>.
-const COMICHUBFREE_REVISION = 0;
+const COMICHUBFREE_REVISION = 1;
 
 /**
  * @typedef {object} ComicHubFreeSite
@@ -85,25 +85,22 @@ function comichubfree(c) {
     async item(id) {
       const url = comicUrl(id);
       let r = await get(url);
-      const [d] = await r.select('div.movie-info, body', { title: 'h1', src: 'div.series-info img@src', data: 'div.series-info img@data-src', desc: 'div#film-content' });
-      /** @type {Record<string, { text: string, links: string[] }>} */
-      const info = {};
-      let key = '';
-      for (const el of await r.select('div.series-info dl.movie-dl > dt, div.series-info dl.movie-dl > dd')) {
-        const t = clean(el.text);
-        if (/:$/.test(t)) { key = t.replace(/:$/, ''); continue; }
-        if (key) info[key] = { text: t, links: (await host.select(el.html, 'a')).map((a) => clean(a.text)).filter(Boolean) };
-      }
-      const title = clean(d?.title).replace(/^Read\s+/i, '').replace(/\s+Comics? Online( for Free)?$/i, '') || clean(info['Alternate name']?.text);
+      const [d] = await r.select('body', {
+        title: 'h1', alias: '.m-hero__alias', src: '.m-hero__cover img@src', data: '.m-hero__cover img@data-src', desc: 'div#film-content',
+        status: '.m-status', genres: ['.m-chips a'], keys: ['dl.m-meta dt'], values: ['dl.m-meta dd'],
+      });
+      const alias = clean(d?.alias).replace(/^Alternate name:\s*/i, '');
+      const title = clean(d?.title).replace(/^Read\s+/i, '').replace(/\s+Comics? Online( for Free)?$/i, '') || alias;
       if (!title) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
+      const author = d.values[d.keys.findIndex((k) => clean(k) === 'Author')];
       const tags = [];
-      for (const g of info.Genres?.links || []) tags.push('genre:' + tagName(g));
-      for (const a of String(info.Author?.text || '').split(/\s*,\s*/).filter((x) => x && !/updating/i.test(x))) tags.push('author:' + tagName(a));
-      if (info.Status?.text) tags.push('status:' + tagName(info.Status.text));
+      for (const g of d.genres) tags.push('genre:' + tagName(g));
+      for (const a of clean(author).split(/\s*,\s*/).filter((x) => x && !/updating/i.test(x))) tags.push('author:' + tagName(a));
+      if (clean(d.status)) tags.push('status:' + tagName(String(d.status)));
       /** @type {Hon.Chapter[]} */
       const chapters = [];
       for (let page = 1; page <= 50; page++) {
-        for (const row of await r.select('div.episode-list table tbody tr', { href: 'a@href', name: 'a', date: 'time@datetime' })) {
+        for (const row of await r.select('#chapter-list li', { href: 'a@href', name: '.m-chapters__title', date: 'time@datetime' })) {
           const ch = new RegExp('^' + SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/([^?#]+)$').exec(String(row.href || ''))?.[1];
           if (!ch) continue;
           const name = clean(row.name);
@@ -122,7 +119,7 @@ function comichubfree(c) {
       return {
         id,
         title,
-        altTitle: clean(info['Alternate name']?.text) || undefined,
+        altTitle: alias || undefined,
         thumb: img ? { url: img, headers: REF } : undefined,
         url,
         kind: 'series',

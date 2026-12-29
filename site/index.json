@@ -433,14 +433,14 @@
     {
       "id": "com.comichubfree",
       "name": "ComicHubFree",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Western comics in English from comichubfree.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRqQBAABXRUJQVlA4WAoAAAAQAAAADwAADwAAQUxQSPMAAAABgHNt2yFX/rO7cdLZtm0nlZOpNlPFtrWoYtu27cqqWNnpp4o5ETEBoNeOKi/TBa1cAilFFMd4ZdbSiJRwFtYnM8jA3EmRfxYZTuRZAiAxf5SoD8A7KQqFM2ISDTvB3XwC8O7Vhs9L7xjlD8vUVDbcJqXgRX1/P5sDhMOkRdvj2vTVS2Hr53E5EVU7uVYTFdJ69cWp+7xc3rlrMJqz8Aa8qK+vJ3NozRkhIypDDSEvw8uUOSz7HSAWUlRHHBaJKe1ECSamOgCCNpzzXkGgcMPfIVcLAKTWEvzZmTO7gxwO/osNhngmlfkrJSVK0sC+rSpCG/QAVlA4IIoAAACQAwCdASoQABAAAQAcJbACdLoB+AChAN4O/aT0cgcrZeA+jdsoAP79g0w3eAGiUUEvHcQOUxCIfEsxdVUrYPJQ+KJ/3JTZv/+O0sJ9PjLOmmvuB+1N63S3DV435InLPn/j70i/CL/39/PHHv/CdN//+O0SDEO+A3LGOmT/3NDH9wHr9pfYT3OAAAA=",
       "url": "comichubfree.js",
-      "sha256": "845673717d1c53b09f1819b64f801a3281cc76a5dc378dde3b12e5f166e4fbea"
+      "sha256": "f3f7c780f9ddffcf76d8ad6ee69f67ba8bf526ce4b39ec19228403d2e76651f6"
     },
     {
       "id": "to.comix",
