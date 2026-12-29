@@ -5,18 +5,20 @@ import 'dart:io';
 import 'package:extension_engine/extension_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-String _row(String n) => '<div class="media-chapter"><a href="/manga/341/capitulo/$n" class="link-default media-chapter__elink">'
-    '<div class="media-chapter__name text-truncate"><font><strong>Capítulo $n</strong></font></div></a></div>';
+String _row(String n) => '<div class="media-chapter"><a href="/manga/341/capitulo/$n" class="link-default kx-chapter-link">'
+    '<div class="media-chapter__name text-truncate"><font><span class="kx-chap-name">Capítulo $n</span></font></div></a></div>';
 
-String _listed(String n, [String? title]) =>
-    '{"@type":"Chapter","name":${jsonEncode(title)},"url":"https://www.kumanga.com/manga/341/capitulo/$n"}';
-
-final _series = '<html><head><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite"}</script>'
-    '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Book","name":"Komi-san","workExample":['
-    '${_listed('501')},${_listed('500.1')},${_listed('413', 'Maquillaje')},${_listed('0')}]}</script></head>'
+String _page(String older) => '<html><head><script type="application/ld+json">{"@context":"https://schema.org","@type":"Book","name":"Komi-san"}</script></head>'
     '<body><h1 class="media-name__main">Komi-san <small>Manga</small></h1>${_row('501')}${_row('500.1')}'
-    '<script>window.JAJ = [{"v":2,"NumCap":"413","title":"Maquillaje"},{"v":2,"NumCap":"0","title":null}];'
-    'window.EXTRA_CHAPTERS = window.JAJ;</script></body></html>';
+    '<script>\nwindow.JAJ = $older;\nwindow.EXTRA_CHAPTERS = window.JAJ;</script></body></html>';
+
+final _series = _page('[{"kxN":"413","kxT":"Maquillaje"},{"kxN":"0","kxT":null}]');
+
+/// The same list under the names it had before.
+final _renamed = _page('[{"v":2,"NumCap":"413","title":"Maquillaje"},{"v":2,"NumCap":"0","title":null}]');
+
+const _list = '<body><ul><li class="kk_s_eli"><a href="https://www.kumanga.com/manga/341/komi-san"><img data-src="https://static.kumanga.com/manga/1/341.jpg" '
+    'src="/assets/img/cover_default.jpg" alt="Komi-san"><h3>Komi-san</h3></a></li></ul></body>';
 
 String _upload(int id) => '<div class="cbutton"><a class="btn btn-danger btn-block readButton" href="/manga/c/$id">LEER</a></div>';
 
@@ -24,7 +26,9 @@ class _Site implements Transport {
   @override
   Future<TransportResponse> send(String method, Uri uri, Map<String, String> headers, List<int>? body, Duration timeout) async {
     final (status, html, location) = switch (uri.path) {
+      '/mangalist' => (200, _list, null),
       '/manga/341' => (200, _series, null),
+      '/manga/342' => (200, _renamed, null),
       '/manga/341/capitulo/501' => (200, '<body>${_upload(715415)}${_upload(715252)}</body>', null),
       '/manga/341/capitulo/500.1' => (302, '', '/manga/c/532191'),
       '/manga/341/capitulo/0' => (200, '<body><h1>¡Oops! ¡Error nuestro!</h1></body>', null),
@@ -57,13 +61,20 @@ void main() {
   tearDown(() => e.dispose());
 
   test('a long series has every chapter, not only the newest the page links', () async {
-    final item = await e.call('item', ['341']) as Map;
-    expect([for (final c in item['chapters'] as List) ((c as Map)['id'], c['number'], c['title'])], [
-      ('0', 0, ''),
-      ('413', 413, 'Maquillaje'),
-      ('500.1', 500.1, ''),
-      ('501', 501, ''),
-    ]);
+    for (final id in ['341', '342']) {
+      final item = await e.call('item', [id]) as Map;
+      expect([for (final c in item['chapters'] as List) ((c as Map)['id'], c['number'], c['title'])], [
+        ('0', 0, ''),
+        ('413', 413, 'Maquillaje'),
+        ('500.1', 500.1, ''),
+        ('501', 501, ''),
+      ]);
+    }
+  });
+
+  test('the list gives the lazy-loaded cover, not its placeholder', () async {
+    final r = await e.call('search', [{'text': '', 'include': [], 'exclude': [], 'sort': '', 'feed': '', 'minPages': 0, 'maxPages': 0, 'filters': {}}, null]) as Map;
+    expect([for (final i in r['items'] as List) (i as Map)['thumb']], ['https://static.kumanga.com/manga/1/341.jpg']);
   });
 
   test('a chapter several groups uploaded opens the first upload; one with none says so', () async {

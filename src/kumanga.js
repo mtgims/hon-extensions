@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.2.2';
+const VERSION = '1.2.3';
 const SITE = 'https://www.kumanga.com';
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
@@ -71,14 +71,24 @@ function pageUrl(src) {
   return url;
 }
 
-/** The chapters in a schema.org block; none when it's about something else. @param {string} json @returns {any[]} */
-function listedIn(json) {
+/**
+ * The chapters a script lists, as [{"kxN":"487","kxT":null}, …]. The site renames the keys now and
+ * then (NumCap became kxN), so the number is the key that holds one in every entry.
+ * @param {string} script @returns {{ n: string, title: string }[]}
+ */
+function listedIn(script) {
+  const json = /=\s*(\[\{.*\}\])\s*;/.exec(script)?.[1];
+  if (!json) return [];
+  /** @type {Record<string, unknown>[]} */
+  let list;
   try {
-    const list = JSON.parse(json)?.workExample;
-    return Array.isArray(list) ? list : [];
+    list = JSON.parse(json);
   } catch (_) {
     return [];
   }
+  const key = Object.keys(list[0]).find((k) => list.every((c) => typeof c[k] === 'string' && /^\d+(\.\d+)?$/.test(String(c[k]))));
+  if (!key) return [];
+  return list.map((c) => ({ n: String(c[key]), title: String(Object.entries(c).find(([k, v]) => k !== key && typeof v === 'string')?.[1] || '').trim() }));
 }
 
 /** @param {string[][]} list @param {string} name */
@@ -158,7 +168,7 @@ var extension = {
     });
     // The card's heading is cut short; the cover's alt has the whole title. The site renames
     // its classes now and then (kk_s_li became kk_s_eli), so the cards are found by their links.
-    const rows = await r.select('li[class^="kk_s_"]', { href: 'a[href*="/manga/"]@href', alt: 'img@alt', title: 'h3', img: 'img@src' });
+    const rows = await r.select('li[class^="kk_s_"]', { href: 'a[href*="/manga/"]@href', alt: 'img@alt', title: 'h3', img: 'img@data-src' });
     /** @type {Hon.Item[]} */
     const items = rows.flatMap((row) => {
       const id = idOf(row.href);
@@ -185,21 +195,18 @@ var extension = {
     if (fact('Tipo')) tags.push('type:' + tagName(fact('Tipo')));
     if (fact('Estado')) tags.push('status:' + tagName(fact('Estado')));
     // By the link, not its class (media-chapter__link became media-chapter__elink).
-    const rows = await r.select('.media-chapter a[href*="/capitulo/"]', { href: '@href', name: '.media-chapter__name strong', line: '.media-chapter__name' });
+    const rows = await r.select('.media-chapter a[href*="/capitulo/"]', { href: '@href', line: '.media-chapter__name' });
     /** @type {Map<string, Hon.Chapter>} */
     const chapters = new Map();
     for (const row of rows) {
       const n = /\/capitulo\/([^/?#]+)/.exec(String(row.href || ''))?.[1];
-      const name = String(row.name || '').trim(), line = String(row.line || '').replace(/\s+/g, ' ').trim();
-      const sub = line.startsWith(name) ? line.slice(name.length).trim() : '';
-      if (n && !chapters.has(n)) chapters.set(n, { id: n, title: sub, number: chapterNumber(name || n), language: 'es' });
+      const sub = String(row.line || '').replace(/\s+/g, ' ').trim().replace(/^Cap[ií]tulo\s+\d+(?:\.\d+)?\s*/i, '');
+      if (n && !chapters.has(n)) chapters.set(n, { id: n, title: sub, number: chapterNumber(n), language: 'es' });
     }
-    // Only the latest 15 are links. All of them are in the page's schema.org data for search
-    // engines, which stays put when the site renames its own scripts and classes.
-    for (const { json } of await r.select('script[type="application/ld+json"]', { json: '' })) {
-      for (const c of listedIn(String(json || ''))) {
-        const n = /\/capitulo\/([^/?#]+)/.exec(String(c.url || ''))?.[1];
-        if (n && !chapters.has(n)) chapters.set(n, { id: n, title: String(c.name || '').trim(), number: chapterNumber(n), language: 'es' });
+    // Only the latest 15 are links; a script has the older ones.
+    for (const { js } of await r.select('script', { js: '' })) {
+      for (const { n, title: name } of listedIn(String(js || ''))) {
+        if (!chapters.has(n)) chapters.set(n, { id: n, title: name, number: chapterNumber(n), language: 'es' });
       }
     }
     const year = Number(fact('Año'));
