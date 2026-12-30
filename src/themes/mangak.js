@@ -15,6 +15,7 @@ const MANGAK_RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
  * @property {string} name
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
+ * @property {boolean} [namedLinks]  its links have only the title's name: /solo-leveling
  * @property {number} [rev]
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]
@@ -26,6 +27,7 @@ function mangak(c) {
   const SITE = c.site.replace(/\/+$/, '');
   const BARE = SITE.replace(/^https?:\/\//, '').replace(/^www\./, '');
   const API = 'https://api.' + BARE;
+  const HERE = '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.');
   const REF = { Referer: SITE + '/' };
 
   /** @param {string} path @param {ExtensionHost.FetchOptions['query']} [q] */
@@ -66,7 +68,8 @@ function mangak(c) {
       altTitle: names[0],
       altTitles: names.length ? names : undefined,
       thumb: picture(t.cover),
-      url: SITE + (t.url || '/titles/' + t.id),
+      // Named links get the id too, so one from Hon opens exactly that title.
+      url: SITE + (t.url || '/titles/' + t.id) + (c.namedLinks && t.url ? '#' + t.id : ''),
       kind: 'series',
       tags: [...new Set(tags)],
       rating: t.rating > 0 ? t.rating : undefined,
@@ -90,7 +93,9 @@ function mangak(c) {
       ...(c.adult ? { adult: true } : {}),
       hosts: [BARE],
       rateLimits: [{ host: 'api.' + BARE, requests: 3, seconds: 1 }],
-      links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/titles/([A-Za-z0-9]+)(?:[-/?#]|$)', id: '$1' }],
+      links: c.namedLinks
+        ? [{ match: HERE + '/[a-z0-9-]+/?#([A-Za-z0-9]+)$', id: '$1' }, { match: HERE + '(/[a-z0-9-]+)/?(?:[?#]|$)', id: '$1' }]
+        : [{ match: HERE + '/titles/([A-Za-z0-9]+)(?:[-/?#]|$)', id: '$1' }],
       sorts: [
         { key: 'latest', label: 'Latest update' },
         { key: 'popular', label: 'Popular' },
@@ -175,6 +180,12 @@ function mangak(c) {
     },
 
     async item(id) {
+      if (id.startsWith('/')) {
+        // From a link with no id in it: the search gives the title with that address.
+        const found = ((await get('/titles/search', { q: id.slice(1).replace(/-/g, ' '), limit: 30 })).items || []).find((/** @type {any} */ t) => t.url === id);
+        if (!found) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
+        id = String(found.id);
+      }
       const path = '/titles/' + encodeURIComponent(id);
       const [d, list] = await Promise.all([get(path), get(path + '/chapters')]);
       if (!d.title) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');

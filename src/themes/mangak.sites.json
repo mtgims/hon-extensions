@@ -1,4 +1,5 @@
 [
   {"file": "mangabuddy", "id": "io.mangak", "name": "MangaBuddy", "site": "https://mangak.io", "languages": ["en"], "icon": "mangabuddy.png"},
-  {"file": "toontop", "id": "io.toontop", "name": "ToonTop", "site": "https://toontop.io", "languages": ["en"], "about": "Manhwa and webtoons", "icon": "toontop.png"}
+  {"file": "toontop", "id": "io.toontop", "name": "ToonTop", "site": "https://toontop.io", "languages": ["en"], "about": "Manhwa and webtoons", "icon": "toontop.png"},
+  {"file": "comizy", "id": "io.comizy", "name": "Comizy", "site": "https://comizy.io", "languages": ["en"], "icon": "comizy.png", "namedLinks": true}
 ]

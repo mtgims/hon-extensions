@@ -13,4 +13,13 @@ void main() {
     expect(chaptersOf(item, 'number'), [201, 202]);
     expect(item['altTitles'], ['Faro']);
   });
+
+  test('a link with only the name opens the title with that address, not one named alike', () async {
+    final e = await onSite('comizy', {
+      'api.comizy.io/titles/search': {'data': {'items': [{'id': 'a1', 'name': 'Lighthouse Zero', 'url': '/lighthouse-zero'}, {'id': 'b2', 'name': 'Lighthouse', 'url': '/lighthouse'}]}},
+      'api.comizy.io/titles/b2': {'data': {'title': {'id': 'b2', 'name': 'Lighthouse', 'url': '/lighthouse'}}},
+      'api.comizy.io/titles/b2/chapters': {'data': {'chapters': <Object>[]}},
+    });
+    expect((await e.call('item', ['/lighthouse']) as Map)['id'], 'b2');
+  });
 }
