@@ -7,13 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// Answers from [pages], by address without `https://` (with its query first, then without);
 /// anything else is a 404. A value that isn't text is sent as JSON.
 class MadeUpSite implements Transport {
-  MadeUpSite(this.pages);
+  MadeUpSite(this.pages, [this.only = const {}]);
 
   final Map<String, Object> pages;
+
+  /// What the body or the cookies must hold, by address; without it the answer is a 403, with
+  /// the page named '403' if there is one.
+  final Map<String, String> only;
 
   @override
   Future<TransportResponse> send(String method, Uri uri, Map<String, String> headers, List<int>? body, Duration timeout) async {
     final plain = '${uri.host}${uri.path}';
+    final needed = only['$method $plain'];
+    if (needed != null && !'${utf8.decode(body ?? const [])}\n${headers['cookie']}'.contains(needed)) return TransportResponse(403, const {}, Stream.value(utf8.encode(jsonEncode(pages['403']))));
     final page = pages[uri.hasQuery ? '$plain?${uri.query}' : plain] ?? pages[plain];
     return TransportResponse(
       page == null ? 404 : 200,
@@ -26,10 +32,13 @@ class MadeUpSite implements Transport {
   void close() {}
 }
 
-/// The built extension [name], on a site with only [pages].
-Future<Extension> onSite(String name, Map<String, Object> pages) async {
+/// The built extension [name], on a site with only [pages]. [run] answers for its hidden pages,
+/// and [pass] is what a browser check leaves.
+Future<Extension> onSite(String name, Map<String, Object> pages, {Map<String, String> only = const {}, Object? Function(BrowserRun)? run, BrowserCheckPass? pass}) async {
   final code = await File('site/$name.js').readAsString();
-  final e = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache(), net: NetConfig(platform: () => MadeUpSite(pages)));
+  final e = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache(), net: NetConfig(platform: () => MadeUpSite(pages, only)),
+    onBrowserRun: run == null ? null : (r) async => jsonEncode(run(r)),
+    onBrowserCheck: pass == null ? null : (_, _, _) async => pass);
   addTearDown(e.dispose);
   return e;
 }

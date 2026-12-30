@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-193 extensions.
+199 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -51,6 +51,8 @@ keeping it.
 | CartoonPorn | English | cartoonporn.to |
 | Cerberus Series | Spanish | legionscans.com |
 | ClanManhwa | English | clanmanhwa.com |
+| Code Arc | Spanish | mangas.codearctraducciones.com |
+| Coffee Manga | English | coffeemanga.net |
 | ComicHubFree | English | comichubfree.com |
 | ComicK | 16 languages | comick.live |
 | Comix | English | comix.ws |
@@ -65,6 +67,7 @@ keeping it.
 | Dragon Translation | Spanish | dragontranslation.org |
 | Dynasty Scans | English | dynasty-scans.com |
 | E-Hentai | many | e-hentai.org |
+| Emperor Scan | Spanish | imperiomanhwa.com |
 | Eris Scans | English | erisscans.com |
 | EternalMangas | Spanish | eternalmangas.org |
 | Eva Scans | English | evascans.net |
@@ -101,6 +104,7 @@ keeping it.
 | Kissmanga.in | English | kissmanga.in |
 | Kokkokutei Scan KT | Spanish | kokkokuteisukyankt.blogspot.com |
 | KokoMangas | English | kokomangas.com |
+| Komiwa | Spanish | komiwa.net |
 | KSGroupScans | English | ksgroupscans.com |
 | KuManga | Spanish | kumanga.com |
 | Kun Manga Online | English | kunmanga.online |
@@ -116,6 +120,7 @@ keeping it.
 | Lovesjane Scans | English | lovesjane.site |
 | Lua Scans | English | luacomic.org |
 | Luna Toons | English | lunatoons.net |
+| M440 | Spanish | m440.in |
 | Madara Scans | English | madarascans.net |
 | Magus Manga | English | magustoon.org |
 | Manga Ball | 14 languages | mangaball.net |
@@ -156,6 +161,7 @@ keeping it.
 | MangaToday | English | mangatoday.fun |
 | MangaTown | English | mangatown.com |
 | MangaTV | Spanish | mangatv.net |
+| MangaVault | Spanish | mangavault.lat |
 | Manhua Plus | English | manhuaplus.com |
 | Manhuanext | English | manhuanext.com |
 | ManhuaTop | English | manhuatop.org |
@@ -349,6 +355,8 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | MangaTaro sites (theme) | [`lib-multisrc/mangataro`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mangataro) | The list, chapter and page endpoints, and the chapter list's token |
 | EternalMangas | [`es/eternalmangas`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/eternalmangas) | Where its pages keep the chapter list |
 | LectorTMO (unoriginal) | [`es/lectortmounoriginal`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/lectortmounoriginal) | The catalogue's AJAX call and its nonce |
+| MangaVault | [`es/mangavault`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/mangavault) | The sum its API asks for, and the tokens in its pages |
+| Code Arc | [`es/codearc`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/codearc) | Where the lists and the series data are, and the page API |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |

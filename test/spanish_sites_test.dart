@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:extension_engine/extension_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/made_up_site.dart';
@@ -137,5 +138,122 @@ void main() {
     final item = (await e.call('item', ['luna']))! as Map;
     expect(item['tags'], ['genre:accion', 'status:ongoing']);
     expect(chaptersOf(item, 'id'), ['capitulo-1', 'capitulo-2']);
+  });
+
+  test('MangaVault does the site’s sum, and reads its series from Astro’s islands', () async {
+    final e = await onSite('mangavault', {
+      // SHA-256 of "nonce:5" is the first to start with a zero.
+      'mangavault.lat/api/v1/shield': {'nonce': 'nonce', 'ts': 5, 'difficulty': 1, 'sig': 'firma'},
+      'mangavault.lat/api/mangas/search': {'results': [{'slug': 'luna-1', 'title': 'Luna', 'cover_url': 'https://media.mangavault.lat/luna.webp', 'alternative_titles': {'en': 'Moon'}}], 'hasMore': true},
+      'mangavault.lat/explore': '<astro-island props="{&quot;taxonomyOptions&quot;:[1,[[0,{&quot;value&quot;:[0,&quot;Drama&quot;],&quot;label&quot;:[0,&quot;Drama&quot;]}]]]}"></astro-island>',
+      'mangavault.lat/manga/luna-1': '<main><h1>Luna</h1><p>por <span>Ana Paz, Luis Sol</span></p><p>Moon · Lune</p>'
+          '<span class="rounded-full capitalize">Manhwa</span><span class="rounded-full capitalize">Finalizado</span><span class="rounded-full capitalize">Seinen</span><span class="rounded-full capitalize">Drama</span>'
+          '<details><p>Una historia.</p></details></main><astro-island props="{&quot;chaptersToken&quot;:[0,&quot;abc&quot;]}"></astro-island>',
+      'mangavault.lat/api/v1/series-chapters?t=abc': {'chapters': [{'chapter_number': 2, 'title': 'Final', 'created_at': '2026-12-02T10:00:00Z'}, {'chapter_number': 1, 'title': 'Capítulo 1', 'created_at': '2026-12-01T10:00:00Z'}]},
+      'mangavault.lat/manga/luna-1/2': '<astro-island props="{&quot;readerToken&quot;:[0,&quot;xyz&quot;]}"></astro-island>',
+      'mangavault.lat/api/v1/reader-pages?t=xyz': {'pages': ['https://media.mangavault.lat/1.webp']},
+    }, only: {'POST mangavault.lat/api/v1/shield': '{"nonce":"nonce","ts":5,"sol":"5","sig":"firma"}'});
+    final r = await search(e, {'feed': 'latest'});
+    expect([ids(r), r['next']], [['luna-1'], 2]);
+    final item = (await e.call('item', ['luna-1']))! as Map;
+    expect(item['altTitles'], ['Moon', 'Lune']);
+    expect(item['tags'], ['type:manhwa', 'status:finalizado', 'demographic:seinen', 'genre:drama', 'author:ana paz', 'author:luis sol']);
+    expect(chaptersOf(item, 'title'), ['Capítulo 1', 'Capítulo 2: Final']);
+    expect(urlsOf(await e.call('pages', [{'id': 'luna-1', 'chapter': '2'}])), ['https://media.mangavault.lat/1.webp']);
+  });
+
+  group('Komiwa unpacks its pages', () {
+    String chapter(String pack, String packed, String key, String part) {
+      final data = '7:T${packed.length.toRadixString(16)},${packed}5:{"id":"c0ffee","number":"12","$pack":"\$7","$key":"$part"}';
+      return '<script src="/_next/static/chunks/a.js"></script><script>self.__next_f.push([1,${jsonEncode('1:null\n$data')}])</script>';
+    }
+
+    // Sealed outside the extension, from three pages, one in a folder the site's reader leaves out.
+    const pages = ['https://x4v1.komiwa.net/v/aHR0cHM6Ly9jZG4uZXhhbXBsZS9hLzEud2VicA?s=firma', 'https://cdn.example/a/3.webp'];
+
+    test('with the word it knows', () async {
+      final e = await onSite('komiwa', {
+        'www.komiwa.net/chapter/c0ffee': chapter('_x81d', 'F0wUE04vRhgQTx0RB1MZDg0HSkcAEUlfEE1cCl0fVAV0Kz57MTIjMDE1Ln1sZH87L30gJ2c_L2osLgcvLSNgPQpBVFAQTkYLVw9PDlBRR0xKE1JaVgxfQF8GWkZbBVNCNCYkdz53PUIyenUsZC4oNm11bDMqN2h8cG1tK2l_fmObiMKEmcTZkpqHyM7fnpnegIWLx9iE', '_44za', 'g7XF1uMIO10'),
+      });
+      expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': 'c0ffee'}])), pages);
+    });
+
+    test('and with a new one from the site’s script', () async {
+      final e = await onSite('komiwa', {
+        'www.komiwa.net/chapter/c0ffee': chapter('_huzb', 'SlcBTFAkTl0USAIOT1ERAxkXRQVaGxYEHBQAEwpOSlkhcTFvfnJ_ITtvNSB3cSAlJHVlI2AgMCIuJgo7PSwiZwAeD1xJEl9cBhETWwpeUwMKT0NQDBcCW0pZRE1TQFdFKzlsdTZ6KVI9OC8mO3UkbzFsO2I0az0mf3kiazVudDmA1dmRxtrSmt-Dz9HA1pvWjZGbyJre', '_q4us', 'n7PQ87caMwE'),
+        'www.komiwa.net/_next/static/chunks/a.js': 'let b=function(a){let b=new Uint8Array(a.length>>1);for(let c=0;c<b.length;c++)b[c]=(parseInt(a.slice(2*c,2*c+2),16)^7*c+13)&255;return new TextDecoder().decode(b)}("6260694304405652242e213b");',
+      });
+      expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': 'c0ffee'}])), pages);
+    });
+  });
+
+  test('M440 takes its chapters from the page’s script once, then opens the list with its key', () async {
+    // CryptoJS's form of `openssl enc -aes-256-cbc -md md5 -k 'una clave' -S 0102030405060708`.
+    const sealed = r'{\"ct\":\"\\\/smkd9VGHQ4oVm5QmCmUvyK0WA1OVhDfEGqmtz6cP\\\/g5GiLusBgu8BBOKgnNqletuohk3U7LPRiq7keV9rTSORRi\\\/nJ4yHrP5k5AoMMnvb10NtPOnurz8KTSSn05yFEZckm3i9j6XsXLGoOYYc4G2cFLqzMx1llXOBMjb2tIjydWTCbx3l02wO9Vr2S8tjyIEPPuBaz+e0kvXssWtXXODkr\\\/drJLxmXXSVNFe50zE3TOyPlc4wJivs0hpN+rKo22TOdQ\\\/np3XF\\\/nW2fMSnWyqSeM7la8gUL9e+3cu7xt2nc=\",\"iv\":\"00\",\"s\":\"0102030405060708\"}';
+    const list = [{'slug': '2-bb', 'name': 'Final', 'number': '2', 'created_at': '2026-12-02 10:00:00'}, {'slug': '1-aa', 'name': '1', 'number': '1', 'created_at': '2026-12-01 10:00:00'}];
+    var runs = 0;
+    final e = await onSite('m440', {
+      'm440.in/manga/luna': '<script>\nconst jsmangas = {"name":"Luna","slug":"luna","otherNames":"Moon, Lune","author":"Ana Paz","summary":"<p>Una m&aacute;s.<\\/p>","categories":[{"name":"Drama"}],"tags":[{"name":"Drama"},{"name":"Brujas"}],"status":{"label":"Complete"},"type":{"label":"Manga"}};\nconst UsaPoncho = "$sealed";\n</script>',
+    }, run: (_) {
+      runs++;
+      return {'key': 'una clave', 'list': list};
+    });
+    for (var i = 0; i < 2; i++) {
+      final item = (await e.call('item', ['luna']))! as Map;
+      expect(item['altTitles'], ['Moon', 'Lune']);
+      expect(item['description'], 'Una más.');
+      expect(item['tags'], ['genre:drama', 'tag:brujas', 'type:manga', 'status:complete', 'author:ana paz']);
+      expect(chaptersOf(item, 'id'), ['1-aa', '2-bb']);
+      expect(chaptersOf(item, 'title'), ['Capítulo 1', 'Capítulo 2: Final']);
+      expect(chaptersOf(item, 'posted'), ['2026-12-01', '2026-12-02']);
+    }
+    expect(runs, 1);
+  });
+
+  test('Code Arc follows a name to its number, and marks the chapters kept for supporters', () async {
+    String data(String json) => '<script>self.__next_f.push([1,${jsonEncode(json)}])</script>';
+    final e = await onSite('codearc', {
+      'mangas.codearctraducciones.com/luna': data('9:{"digest":"NEXT_REDIRECT;replace;https://mangas.codearctraducciones.com/005982;308;"}'),
+      'mangas.codearctraducciones.com/005982': data('67:T13,Una canción {más}8:["\$","\$L1",null,{"empresaId":1,"mangaId":5982,"mangaSlugValue":"005982","titulo":"Luna","portadaUrl":"r2://data/manga/005982/a.webp","tipoLabel":"Doujinshi","estadoLabel":"En emision","artistaData":[{"name":"Ana"}],"tagsData":[{"name":"A color"}],"sipnosis":"\$67",'
+          '"chapters":[{"numero":"2","titulo":"Luna","created_at":"2026-12-02T10:00:00Z","is_exclusive":true},{"numero":"1","titulo":"Broma","created_at":"2026-12-01T10:00:00Z","is_exclusive":false}],"mainGrupo":"Un grupo"}]'),
+      'mangas.codearctraducciones.com/api/mangas/search': {'items': [{'id': 5982, 'slug': 'luna', 'titulo': 'Luna', 'portada': null}]},
+    });
+    expect(ids(await search(e, {'text': 'luna'})), ['005982']);
+    final item = (await e.call('item', ['luna']))! as Map;
+    expect([item['id'], (item['thumb'] as Map)['url'], item['description']], ['005982', 'https://data.codearctraducciones.com/manga/005982/a.webp', 'Una canción {más}']);
+    expect(item['tags'], ['genre:a color', 'artist:ana', 'type:doujinshi', 'status:en emision']);
+    expect(chaptersOf(item, 'title'), ['Capítulo 1: Broma', 'Locked: Capítulo 2']);
+  });
+
+  test('Code Arc asks for the reader pass, and its picture server gets it too', () async {
+    const pages = 'mangas.codearctraducciones.com/api/mangas/reader-pages';
+    final e = await onSite('codearc', {
+      '403': {'ok': false, 'error': 'READER_ACCESS_REQUIRED'},
+      pages: {'items': [{'orden': 2, 'imagen_url': 'https://media.codearctraducciones.com/2.webp'}, {'orden': 1, 'imagen_url': 'https://media.codearctraducciones.com/1.webp'}], 'total': 2},
+    }, only: {'GET $pages': 'codearc_reader=pase'}, pass: (cookies: [{'name': 'codearc_reader', 'value': 'pase', 'path': '/'}], userAgent: ''));
+    expect(urlsOf(await e.call('pages', [{'id': '005982', 'chapter': '1'}])), ['https://media.codearctraducciones.com/1.webp', 'https://media.codearctraducciones.com/2.webp']);
+    expect(e.cookieHeader(Uri.parse('https://media.codearctraducciones.com/1.webp')), 'codearc_reader=pase');
+    expect(e.cookieHeader(Uri.parse('https://mangas.codearctraducciones.com/')), 'codearc_reader=pase');
+  });
+
+  test('Emperor Scan searches its second catalogue too, and says when a chapter is locked', () async {
+    String page(Map<String, Object?> props) => '<script data-page="app" type="application/json">${jsonEncode({'component': 'x', 'props': props})}</script>';
+    const luna = {'slug': 'luna', 'title': 'Luna', 'cover': 'https://imperiomanhwa.com/img/193', 'cover_srcset': 'https://imperiomanhwa.com/img/193 193w, https://imperiomanhwa.com/img/386 386w', 'type': 'manhwa', 'genres': [{'name': 'Drama'}], 'tags': [{'name': 'Un grupo'}]};
+    Object? answer = {'urls': ['https://imperiomanhwa.com/img/a']};
+    final e = await onSite('emperorscan', {
+      'imperiomanhwa.com/': page({'genres': [{'slug': 'accion', 'name': 'Acción'}]}),
+      'imperiomanhwa.com/catalogo-completo/page/2/?orden=vistas&genero=accion': page({'series': [luna], 'pagination': {'next': '/3', 'total': 60}}),
+      'imperiomanhwa.com/manga/luna/': page({'series': luna, 'tags_label': 'Grupo encargado', 'chapters': [{'slug': 'capitulo-2', 'title': 'Final', 'published_at': '2026-12-02T10:00:00+00:00'}]}),
+      'imperiomanhwa.com/manga/luna/capitulos.json': {'items': [{'slug': 'capitulo-2', 'label': 'Capítulo 2', 'locked': true, 'published_label': '2 dic.'}, {'slug': 'capitulo-1', 'label': 'Capítulo 1', 'locked': false, 'published_label': '1 dic.'}]},
+    }, only: {'GET imperiomanhwa.com/catalogo-completo/page/2/': 'cp=3'}, run: (_) => answer);
+    final r = await search(e, {'sort': 'vistas', 'include': ['genre:acción'], 'filters': {'catalogue': 'extended'}}, 2);
+    expect([ids(r), r['next'], (((r['items'] as List).single as Map)['thumb'] as Map)['url']], [['luna'], 3, 'https://imperiomanhwa.com/img/386']);
+    final item = (await e.call('item', ['luna']))! as Map;
+    expect(item['tags'], ['genre:drama', 'group:un grupo', 'type:manhwa']);
+    expect(chaptersOf(item, 'title'), ['Capítulo 1', 'Locked: Capítulo 2: Final']);
+    expect(chaptersOf(item, 'posted'), [null, '2026-12-02T10:00:00+00:00']);
+    expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': 'capitulo-1'}])), ['https://imperiomanhwa.com/img/a']);
+    answer = {'locked': true};
+    await expectLater(e.call('pages', [{'id': 'luna', 'chapter': 'capitulo-2'}]), throwsA(isA<ExtensionException>().having((x) => x.code, 'code', 'login')));
   });
 }
