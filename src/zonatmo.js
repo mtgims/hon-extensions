@@ -1,10 +1,11 @@
 // @ts-check
 // Zonatmo.to, from the JSON API its pages use. Not the original TuMangaOnline/ZonaTMO, which closed
-// in 2026; this site copied its catalog. otakuteca.net is the same site.
+// in 2026; this site copied its catalog. Its other addresses have the same series and chapters.
 
-const VERSION = '1.1.0';
-const SITE = 'https://zonatmo.to';
-const API = SITE + '/wp-api/api';
+const VERSION = '1.2.0';
+const HOSTS = ['zonatmo.to', 'zonatmo.net', 'otakuteca.net'];
+/** The address picked in its settings. */
+const site = () => 'https://' + (HOSTS.includes(String(host.settings.mirror)) ? host.settings.mirror : HOSTS[0]);
 const CDN = 'https://cdn.zonatmo.to/manga/';
 const PER_PAGE = 30;
 /** [id, name] */
@@ -31,7 +32,7 @@ async function checked(r) {
 
 /** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
 async function api(path, query) {
-  return (await checked(await host.fetch(API + path, { query, headers: { Accept: 'application/json' } }))).json();
+  return (await checked(await host.fetch(site() + '/wp-api/api' + path, { query, headers: { Accept: 'application/json' } }))).json();
 }
 
 /** @param {string} s */
@@ -53,8 +54,8 @@ function brief(m) {
   return {
     id: slug,
     title,
-    thumb: !cover ? undefined : /^https?:/i.test(cover) ? cover : SITE + '/wp-content/uploads/' + cover.replace(/^\//, ''),
-    url: SITE + '/manga/' + slug,
+    thumb: !cover ? undefined : /^https?:/i.test(cover) ? cover : site() + '/wp-content/uploads/' + cover.replace(/^\//, ''),
+    url: site() + '/manga/' + slug,
     kind: 'series',
     category: nameOf(TYPES, (m.types || [])[0]),
     tags: [...new Set(tags)],
@@ -78,12 +79,16 @@ var extension = {
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua in Spanish from zonatmo.to (a copy of the closed TuMangaOnline catalog, not the original site)',
     icon: '@icon:zonatmo.png',
-    site: SITE + '/',
+    site: 'https://' + HOSTS[0] + '/',
     languages: ['es'],
-    hosts: ['zonatmo.to'],
+    hosts: HOSTS,
     // Not documented; kept gentle.
-    rateLimits: [{ host: 'zonatmo.to', requests: 3, seconds: 1 }],
-    links: [{ match: '^https?://(?:www\\.)?(?:zonatmo\\.to|otakuteca\\.net)/manga/([^/?#]+)', id: '$1' }],
+    rateLimits: HOSTS.map((h) => ({ host: h, requests: 3, seconds: 1 })),
+    links: [{ match: '^https?://(?:www\\.)?(?:zonatmo\\.(?:to|net)|otakuteca\\.net)/manga/([^/?#]+)', id: '$1' }],
+    settings: [{
+      key: 'mirror', type: 'select', label: 'Address', default: HOSTS[0], help: 'The same series under another address, for when one does not load',
+      options: HOSTS.map((h) => ({ value: h, label: h })),
+    }],
     sorts: [
       { key: 'post_modified', label: 'Latest update' },
       { key: 'views', label: 'Most viewed' },
