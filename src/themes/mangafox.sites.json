@@ -1,3 +1,4 @@
 [
-  {"file": "mangafox", "id": "net.fanfox", "name": "MangaFox", "site": "https://fanfox.net", "languages": ["en"], "moreHosts": ["mfcdn.net", "mangafox.me"]}
+  {"file": "mangafox", "id": "net.fanfox", "name": "MangaFox", "site": "https://fanfox.net", "languages": ["en"], "moreHosts": ["mfcdn.net", "mangafox.me"]},
+  {"file": "mangahere", "id": "cc.mangahere", "name": "MangaHere", "site": "https://www.mangahere.cc", "languages": ["en"], "pageExt": ".htm", "icon": "mangahere.png"}
 ]
