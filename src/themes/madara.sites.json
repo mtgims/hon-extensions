@@ -63,5 +63,7 @@
   {"file": "kunmangacouk", "id": "uk.co.kunmanga", "name": "KunManga.co.uk", "site": "https://www.kunmanga.co.uk", "languages": ["en"], "listing": "search", "searchPath": "/home", "chapterApi": true, "icon": "kunmangacouk.png"},
   {"file": "kunmangaonline", "id": "online.kunmanga", "name": "Kun Manga Online", "site": "https://www.kunmanga.online", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "kunmangaonline.png"},
   {"file": "zinmangaart", "id": "art.zinmanga", "name": "ZinManga.art", "site": "https://www.zinmanga.art", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "zinmangaart.png"},
-  {"file": "zinmanganet", "id": "net.zinmanga", "name": "Zinmanga.net", "site": "https://www.zinmanga.net", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "zinmanganet.png"}
+  {"file": "zinmanganet", "id": "net.zinmanga", "name": "Zinmanga.net", "site": "https://www.zinmanga.net", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "zinmanganet.png"},
+  {"file": "toonily", "id": "com.toonily", "name": "Toonily", "site": "https://toonily.com", "languages": ["en"], "path": "serie", "about": "Manhwa and webtoons", "icon": "toonily.png"},
+  {"file": "toongod", "id": "org.toongod", "name": "ToonGod", "site": "https://www.toongod.org", "languages": ["en"], "path": "webtoon", "about": "Manhwa and webtoons"}
 ]
