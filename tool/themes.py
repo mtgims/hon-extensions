@@ -29,6 +29,7 @@ SHARED = {
     'guya': ('Guya', []),
     'ezmanhwa': ('EZManhwa', []),
     'mangabox': ('MangaBox', []),
+    'mangak': ('MangaK', []),
 }
 
 root = pathlib.Path(__file__).resolve().parent.parent
