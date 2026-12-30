@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-167 extensions.
+179 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -51,6 +51,7 @@ keeping it.
 | Cerberus Series | Spanish | legionscans.com |
 | ClanManhwa | English | clanmanhwa.com |
 | ComicHubFree | English | comichubfree.com |
+| ComicK | 16 languages | comick.live |
 | Comix | English | comix.ws |
 | Cucumber Manga | English | cucumbermanga.com |
 | Danke fürs Lesen | English | danke.moe |
@@ -59,6 +60,7 @@ keeping it.
 | Decadence Scans | English | reader.decadencescans.com |
 | DoujinHentai | Spanish | doujinhentai.net |
 | DoujinsHell | Spanish | doujinshell.net |
+| Dynasty Scans | English | dynasty-scans.com |
 | E-Hentai | many | e-hentai.org |
 | Eris Scans | English | erisscans.com |
 | EternalMangas | Spanish | eternalmangas.org |
@@ -87,6 +89,7 @@ keeping it.
 | Inmortal Scan | Spanish | scan-inmortal.com |
 | Inventario Oculto | Spanish | inventariooculto.com |
 | JenTranslation | Spanish | jentranslation11.blogspot.com |
+| KaliScans | English | kaliscans.org |
 | Kazoku Den | Spanish | kazokuden.com |
 | Kensscan | English | kensscan.com |
 | Kewn Scans | English | kewnscans.org |
@@ -127,6 +130,7 @@ keeping it.
 | MangaFox | English | fanfox.net |
 | MangaFox.fun | English | mangafox.fun |
 | Mangafreak | English | ww3.mangafreak.me |
+| Mangago | English | mangago.me |
 | MangaHere | English | mangahere.cc |
 | Mangakakalot.fun | English | mangakakalot.fun |
 | MangaKatana | English | mangakatana.com |
@@ -141,15 +145,19 @@ keeping it.
 | MangaReader.site | English | mangareader.site |
 | Mangasushi | English | mangasushi.org |
 | MangaToday | English | mangatoday.fun |
+| MangaTown | English | mangatown.com |
 | MangaTV | Spanish | mangatv.net |
 | Manhua Plus | English | manhuaplus.com |
 | Manhuanext | English | manhuanext.com |
+| ManhuaTop | English | manhuatop.org |
 | Manhwa Reads | English | manhwareads.com |
 | Manhwa18.cc | English | manhwa18.cc |
 | ManhwaDen | English | manhwaden.com |
 | ManhwaShot | Spanish | manhwashot.lat |
 | ManhwaUS | English | manhwaus.net |
 | ManhwaWeb | Spanish | manhwaweb.com |
+| MgeKo | English | mgeko.cc |
+| MgRead | English | mgread.io |
 | MHScans | Spanish | mhscans.com |
 | Mist Scans | English | mistscans.to |
 | Monopoly Scan | Spanish | monopolymanhua.com |
@@ -182,10 +190,13 @@ keeping it.
 | SkyMangas | Spanish | skymangas.com |
 | Sleepy Translations | English | sleepytranslations.com |
 | Taurus Fansub | Spanish | lectortaurus.com |
+| TCB Scans | English | tcbonepiecechapters.com |
 | Thunder Scans | English | en-thunderscans.com |
 | TimelessToons | English | timelesstoons.net |
 | TMOHentai (unoriginal) | Spanish | tmohentai.app |
 | TmoManhwa | Spanish | tmomanhwa.com |
+| ToonGod | English | toongod.org |
+| Toonily | English | toonily.com |
 | Toonizy | English | toonizy.com |
 | ToonTop | English | toontop.io |
 | Top Manhua | English | mangatop.org |
@@ -194,6 +205,7 @@ keeping it.
 | UnderTranslations | Spanish | undertranslations.com |
 | Violet Scans | English | violetmanga.com |
 | Vortex Scans | English | vortexscans.org |
+| VyvyManga | English | mangavyvy.net |
 | WEBTOONS | 7 languages | webtoons.com |
 | Weeb Central | English | weebcentral.com |
 | Writer Scans | English | writerscans.com |

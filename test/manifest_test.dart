@@ -45,6 +45,9 @@ void main() {
     ('mangapill.js', 'com.mangapill', 'MangaPill', 'https://mangapill.com/manga/7529/kagurabachi', '7529'),
     ('mangabuddy.js', 'io.mangak', 'MangaBuddy', 'https://mangak.io/titles/VYPXzEYz-solo-leveling', 'VYPXzEYz'),
     ('mangahere.js', 'cc.mangahere', 'MangaHere', 'https://www.mangahere.cc/manga/fairy_tail/', 'fairy_tail'),
+    ('mangatown.js', 'com.mangatown', 'MangaTown', 'https://www.mangatown.com/manga/fairy_tail/', 'fairy_tail'),
+    ('mangago.js', 'me.mangago', 'Mangago', 'https://www.mangago.me/read-manga/here_u_are/', 'here_u_are'),
+    ('manhuatop.js', 'org.manhuatop', 'ManhuaTop', 'https://manhuatop.org/manhua/solo-leveling/', 'solo-leveling'),
     ('tmomanhwa.js', 'com.tmomanhwa', 'TmoManhwa', 'https://tmomanhwa.com/manhwa/termine-con-mi-esposo-ahora-ire-a-hacer-dinero/',
         'termine-con-mi-esposo-ahora-ire-a-hacer-dinero'),
   ]) {
