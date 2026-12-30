@@ -17,6 +17,7 @@ const MANGAFOX_REVISION = 2;
  * @property {string[]} languages
  * @property {string[]} [moreHosts]
  * @property {string} [pageExt]  of the directory's pages, '.html' by default
+ * @property {string[]} [alsoOn]  extensions with the same series under the same ids
  * @property {number} [rev]
  * @property {string} [icon]
  */
@@ -88,6 +89,7 @@ function mangafox(c) {
       site: SITE + '/',
       languages: c.languages,
       hosts: [BARE, ...(c.moreHosts || [])],
+      alsoOn: c.alsoOn,
       rateLimits: [{ host: BARE, requests: 1, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.|m\\.)?' + BARE.replace(/\./g, '\\.') + '/(?:roll_)?manga/([^/?#]+)', id: '$1' }],
       feeds: [
