@@ -68,7 +68,7 @@ void main() {
     final e = await onSite('submanhwa', {
       'submanhwa.com/serie/luna': '<div class="sr-info"><h1>Luna</h1></div>${row(3)}<script>var C = {"url":"https://submanhwa.com/lista-capitulos/serie/7","offset":1,"total":3};</script>',
       'submanhwa.com/lista-capitulos/serie/7?orden=desc&offset=0&limit=200&vol=0&dl=0&up=0': {'html': '${row(3)}${row(2)}', 'mas': true},
-      'submanhwa.com/lista-capitulos/serie/7?orden=desc&offset=2&limit=200&vol=0&dl=0&up=0': {'html': row(1), 'mas': false},
+      'submanhwa.com/lista-capitulos/serie/7?orden=desc&offset=2&limit=200&vol=0&dl=0&up=0': {'html': row(1).replaceFirst('lc-row', 'lc-row nuevo'), 'mas': false},
     });
     final item = (await e.call('item', ['luna']))! as Map;
     expect(chaptersOf(item, 'id'), ['1', '2', '3']);
@@ -92,5 +92,36 @@ void main() {
     final r = await search(e, {'feed': 'latest'}, 'abc');
     expect([ids(r), r['next']], [['luna'], 'def']);
     expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': '9'}])), ['https://media.lectorjpg.com/1.webp', 'https://media.lectorjpg.com/2.webp']);
+  });
+
+  test('Ikigai and AnimeBBG go through every page of a title’s chapters', () async {
+    String ikigai(int n) => '<ul><li><a href="/capitulo/90$n/"><h3>Capítulo $n</h3><time datetime="Wed Dec 0$n 2026 18:13:31 GMT+0000"></time></a></li></ul>';
+    String bbg(int n) => '<li class="abbgChRow"><a class="abbgChRow-link" href="/obras/luna.5/leer/90$n/"><span class="abbgChRow-num"> Cap. $n </span><time datetime="2026-12-0${n}T08:56:11-06:00"></time></a></li>';
+    const site = 'visualikigai.cmpunjabrashancard.pk';
+    final a = await onSite('ikigai', {
+      '$site/series/luna/': '<h1>Luna</h1><p>Una historia.</p>${ikigai(3)}${ikigai(2)}<a href="https://$site/series/luna/?pagina=2">2</a>',
+      '$site/series/luna/?pagina=2': '<h1>Luna</h1>${ikigai(1)}',
+    });
+    final b = await onSite('animebbg', {
+      'animebbg.net/obras/luna.5/': '<h1 class="abbgFicha-title">Luna</h1>${bbg(3)}${bbg(2)}<a href="/obras/luna.5/?page=2">2</a>',
+      'animebbg.net/obras/luna.5/?page=2': '<h1 class="abbgFicha-title">Luna</h1>${bbg(1)}',
+    });
+    for (final item in [(await a.call('item', ['luna']))! as Map, (await b.call('item', ['luna.5']))! as Map]) {
+      expect(chaptersOf(item, 'id'), ['901', '902', '903']);
+      expect(chaptersOf(item, 'number'), [1, 2, 3]);
+      expect(chaptersOf(item, 'posted'), ['2026-12-01', '2026-12-02', '2026-12-03']);
+    }
+  });
+
+  test('MangaLect asks its API for genres by number, and keeps only a chapter’s pages', () async {
+    final e = await onSite('mangalect', {
+      'mangalect.org/api/generos/': [{'id': 1, 'nombre': 'Acción'}, {'id': 2, 'nombre': 'Drama'}],
+      'mangalect.org/api/buscar_mangas/?page=1&page_size=20&generos=2%2C1': {'resultados': [{'slug': 'luna', 'titulo': 'Luna', 'portada': 'portadas/luna.webp', 'generos': ['Drama', 'drama']}], 'total_pages': 2},
+      'mangalect.org/lectura/luna/1.00/': '<img src="https://images.mangalect.org/file/leermangaesp/portadas/luna.webp"><img src="https://images.mangalect.org/file/leermangaesp/mangas/7/capitulo_1.00/pagina_001.webp">',
+    });
+    final r = await search(e, {'include': ['genre:drama', 'genre:acción']});
+    final item = (r['items'] as List).single as Map;
+    expect([item['id'], item['tags'], (item['thumb'] as Map)['url'], r['next']], ['luna', ['genre:drama'], 'https://images.mangalect.org/file/leermangaesp/portadas/luna.webp', 2]);
+    expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': '1.00'}])), ['https://images.mangalect.org/file/leermangaesp/mangas/7/capitulo_1.00/pagina_001.webp']);
   });
 }

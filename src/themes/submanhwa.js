@@ -76,7 +76,7 @@ function submanhwa(c) {
       const chapters = [];
       /** @param {string} html */
       const read = (html) => {
-        for (const row of html.split('class="lc-row"').slice(1)) {
+        for (const row of html.split(/class="lc-row[ "]/).slice(1)) {
           const ch = /\/serie\/[^/"]+\/([^/?#"]+)"/.exec(row)?.[1];
           const number = Number(/data-num="([^"]+)"/.exec(row)?.[1] || NaN);
           const name = textOf(/class="lc-t"[^>]*>([\s\S]*?)<\/a>/.exec(row)?.[1] || '');
