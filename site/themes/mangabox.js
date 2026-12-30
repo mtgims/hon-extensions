@@ -163,6 +163,26 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Sites on MangaBox (Mangakakalot's family, the older layout): lists at /manga-list/<kind>,
 // genres at /genre/<slug>, chapters from /api/manga/<slug>/chapters, page lists in the chapter
 // page's script. Each site is a line in mangabox.sites.json. Built with what Keiyoushi's MangaBox
@@ -170,7 +190,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGABOX_REVISION>.<its own rev>.
-const MANGABOX_REVISION = 1;
+const MANGABOX_REVISION = 2;
 
 /**
  * @typedef {object} MangaBoxSite
@@ -411,13 +431,10 @@ function mangabox(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "mangabox", "name": "MangaBox", "version": "1.1.0", "fields": []}, extension: mangabox };
+var theme = { manifest: {"id": "mangabox", "name": "MangaBox", "version": "1.2.0", "fields": []}, extension: mangabox };

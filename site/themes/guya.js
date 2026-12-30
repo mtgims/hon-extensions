@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Sites on Guya (the cubari/guya.moe reader): every series from /api/get_all_series/, a series
 // with its chapters from /api/series/<slug>/, pages under /media/manga/. Each site is a line in
 // guya.sites.json.
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<GUYA_REVISION>.<its own rev>.
-const GUYA_REVISION = 0;
+const GUYA_REVISION = 1;
 
 /**
  * @typedef {object} GuyaSite
@@ -310,13 +330,10 @@ function guya(c) {
       async 'every series is listed with covers, and one opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "guya", "name": "Guya", "version": "1.0.0", "fields": []}, extension: guya };
+var theme = { manifest: {"id": "guya", "name": "Guya", "version": "1.1.0", "fields": []}, extension: guya };

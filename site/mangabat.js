@@ -163,6 +163,26 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Sites on MangaBox (Mangakakalot's family, the older layout): lists at /manga-list/<kind>,
 // genres at /genre/<slug>, chapters from /api/manga/<slug>/chapters, page lists in the chapter
 // page's script. Each site is a line in mangabox.sites.json. Built with what Keiyoushi's MangaBox
@@ -170,7 +190,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGABOX_REVISION>.<its own rev>.
-const MANGABOX_REVISION = 1;
+const MANGABOX_REVISION = 2;
 
 /**
  * @typedef {object} MangaBoxSite
@@ -411,15 +431,12 @@ function mangabox(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "mangabox", "name": "MangaBox", "version": "1.1.0", "fields": []}, extension: mangabox };
+var theme = { manifest: {"id": "mangabox", "name": "MangaBox", "version": "1.2.0", "fields": []}, extension: mangabox };
 
-;var extension = theme.extension({"id":"com.mangabats","name":"Mangabat","site":"https://www.mangabats.com","languages":["en"],"moreHosts":["2xstorage.com"],"icon":"data:image/webp;base64,UklGRmgCAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSB8AAAABF/D5/4iIwEwAMjRbCZppzL03ov8TYNVgst1fMK0aAFZQOCAiAgAAUAoAnQEqIAAgAD5RIo5FI6IhFAVUOAUEtgBOmXZ660GcBMgHoAeWB7Ffk5O/y1LkyX6QPcf9G+wP+ru+ALW5a8ZYfEdEOHdXUblJdiEnn+s+uMH0HsTLXHg9oAD+/yljf9af/LsDkFq5hskqyrIIEakSDcZjr8PNf8DkWR3jMQ5kFUkNQxbSlsb/V+LrHrA/I5l11sfjxbB/RfqYK7OHb6zECikH7qPCHeWvP5LR5CkgAIP8/zXW/3pzdG/8L9/89/tue6zwiqc16/x34P5A/z/x/Yuuz71WMXfCQO2EovGswNjr5PvvgiBuS/qlPgVF7ch50WiWJ0jmR0SflPN8+aTzEb/AEhncvzKybrcQKcXpUo5yLGK9WC+klinBakFknbNsUK5b2SMKyXE96V2wnkiyH+c8x78cLO9Mp85pP/gfhOV1xTJAv2/fvov9VwCBBHrG7Dblo9uDZNBige/ljIanRwlzwH59f/3inm82yeu98bNW2rQE7GSGePtEZhGQia2+R0/N/53H4C+BGQpXn3702UwT6L1d6csdUxKfKpzw9//wPP+Af2f68B04p+XBL9flO2v+fHn1XIBBmXs5QAQyr+tjuAwppsNBj6fhhfRwcMyzcAF5C9P0b9j6BWulOAG3PWvt0ZRx2ukTkteA3haW3L+bXcrrL/BmypZ8oKAMl9oL/FjmdlZ7doQjmq9K1/9nkm7+WQ+YO+k/bWjCiAAA","version":"1.1.0"});
+;var extension = theme.extension({"id":"com.mangabats","name":"Mangabat","site":"https://www.mangabats.com","languages":["en"],"moreHosts":["2xstorage.com"],"icon":"data:image/webp;base64,UklGRmgCAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSB8AAAABF/D5/4iIwEwAMjRbCZppzL03ov8TYNVgst1fMK0aAFZQOCAiAgAAUAoAnQEqIAAgAD5RIo5FI6IhFAVUOAUEtgBOmXZ660GcBMgHoAeWB7Ffk5O/y1LkyX6QPcf9G+wP+ru+ALW5a8ZYfEdEOHdXUblJdiEnn+s+uMH0HsTLXHg9oAD+/yljf9af/LsDkFq5hskqyrIIEakSDcZjr8PNf8DkWR3jMQ5kFUkNQxbSlsb/V+LrHrA/I5l11sfjxbB/RfqYK7OHb6zECikH7qPCHeWvP5LR5CkgAIP8/zXW/3pzdG/8L9/89/tue6zwiqc16/x34P5A/z/x/Yuuz71WMXfCQO2EovGswNjr5PvvgiBuS/qlPgVF7ch50WiWJ0jmR0SflPN8+aTzEb/AEhncvzKybrcQKcXpUo5yLGK9WC+klinBakFknbNsUK5b2SMKyXE96V2wnkiyH+c8x78cLO9Mp85pP/gfhOV1xTJAv2/fvov9VwCBBHrG7Dblo9uDZNBige/ljIanRwlzwH59f/3inm82yeu98bNW2rQE7GSGePtEZhGQia2+R0/N/53H4C+BGQpXn3702UwT6L1d6csdUxKfKpzw9//wPP+Af2f68B04p+XBL9flO2v+fHn1XIBBmXs5QAQyr+tjuAwppsNBj6fhhfRwcMyzcAF5C9P0b9j6BWulOAG3PWvt0ZRx2ukTkteA3haW3L+bXcrrL/BmypZ8oKAMl9oL/FjmdlZ7doQjmq9K1/9nkm7+WQ+YO+k/bWjCiAAA","version":"1.2.0"});

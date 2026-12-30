@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // DoujinHentai (doujinhentai.net), from its HTML pages: lists at /lista-manga-hentai (by category,
 // tag, artist or author as paths), chapters on the series page, pages from the reader's pageUrls.
 // Built with what Keiyoushi's DoujinHentai extension for Mihon (src/es/doujinhentai) learned.
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<DOUJINHENTAI_REVISION>.<its own rev>.
-const DOUJINHENTAI_REVISION = 1;
+const DOUJINHENTAI_REVISION = 2;
 
 /**
  * @typedef {object} DoujinHentaiSite
@@ -345,13 +365,10 @@ function doujinhentai(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };
 }
 
-var extension = doujinhentai({"file": "doujinhentai", "id": "net.doujinhentai", "name": "DoujinHentai", "site": "https://doujinhentai.net", "languages": ["es"], "adult": true, "moreHosts": ["zx89.site"], "icon": "data:image/webp;base64,UklGRrQDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSJ8AAAABcGLb1rJ86/8jNol/kX4G4DAJd+uQWSTPRNcvMQp3mIU3y/AScpEeERNARCWDwN4q6Iv0mEdl8TlBjnB6edbJxYN2ezCebc/oj25Qxx5qUkbxJCrtQQVNKJuE0ipQGnYHMXbCXD/hhiGmILBGQmlNKJsH5U+iUmVUrYcabFB7+qMLnktE7PZIotBdv8ZjOpE9LcpR/kTJLLK3CoYiEQEAVlA4IO4CAADQEACdASogACAAPkUYiUQioaEb9AAoBES2AE6ZQjq7zP8QPyAvQ7aQYDbAeYD9dv1m4QD9gOsU9ADpJv2m9gD9S7to/Ac+x4NPbvunzAe9/9y29m8EZA7gKQm1RD+7+fLmlejv997hv6kf6f81viA9inogNcjfNNz0jr2t8M/v+godaZGLeh9+qO4/KWM5gAD+/q+ae13gKEfRgXCFTndOSAlKE4f/R5az52Rj3vZtwSYbaJKsBuNYoGiOimv/yg3ubDl8vIIbf3wN6WfmIV+0tUZB/fz5DMV+XBPlWmKln1P+QsDmOqcftnJcnEu5Nz8UpzC52V7f//41ydnDjP7myJ/jt9IQM4rmm1xeXzY9lqLC/9KP/f91pO7h9QXXF5/+eXNCUdDl57r7/Si7Jzkh2O3DCTsF0beavLs591pbTKqEo8FLRnbw46bKVDNBNutmOXtK5MEGQQsG1vT//yj8alLkAxCihVX8bdDid6puXrYgdQVeK7TP09WKS25pwBM4QNYqbeF6f+9eJC/Mk0YZPrEjUFgDyFDvdzzI2TX5/DWl/zS3kJS1/R/wxYcW3+FsZbc62hZ47fTRhz+lI1eOe7M/H3TMuRaJdp/05WPPg+DwY9jc8m6oFfyWL8XpL/Sfcwg0qHSf2HBv/+VcpjgFZz+qsU0xp4VlTcsnf7xCr1uefHttEOtsTTbcVWvBDIMKlS/agdqrZMMeyh08fFmvzMIuZLfK8IHZIFGpLWM3Dm0/A7JyG5yp3BMg65F5GEqcAU3RuM0jP/bnoaBvWE8anP73TUixkai78gag36J/6If5/ugtSpM3X8Sqyi3jBBxCP9knGNnLgZa9MbszTbmBNYrU6D/jN3p+XXqUjL8mQELrQ/YvMnXpERfknsYdcUyfBPlm11E7aZjHidatZeVZUxSRStCi/6x4sV3AlWN5Fqep6PL3JNO/55LbUqkEAt/Y0Hxe+dNeq8Mkqs4aX9dYRHhwKCYaEInMkPAAAAA=", "version": "1.1.0"});
+var extension = doujinhentai({"file": "doujinhentai", "id": "net.doujinhentai", "name": "DoujinHentai", "site": "https://doujinhentai.net", "languages": ["es"], "adult": true, "moreHosts": ["zx89.site"], "icon": "data:image/webp;base64,UklGRrQDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSJ8AAAABcGLb1rJ86/8jNol/kX4G4DAJd+uQWSTPRNcvMQp3mIU3y/AScpEeERNARCWDwN4q6Iv0mEdl8TlBjnB6edbJxYN2ezCebc/oj25Qxx5qUkbxJCrtQQVNKJuE0ipQGnYHMXbCXD/hhiGmILBGQmlNKJsH5U+iUmVUrYcabFB7+qMLnktE7PZIotBdv8ZjOpE9LcpR/kTJLLK3CoYiEQEAVlA4IO4CAADQEACdASogACAAPkUYiUQioaEb9AAoBES2AE6ZQjq7zP8QPyAvQ7aQYDbAeYD9dv1m4QD9gOsU9ADpJv2m9gD9S7to/Ac+x4NPbvunzAe9/9y29m8EZA7gKQm1RD+7+fLmlejv997hv6kf6f81viA9inogNcjfNNz0jr2t8M/v+godaZGLeh9+qO4/KWM5gAD+/q+ae13gKEfRgXCFTndOSAlKE4f/R5az52Rj3vZtwSYbaJKsBuNYoGiOimv/yg3ubDl8vIIbf3wN6WfmIV+0tUZB/fz5DMV+XBPlWmKln1P+QsDmOqcftnJcnEu5Nz8UpzC52V7f//41ydnDjP7myJ/jt9IQM4rmm1xeXzY9lqLC/9KP/f91pO7h9QXXF5/+eXNCUdDl57r7/Si7Jzkh2O3DCTsF0beavLs591pbTKqEo8FLRnbw46bKVDNBNutmOXtK5MEGQQsG1vT//yj8alLkAxCihVX8bdDid6puXrYgdQVeK7TP09WKS25pwBM4QNYqbeF6f+9eJC/Mk0YZPrEjUFgDyFDvdzzI2TX5/DWl/zS3kJS1/R/wxYcW3+FsZbc62hZ47fTRhz+lI1eOe7M/H3TMuRaJdp/05WPPg+DwY9jc8m6oFfyWL8XpL/Sfcwg0qHSf2HBv/+VcpjgFZz+qsU0xp4VlTcsnf7xCr1uefHttEOtsTTbcVWvBDIMKlS/agdqrZMMeyh08fFmvzMIuZLfK8IHZIFGpLWM3Dm0/A7JyG5yp3BMg65F5GEqcAU3RuM0jP/bnoaBvWE8anP73TUixkai78gag36J/6If5/ugtSpM3X8Sqyi3jBBxCP9knGNnLgZa9MbszTbmBNYrU6D/jN3p+XXqUjL8mQELrQ/YvMnXpERfknsYdcUyfBPlm11E7aZjHidatZeVZUxSRStCi/6x4sV3AlWN5Fqep6PL3JNO/55LbUqkEAt/Y0Hxe+dNeq8Mkqs4aX9dYRHhwKCYaEInMkPAAAAA=", "version": "1.2.0"});

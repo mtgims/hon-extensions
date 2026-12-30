@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Sites on Keyoapp's second version: series at /<slug>, lists from ?_ajax=search, chapters from
 // ?_chapters_html=1. Each site is a line in keyoappv2.sites.json. Built with what Keiyoushi's
 // KeyoappV2 for Mihon (lib-multisrc/keyoapp) learned about these sites.
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<KEYOAPPV2_REVISION>.<its own rev>.
-const KEYOAPPV2_REVISION = 1;
+const KEYOAPPV2_REVISION = 2;
 
 /**
  * @typedef {object} KeyoappV2Site
@@ -319,15 +339,12 @@ function keyoappv2(c) {
       async 'the popular list has covers, and a series opens with a free chapter'() {
         const r = await this.search(query({ feed: 'popular' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "keyoappv2", "name": "Keyoapp (new)", "version": "1.1.0", "fields": []}, extension: keyoappv2 };
+var theme = { manifest: {"id": "keyoappv2", "name": "Keyoapp (new)", "version": "1.2.0", "fields": []}, extension: keyoappv2 };
 
-;var extension = theme.extension({"id":"net.lunatoons","name":"Luna Toons","site":"https://lunatoons.net","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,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","version":"1.1.0"});
+;var extension = theme.extension({"id":"net.lunatoons","name":"Luna Toons","site":"https://lunatoons.net","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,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","version":"1.2.0"});

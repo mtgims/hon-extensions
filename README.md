@@ -227,7 +227,7 @@ Extensions are single JavaScript files run in Hon's sandbox. The protocol is des
 `'@icon:name.png'`), and `site/` is the repo Hon reads, written by the build.
 
 Sites on a shared theme are a line each in `src/themes/<theme>.sites.json`; the theme's code is
-`src/themes/<theme>.js` on top of `common.js`. A site's version is `1.<THEME>_REVISION.<rev>`:
+`src/themes/<theme>.js` on top of `common.js` (and `opens.js`, for self-tests that use it). A site's version is `1.<THEME>_REVISION.<rev>`:
 raise the theme's revision when its code changes, and a site's `rev` when only its line does.
 `tool/themes.py` writes each site's file, and for the themes in its `SHARED` list also
 `site/themes/` (the theme once, and its sites), which the signed build lists so Hon 1.4 keeps one

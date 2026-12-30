@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<READCOMICSONLINE_REVISION>.<its own rev>.
-const READCOMICSONLINE_REVISION = 0;
+const READCOMICSONLINE_REVISION = 1;
 
 /**
  * @typedef {object} ReadComicsOnlineSite
@@ -210,10 +210,7 @@ function readcomicsonline(c) {
       async 'the latest list has covers, and a comic opens with issues and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no issues');
-        if (!(await this.pages({ id: item.id, chapter: ch[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };

@@ -163,6 +163,26 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // The MangaHub family: one GraphQL API (<site>/graphql) serving several catalogues, each site
 // showing one (x: m01, mf01…). Each site is a line in mangahub.sites.json. Built with what
 // Keiyoushi's MangaHub theme for Mihon (lib-multisrc/mangahub) learned: the access key, the
@@ -170,7 +190,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGAHUB_REVISION>.<its own rev>.
-const MANGAHUB_REVISION = 2;
+const MANGAHUB_REVISION = 3;
 
 /**
  * @typedef {object} MangaHubSite
@@ -360,15 +380,12 @@ function mangahub(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "mangahub", "name": "MangaHub", "version": "1.2.0", "fields": [{"key": "source", "type": "text", "label": "Catalogue code", "default": "m01"}]}, extension: mangahub };
+var theme = { manifest: {"id": "mangahub", "name": "MangaHub", "version": "1.3.0", "fields": [{"key": "source", "type": "text", "label": "Catalogue code", "default": "m01"}]}, extension: mangahub };
 
-;var extension = theme.extension({"id":"fun.mangakakalot","name":"Mangakakalot.fun","site":"https://mangakakalot.fun","source":"mn01","languages":["en"],"icon":"data:image/webp;base64,UklGRoYFAABXRUJQVlA4IHoFAABwHQCdASpgAGAAPlEij0SjoiGUeZ5MOAUEtABoZQmu/ze+5+cNZ/71+FuiKNt2afvPPX6gPMA/TP/EdRDzDfsZ+2/vX+i//HeoB/bv9B1lHoAfsz6a37R/CN+3H7c+0N//84g/m/bV/h+VqlKEff67y07wdqvdsspcTGkamceQb6k9gzpcn/tKKI1pqNC1/kg6FG/p/Z76zG0oXFz6j+NG+rjqTaIiQ8tpwhrQLpfjhnM4iOKJ64krNHEHil1Z5aYDLI9jr/qMsG//M2GO+xyl26VUL3Id6jTr/V8o56Mv9PSlBmOXISvW+kJ0Lc5HHyld2f0AAP79wID+Bt+3Zpnih1eGrdI939Xikj3Xk2GWIXKXhyIHAHyntCHvB9Aknr7cPl71BLgypH3jIsJDFUS5Bci/ZjkRmQ9bY69n9Cu143pqb+N84Y/85NOCvV+6f+UXQHXEUuo5XtOIOAHgxsXmnA5KNZp/2Wk0Dg2bymdu72JPvzoBGZlIAuhi0ygZFZy40ETJYpIwhCrySSwtP/vyPdeCWN18AgW7TLebZIbe9yqz1w+kR1/vMhR0OCdqaM40JRBQhs/MWKjpmJT1GhM6BCtL0Hc8P8S+Sf3RiYoAWdeQJqscuZy11wFgAI6uniGtWtQRIMfuzWHHMYeh7+g0+9p3DQxvPUfPq8uzRnkFqAXFijAXI+6ghjvTAznZEzFZR9TXG21DrgNYCViULMFtqf53RDztx3IZ4rRjZ0bzXYQi/+mcIqmG6MxfC67xi4MWNHh0GbZqLC/zmb9D7xQ+J7vPkY6hXcrGfvR7XpNZnaRu2+oYFG7FesKgvXem9RCmJFMPLZjf4r+U+BvO1hs/eJWSr0MnlH/nqrQHJ61GwRBYYGv4AqalqnlzvPGk8K7ZOl9d5IVw0P9wFXN32wp5E/Fwd/Lf2MLzVl8wLpxqUn8uT0mgu/zcm6Dx79dbyM3svEo0xRh3mwdIMH4GmtwUVhFEsrNmNVVnwS1V9uzo9M+DH631KHu2zFfK9erTObFfqwyylxYwqQvLB2FYPJBIEotZJ4lNQgWPLjeaxxSs6Mx78dd053Z7xz2/m5pSdkHbzu+/mJupoFF7lH8tFCI+ehioZOxArYAFcpsjDh1A+/oDmXOV9vErsXtJjXjX/3rR/8ZdWLNO0y/cm0pTErZxqgaGxui9pcXgQRj9o/hLzblEt7p2TVPbLiEbr2DPDUqtVPYLnyOPTFVTA+ryU9/vkvYb36baORkrh97Yws9ICYXzViUWlKW/f5tHqqRWJDpt8EOmSTHaNXk38Pft1iPT88iK4XSA4sFc77D16xcfp4B0Z04GOcvWHDeB8iQw4N274lkuwcOUSw5PTrwNyuMSs7P4SR5wc4U1J/lPaGkY5NC+EKWgsT3B1D83rhW9KlBoJS23gLvjy7bRsa+/Ip6HHRFmXCmPRiTRnJNfNs7OD8QEejb7ypV+wAPxAvUXvnOwQAS6XniU3hgIeajZd7vzK7GQiaFehczTgE/5FTVHDx1jWqFwZ9YGLyQmqGUWWGibDDDFuDKcOJCdz+EBT3e4mgNwaR6Mg0bOKKviAVrkcZ1pHwsPynyLWPVG6TeH+7JuFSBtfz87R8DaoDudopMUXJY+6odPfbivtPkNXukbPf+eOMvAm4LduHHimNaa/BP9Z+k7PfnOoYAlGzsxKnOZKq4Jr5nQ+dObI9MOBFnqHUYrhFj3a1OPzlPeb4Cf+tszvHRnmYWUjtE62G9jucgKJ9AmCEyo/N+4Nf9A5jPgMVekA0HuL2PbSdgede7scA4VxE5mqAV//c3xkUtJ+Ifmpge5YaRQdXV8MMMAULOesSyiYigOa7VQMVQlQ91UWRh5ArMtEKAWQAAA","version":"1.2.0"});
+;var extension = theme.extension({"id":"fun.mangakakalot","name":"Mangakakalot.fun","site":"https://mangakakalot.fun","source":"mn01","languages":["en"],"icon":"data:image/webp;base64,UklGRoYFAABXRUJQVlA4IHoFAABwHQCdASpgAGAAPlEij0SjoiGUeZ5MOAUEtABoZQmu/ze+5+cNZ/71+FuiKNt2afvPPX6gPMA/TP/EdRDzDfsZ+2/vX+i//HeoB/bv9B1lHoAfsz6a37R/CN+3H7c+0N//84g/m/bV/h+VqlKEff67y07wdqvdsspcTGkamceQb6k9gzpcn/tKKI1pqNC1/kg6FG/p/Z76zG0oXFz6j+NG+rjqTaIiQ8tpwhrQLpfjhnM4iOKJ64krNHEHil1Z5aYDLI9jr/qMsG//M2GO+xyl26VUL3Id6jTr/V8o56Mv9PSlBmOXISvW+kJ0Lc5HHyld2f0AAP79wID+Bt+3Zpnih1eGrdI939Xikj3Xk2GWIXKXhyIHAHyntCHvB9Aknr7cPl71BLgypH3jIsJDFUS5Bci/ZjkRmQ9bY69n9Cu143pqb+N84Y/85NOCvV+6f+UXQHXEUuo5XtOIOAHgxsXmnA5KNZp/2Wk0Dg2bymdu72JPvzoBGZlIAuhi0ygZFZy40ETJYpIwhCrySSwtP/vyPdeCWN18AgW7TLebZIbe9yqz1w+kR1/vMhR0OCdqaM40JRBQhs/MWKjpmJT1GhM6BCtL0Hc8P8S+Sf3RiYoAWdeQJqscuZy11wFgAI6uniGtWtQRIMfuzWHHMYeh7+g0+9p3DQxvPUfPq8uzRnkFqAXFijAXI+6ghjvTAznZEzFZR9TXG21DrgNYCViULMFtqf53RDztx3IZ4rRjZ0bzXYQi/+mcIqmG6MxfC67xi4MWNHh0GbZqLC/zmb9D7xQ+J7vPkY6hXcrGfvR7XpNZnaRu2+oYFG7FesKgvXem9RCmJFMPLZjf4r+U+BvO1hs/eJWSr0MnlH/nqrQHJ61GwRBYYGv4AqalqnlzvPGk8K7ZOl9d5IVw0P9wFXN32wp5E/Fwd/Lf2MLzVl8wLpxqUn8uT0mgu/zcm6Dx79dbyM3svEo0xRh3mwdIMH4GmtwUVhFEsrNmNVVnwS1V9uzo9M+DH631KHu2zFfK9erTObFfqwyylxYwqQvLB2FYPJBIEotZJ4lNQgWPLjeaxxSs6Mx78dd053Z7xz2/m5pSdkHbzu+/mJupoFF7lH8tFCI+ehioZOxArYAFcpsjDh1A+/oDmXOV9vErsXtJjXjX/3rR/8ZdWLNO0y/cm0pTErZxqgaGxui9pcXgQRj9o/hLzblEt7p2TVPbLiEbr2DPDUqtVPYLnyOPTFVTA+ryU9/vkvYb36baORkrh97Yws9ICYXzViUWlKW/f5tHqqRWJDpt8EOmSTHaNXk38Pft1iPT88iK4XSA4sFc77D16xcfp4B0Z04GOcvWHDeB8iQw4N274lkuwcOUSw5PTrwNyuMSs7P4SR5wc4U1J/lPaGkY5NC+EKWgsT3B1D83rhW9KlBoJS23gLvjy7bRsa+/Ip6HHRFmXCmPRiTRnJNfNs7OD8QEejb7ypV+wAPxAvUXvnOwQAS6XniU3hgIeajZd7vzK7GQiaFehczTgE/5FTVHDx1jWqFwZ9YGLyQmqGUWWGibDDDFuDKcOJCdz+EBT3e4mgNwaR6Mg0bOKKviAVrkcZ1pHwsPynyLWPVG6TeH+7JuFSBtfz87R8DaoDudopMUXJY+6odPfbivtPkNXukbPf+eOMvAm4LduHHimNaa/BP9Z+k7PfnOoYAlGzsxKnOZKq4Jr5nQ+dObI9MOBFnqHUYrhFj3a1OPzlPeb4Cf+tszvHRnmYWUjtE62G9jucgKJ9AmCEyo/N+4Nf9A5jPgMVekA0HuL2PbSdgede7scA4VxE5mqAV//c3xkUtJ+Ifmpge5YaRQdXV8MMMAULOesSyiYigOa7VQMVQlQ91UWRh5ArMtEKAWQAAA","version":"1.3.0"});

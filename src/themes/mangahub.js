@@ -6,7 +6,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGAHUB_REVISION>.<its own rev>.
-const MANGAHUB_REVISION = 2;
+const MANGAHUB_REVISION = 3;
 
 /**
  * @typedef {object} MangaHubSite
@@ -196,10 +196,7 @@ function mangahub(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };

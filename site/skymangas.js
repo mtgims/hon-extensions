@@ -163,6 +163,26 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // SkyMangas (skymangas.com), from its JSON API at api.skymangas.com/api/v1: /manhuas/search,
 // /manhuas/<slug>, /chapters/manhua/<id>, /chapters/<slug>/<number>. Page images carry a token
 // from the chapter's answer. Built with what Keiyoushi's SkyMangas extension for Mihon
@@ -170,7 +190,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<SKYMANGAS_REVISION>.<its own rev>.
-const SKYMANGAS_REVISION = 0;
+const SKYMANGAS_REVISION = 1;
 
 /**
  * @typedef {object} SkyMangasSite
@@ -358,13 +378,10 @@ function skymangas(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };
 }
 
-var extension = skymangas({"file": "skymangas", "id": "com.skymangas", "name": "SkyMangas", "site": "https://skymangas.com", "api": "https://api.skymangas.com", "languages": ["es"], "icon": "data:image/webp;base64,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", "version": "1.0.0"});
+var extension = skymangas({"file": "skymangas", "id": "com.skymangas", "name": "SkyMangas", "site": "https://skymangas.com", "api": "https://api.skymangas.com", "languages": ["es"], "icon": "data:image/webp;base64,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", "version": "1.1.0"});

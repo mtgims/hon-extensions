@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes one extension into site/ for each line of src/themes/<theme>.sites.json:
 src/themes/common.js, then src/themes/<theme>.js, then `var extension = <theme>(<line>);`.
+src/themes/opens.js comes after common.js in the themes that call it.
 An "icon" of "name.png" is icons/name.png built in as a small WebP data: link.
 
 Themes in SHARED are also written as Hon themes, site/themes/<theme>.js (common.js, the theme,
@@ -32,6 +33,7 @@ SHARED = {
 
 root = pathlib.Path(__file__).resolve().parent.parent
 common = (root / 'src/themes/common.js').read_text()
+opens = (root / 'src/themes/opens.js').read_text()
 names = set()
 (root / 'site/themes').mkdir(parents=True, exist_ok=True)
 for old in (root / 'site/themes').glob('*'):
@@ -39,6 +41,8 @@ for old in (root / 'site/themes').glob('*'):
 for sites in sorted((root / 'src/themes').glob('*.sites.json')):
     theme = sites.name.removesuffix('.sites.json')
     code = (root / 'src/themes' / f'{theme}.js').read_text()
+    if 'opensOne(' in code:
+        code = f'{opens}\n{code}'
     m = re.search(r'^const \w+_REVISION = (\d+);', code, re.M)
     if not m:
         sys.exit(f'src/themes/{theme}.js: no <NAME>_REVISION constant')

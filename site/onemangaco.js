@@ -163,6 +163,26 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // The MangaHub family: one GraphQL API (<site>/graphql) serving several catalogues, each site
 // showing one (x: m01, mf01…). Each site is a line in mangahub.sites.json. Built with what
 // Keiyoushi's MangaHub theme for Mihon (lib-multisrc/mangahub) learned: the access key, the
@@ -170,7 +190,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGAHUB_REVISION>.<its own rev>.
-const MANGAHUB_REVISION = 2;
+const MANGAHUB_REVISION = 3;
 
 /**
  * @typedef {object} MangaHubSite
@@ -360,15 +380,12 @@ function mangahub(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "mangahub", "name": "MangaHub", "version": "1.2.0", "fields": [{"key": "source", "type": "text", "label": "Catalogue code", "default": "m01"}]}, extension: mangahub };
+var theme = { manifest: {"id": "mangahub", "name": "MangaHub", "version": "1.3.0", "fields": [{"key": "source", "type": "text", "label": "Catalogue code", "default": "m01"}]}, extension: mangahub };
 
-;var extension = theme.extension({"id":"co.1manga","name":"1Manga.co","site":"https://1manga.co","source":"mn03","languages":["en"],"icon":"data:image/webp;base64,UklGRqwEAABXRUJQVlA4IKAEAABwGQCdASpgAGAAPlEejUQjoaEYCHcYOAUEtABjtRxujzt/M8U/xj4q5K5BXZ7OM8wbnFeYD+Tej56UP8J6hf9Z/3fWM+hX0tX7dYThvH16nSk0uWTpWWh0pJmP322XuXJRD5ni1svTs9zhEUlthiFdkMddOiVAjYIZmQSxewU/GPsfvxgVStaaqcqLE0stUtPJp5yG70rTGT4XLYssGxNZVZckQAudjN8Y7N21d+s1zKS1bHM/6o055PREP+TrZnD71LoCKao8hwOuD0ZjGB+rRQufgAD+/hSg69KwKKKCRfBRfdCWuQoMK0IJANZ9LpMfiG64OnlNZj9awfjJI2XBXwfbm3/8+u4aWETa3eviAPaX8Bzi0OVkb5VtZkfyjPwyCLN7KJ/gUHIKKEAQVmGre7Q2yiNla3NEaqpeREc0xtzUpMLtZfYOHomM8/r1J0Z0dSsLGTUIWKzmH+h9DHafiEAQn0NKrEBkT1T/Yng85NLdnbZWT4Nqndrr8U67/PbReJiduzWFq7eLK7ebjq0Te6bUBnCkaqtI22L6KO+lKHsNs/PSus8cHSVWvUZSPShS8PhHzvSQtaJIEiterHgj+45ouOr01IeSGe0lVBjUtM3fmMcf9NgFCQe1rvPGbTwaQqFHLcIBaCvDeBhW1qB1x9VNAYLhH6yAE0fioDBLBNMuqy0bie0swLbZb8rLRSmWL9qH8aEw5My9cZg2hYUQuI5v0Gme0XLeTqwIDOH9LEDdNPAkjPsCHmwDwYsrngGdKnm4KSr2LqSiIMdcngIQqE01ytjVPxxfYMEceD34hhiK1LtT4bCGYC9cGCdoz9PPytp6xZkrYsfuknU+gvdMCWBCmShlZLK1Z2KOHEjOcoIbRaYF2WM8JdfYLbj/4OZR4n+r2Pgm62Ra559cbzvmMSn14ZKOYXKc3tMJuGhDsGS/41WCeAA/RsxZDzZ/xKViQWXj7R9VVJiy5KpJ4GiOayFnPSh0IUb9iFTKId17RbRgTl7bE72oDWBKSiw+IMqNfDwB1TkE7b6khJaMvRK8edPhhl3sK0fTQKxLEW+Oc8Xz4WJkv9NvO5sVWxay+GywgdN4VC2hoVG1kUspozG6Suedt8XQhZ4SsSSdmwXqr7qUe/x/NF8/8BisAF3sQdmKsHpVeBbMzRnuxr4pJvYIHzs8eal/d42uBI8Ce9llVf9crRunpa6UdaR0+Iee/TBQ0hUPnaQw9TJghQho1qZeJn52CE//cAiZwZZ0rPDWZT5fpEi7TFGotksyPkbkCyMcW9dMQmEhCevG3yvTfR8H/c5/jeo2YQhkb7NaKFKmiWOTBYpOutSr5OLtx1Vh7Byv7SHPlAwsGeDPtGYX+JwJVfxgbjYrJ2GAjlbtgh4edaY6fenpcDygBnaB2fyJt8oKpJS5j0NSaoLkcI69vJAYeQ584Cej0EkREbj2ObWc6k9CIIk0ph49IX+2iqyyO2ZphUaG6Y+wttWB2a4Z2936rqmma5MqlbFJvah77yx66bmszVAPBSsT0YJpTlW3T2CRHwKs1Cz32Bn+FYprQgJ2tNNnrw3yO2mjHstAAAAAAA==","version":"1.2.0"});
+;var extension = theme.extension({"id":"co.1manga","name":"1Manga.co","site":"https://1manga.co","source":"mn03","languages":["en"],"icon":"data:image/webp;base64,UklGRqwEAABXRUJQVlA4IKAEAABwGQCdASpgAGAAPlEejUQjoaEYCHcYOAUEtABjtRxujzt/M8U/xj4q5K5BXZ7OM8wbnFeYD+Tej56UP8J6hf9Z/3fWM+hX0tX7dYThvH16nSk0uWTpWWh0pJmP322XuXJRD5ni1svTs9zhEUlthiFdkMddOiVAjYIZmQSxewU/GPsfvxgVStaaqcqLE0stUtPJp5yG70rTGT4XLYssGxNZVZckQAudjN8Y7N21d+s1zKS1bHM/6o055PREP+TrZnD71LoCKao8hwOuD0ZjGB+rRQufgAD+/hSg69KwKKKCRfBRfdCWuQoMK0IJANZ9LpMfiG64OnlNZj9awfjJI2XBXwfbm3/8+u4aWETa3eviAPaX8Bzi0OVkb5VtZkfyjPwyCLN7KJ/gUHIKKEAQVmGre7Q2yiNla3NEaqpeREc0xtzUpMLtZfYOHomM8/r1J0Z0dSsLGTUIWKzmH+h9DHafiEAQn0NKrEBkT1T/Yng85NLdnbZWT4Nqndrr8U67/PbReJiduzWFq7eLK7ebjq0Te6bUBnCkaqtI22L6KO+lKHsNs/PSus8cHSVWvUZSPShS8PhHzvSQtaJIEiterHgj+45ouOr01IeSGe0lVBjUtM3fmMcf9NgFCQe1rvPGbTwaQqFHLcIBaCvDeBhW1qB1x9VNAYLhH6yAE0fioDBLBNMuqy0bie0swLbZb8rLRSmWL9qH8aEw5My9cZg2hYUQuI5v0Gme0XLeTqwIDOH9LEDdNPAkjPsCHmwDwYsrngGdKnm4KSr2LqSiIMdcngIQqE01ytjVPxxfYMEceD34hhiK1LtT4bCGYC9cGCdoz9PPytp6xZkrYsfuknU+gvdMCWBCmShlZLK1Z2KOHEjOcoIbRaYF2WM8JdfYLbj/4OZR4n+r2Pgm62Ra559cbzvmMSn14ZKOYXKc3tMJuGhDsGS/41WCeAA/RsxZDzZ/xKViQWXj7R9VVJiy5KpJ4GiOayFnPSh0IUb9iFTKId17RbRgTl7bE72oDWBKSiw+IMqNfDwB1TkE7b6khJaMvRK8edPhhl3sK0fTQKxLEW+Oc8Xz4WJkv9NvO5sVWxay+GywgdN4VC2hoVG1kUspozG6Suedt8XQhZ4SsSSdmwXqr7qUe/x/NF8/8BisAF3sQdmKsHpVeBbMzRnuxr4pJvYIHzs8eal/d42uBI8Ce9llVf9crRunpa6UdaR0+Iee/TBQ0hUPnaQw9TJghQho1qZeJn52CE//cAiZwZZ0rPDWZT5fpEi7TFGotksyPkbkCyMcW9dMQmEhCevG3yvTfR8H/c5/jeo2YQhkb7NaKFKmiWOTBYpOutSr5OLtx1Vh7Byv7SHPlAwsGeDPtGYX+JwJVfxgbjYrJ2GAjlbtgh4edaY6fenpcDygBnaB2fyJt8oKpJS5j0NSaoLkcI69vJAYeQ584Cej0EkREbj2ObWc6k9CIIk0ph49IX+2iqyyO2ZphUaG6Y+wttWB2a4Z2936rqmma5MqlbFJvah77yx66bmszVAPBSsT0YJpTlW3T2CRHwKs1Cz32Bn+FYprQgJ2tNNnrw3yO2mjHstAAAAAAA==","version":"1.3.0"});

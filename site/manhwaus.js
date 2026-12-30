@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Sites built on Yii that copy Madara's look: lists at /<directory>/<n>, chapters on the series
 // page, pages in .read-content. Each site is a line in yiimadara.sites.json. Built with what
 // Keiyoushi's YiiMadara theme for Mihon (lib-multisrc/yiimadara) learned about these sites.
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<YIIMADARA_REVISION>.<its own rev>.
-const YIIMADARA_REVISION = 2;
+const YIIMADARA_REVISION = 3;
 
 /**
  * @typedef {object} YiiMadaraSite
@@ -374,15 +394,12 @@ function yiimadara(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "yiimadara", "name": "YiiMadara", "version": "1.2.0", "fields": []}, extension: yiimadara };
+var theme = { manifest: {"id": "yiimadara", "name": "YiiMadara", "version": "1.3.0", "fields": []}, extension: yiimadara };
 
-;var extension = theme.extension({"id":"net.manhwaus","name":"ManhwaUS","site":"https://manhwaus.net","languages":["en"],"adult":true,"about":"Adult manhwa","path":"webtoon","directory":"webtoons","pageSegment":true,"slash":true,"searchParam":"s","icon":"data:image/webp;base64,UklGRpQEAABXRUJQVlA4IIgEAABQGQCdASpgAGAAPk0gjUQioiEZWwyIKATEtABo3Nve7/b/x29mivf1z7+/jp8Se6i4B8Ufin6f/g/tV7QHmAfqh+pHWA8wHm1/6r+3ezf0AP0j62b0Cf2N9MP9gPhS/Z39pfbWinlSG/jKTYI6RdpE9tokg2+Nif/F5857/Zo5dTxls+aFExAkWTPMo8grIczKB8iSSSIpMwnkKdotFHfPW/2zxsMJxa81On4o44GKbY6loIg57dNXrGyA44YMNU5jmsd/7sZ/jSMjg4XRo8r5ZYXcAP7+R4BPhQGPwDR/MTp44VuK6RAfFFFtt8EG1o8VeV8j4TtSj+HFbeaW3r5v/Eu6/N1tpG+5cnffGOJo4OZAhfAyh+nuTdSQYEYDWgAHebHkR8dr1Wpr3IzG09B+htan0fMPAlTb4cJ2jitXcBulvt32FeJPji20sxGbvE/V09dlR0qwPnDM5UVt5jofdZxFXIDwthZ/j4SfgueYO0kw7Db/4lP58PF95k57BjvvarjynC+8/9/u+f9IDySNaMyathWLoJMoSOk/8PulrBrA4L/Kq6X+FANGJw5nZG17t49Sg3sduy3U2KibpMJIbpRk7t6td5UYAOROUPfSRWsERv4JH6oo5mEykjRvnfqXwfaGcjxf81rGsEHL3M7QOwp5HeArJUfVfkk8GpbkhMJAfN2dQ3oMUaB5HdtbZaWDLRx7lBMjop0dvLdKpjd47EVL84dAXx896f90+g0/GacBUxGogVaO5fn2Ut0Q1T6Ph+LvI7Pcd2hHwBhoRwewfM300cWYmPOCzdMoezUYFvKSMSQrYzAnAILxa7RqeIU65nPqgZb6+KnxVQZOAeFKxTziDhx9nZkuAnBwGZKDCdzOc+vqNQgV6rkSHMbotrCbH594okrUmAxgvyWOSe9Ln5lv7/qVshsaHkARI4KeWGcA+rEXBgIwnmubMrCwD07PSAdOyjYtGSxJJmb5KyOrj6Y/GUluIq1Hf7BUyBXsRC1kZ/xxNON69xHAFtErl9rRGILVvARULW7cTwcVofU7c+5aWJxvfM9/GS323PHllZa7wTDTtSGBnc8fUfvALiHkHA7SPEpvMTj6ymyKIBnYQ210ZdSNqYRUDVjvNNsGOof3DAqAqNDutix8ZfkmSdnLLiFCHB2Hxxp6ICpxjy5IDBq6YS94gzVmVhUpKEYnsoU/dN/qfEcwC0Q4Z7xqq9TBKq3JcZ+r/2oMwb/rMZ/pT/8lv99uiczi5SAubFEWjpRwl5cgo1XlKbylYtfA3IkC/9GIOlKeRsa2hp47wnoznuGpyCDXcNUwZFbjP8vFt/fW/sbrBRsRrwI9vybzvk51GN4U+U8+wpWyvSDW5nv88uxLMTJlZkQ6HDsG+r/u2o61vH3MVsTsgV8brhgOi654QTi26JCkJJB0IiUHPugIaABUDqtur1ZS1ZVy1XQ/mzOMQ/i987YgmsxfEU0P6ia3G/Eidqx/MYynhqxw5B7KAJEQHpX16lkX3S2AN5zMSf2F++EwIhXIQjiV3r6XcuDLg9wAAAAAAA==","version":"1.2.0"});
+;var extension = theme.extension({"id":"net.manhwaus","name":"ManhwaUS","site":"https://manhwaus.net","languages":["en"],"adult":true,"about":"Adult manhwa","path":"webtoon","directory":"webtoons","pageSegment":true,"slash":true,"searchParam":"s","icon":"data:image/webp;base64,UklGRpQEAABXRUJQVlA4IIgEAABQGQCdASpgAGAAPk0gjUQioiEZWwyIKATEtABo3Nve7/b/x29mivf1z7+/jp8Se6i4B8Ufin6f/g/tV7QHmAfqh+pHWA8wHm1/6r+3ezf0AP0j62b0Cf2N9MP9gPhS/Z39pfbWinlSG/jKTYI6RdpE9tokg2+Nif/F5857/Zo5dTxls+aFExAkWTPMo8grIczKB8iSSSIpMwnkKdotFHfPW/2zxsMJxa81On4o44GKbY6loIg57dNXrGyA44YMNU5jmsd/7sZ/jSMjg4XRo8r5ZYXcAP7+R4BPhQGPwDR/MTp44VuK6RAfFFFtt8EG1o8VeV8j4TtSj+HFbeaW3r5v/Eu6/N1tpG+5cnffGOJo4OZAhfAyh+nuTdSQYEYDWgAHebHkR8dr1Wpr3IzG09B+htan0fMPAlTb4cJ2jitXcBulvt32FeJPji20sxGbvE/V09dlR0qwPnDM5UVt5jofdZxFXIDwthZ/j4SfgueYO0kw7Db/4lP58PF95k57BjvvarjynC+8/9/u+f9IDySNaMyathWLoJMoSOk/8PulrBrA4L/Kq6X+FANGJw5nZG17t49Sg3sduy3U2KibpMJIbpRk7t6td5UYAOROUPfSRWsERv4JH6oo5mEykjRvnfqXwfaGcjxf81rGsEHL3M7QOwp5HeArJUfVfkk8GpbkhMJAfN2dQ3oMUaB5HdtbZaWDLRx7lBMjop0dvLdKpjd47EVL84dAXx896f90+g0/GacBUxGogVaO5fn2Ut0Q1T6Ph+LvI7Pcd2hHwBhoRwewfM300cWYmPOCzdMoezUYFvKSMSQrYzAnAILxa7RqeIU65nPqgZb6+KnxVQZOAeFKxTziDhx9nZkuAnBwGZKDCdzOc+vqNQgV6rkSHMbotrCbH594okrUmAxgvyWOSe9Ln5lv7/qVshsaHkARI4KeWGcA+rEXBgIwnmubMrCwD07PSAdOyjYtGSxJJmb5KyOrj6Y/GUluIq1Hf7BUyBXsRC1kZ/xxNON69xHAFtErl9rRGILVvARULW7cTwcVofU7c+5aWJxvfM9/GS323PHllZa7wTDTtSGBnc8fUfvALiHkHA7SPEpvMTj6ymyKIBnYQ210ZdSNqYRUDVjvNNsGOof3DAqAqNDutix8ZfkmSdnLLiFCHB2Hxxp6ICpxjy5IDBq6YS94gzVmVhUpKEYnsoU/dN/qfEcwC0Q4Z7xqq9TBKq3JcZ+r/2oMwb/rMZ/pT/8lv99uiczi5SAubFEWjpRwl5cgo1XlKbylYtfA3IkC/9GIOlKeRsa2hp47wnoznuGpyCDXcNUwZFbjP8vFt/fW/sbrBRsRrwI9vybzvk51GN4U+U8+wpWyvSDW5nv88uxLMTJlZkQ6HDsG+r/u2o61vH3MVsTsgV8brhgOi654QTi26JCkJJB0IiUHPugIaABUDqtur1ZS1ZVy1XQ/mzOMQ/i987YgmsxfEU0P6ia3G/Eidqx/MYynhqxw5B7KAJEQHpX16lkX3S2AN5zMSf2F++EwIhXIQjiV3r6XcuDLg9wAAAAAAA==","version":"1.3.0"});

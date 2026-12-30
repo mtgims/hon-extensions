@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Sites on EZManhwa's engine: a JSON API (/series, /series/search, /series/<slug>/chapters,
 // /series/<slug>/chapters/<chapter>). Each site is a line in ezmanhwa.sites.json. Built with what
 // Keiyoushi's EZManhwa theme for Mihon (lib-multisrc/ezmanhwa) learned about these sites.
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<EZMANHWA_REVISION>.<its own rev>.
-const EZMANHWA_REVISION = 2;
+const EZMANHWA_REVISION = 3;
 
 /**
  * @typedef {object} EZManhwaSite
@@ -326,15 +346,12 @@ function ezmanhwa(c) {
       async 'the latest list has covers, and a series opens with a free chapter'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "ezmanhwa", "name": "EZManhwa", "version": "1.2.0", "fields": []}, extension: ezmanhwa };
+var theme = { manifest: {"id": "ezmanhwa", "name": "EZManhwa", "version": "1.3.0", "fields": []}, extension: ezmanhwa };
 
-;var extension = theme.extension({"id":"org.ezmanga","name":"EZmanga","site":"https://ezmanga.org","api":"https://vapi.ezmanga.org/api/v1","languages":["en"],"icon":"data:image/webp;base64,UklGRtwDAABXRUJQVlA4INADAACQFgCdASpgAGAAPlEmkEYjoiGhJlJI0HAKCWMA1AgzbK4wB4ifSA8x/6zdRT0AP2j6wD0APKq/ar4If2i/Zb2ls1L/qvVN6Gv017JZUf8t8wG8Z/iB8FviA5AbItqjl9/87yffQ/++9wb+R/0z/eerv64PRA/TNgAYfl0ZUPgvVS1vpb1umkehfK47aCzB0AP506jWcKai9d4usBRaB7TDTYUQR29ze+pz0Pzf0SOL4eLx/mjlgyEu9pLtigAA/v4198CUKAAAff6lBcRxnBbv6+FaHrG/JQuB7QNP9vgE+JcweFkRkAXzv6v9s2ApvXFktxK4g6p5n7haJdpRexr10kOriQ/6KlBB1HGDjuFcgt6N/4qhVXZMG1wevDNJJEMhN/ejHnPXYP+XyeCpn/U8Yu4Eq3EufFn9Mg64CMDfylEVe8rua0HfOY5N7bSjPXr8avaVaxcSCQgoPwNpxsQW06Y5XmuABIf67JqPvxz8xINnPux/mi8gfXbHdoFft73O8AOW/JWJIjef8L2afz2CCoHLUF85nk0kS9Dl5pC+M1Kq845AbuhxmVOdKVDLar/Ay/IwsL5gkZisc07nhObg5ip8xbYIfU0xatFVYn0lxfQTkZDrT0i6/bfTCfBvpS4G4p+/VRpFoIfTr/zQAcYgVV1G7pFl3kkau6erDukuTEWQvjx+MKyqyktTgNirkzh0HV+uZUalhlSZhqmXJZvx//IPWvk0g8AJgv4zv91sUnGBCOKKO35tqY82H+A/Vi1R/K5+umbBC5fLR0bUt3Pwd5DI+z2Ed0Do0wQJbMjxtD0L/eK+iN5bl1+vcmj4y38APR5kGf/2nMBoU70eDC4KgpP4Ifl9p9tYdH8JPMfdMPmK2/9P3hOU8/89/qQ5rqMBPnrQSRfSDs6IEd1dcmK751UTfP+nWiVgixRuqphmmpyq9hBofyS6yWOD6GH9G7kfWYm0nSkcNVU5vavBKer07kVQOhkwLod/0U7kWexJcQ8WKO6thmd1HhD5Ii1S4kbXU7IhkOh6AN/X66xYTVSRRtgO0YRJYargaxlL1QCJP1goZx64UmqjGw/UzlHA7KgdQFQWLFnRKvpgukT273066Hi9vSyP1wwziA8AG69WM/2C/z3Fc5rz+cTYkSwNX7dYlDZ2sk/dTuoXM1ZCXr5Pec2LUdnzG1qRV4VWdk1v4oZBEhSH5CCvu8SUvF/di6v/e1vUvUbRSzYJryCGOu9NZLviKt++PAskjWsyj2jMcCKogYiR4rwa7G+I/FJ04ccFy5gqomy95xAUXsoAAAAA","version":"1.2.0"});
+;var extension = theme.extension({"id":"org.ezmanga","name":"EZmanga","site":"https://ezmanga.org","api":"https://vapi.ezmanga.org/api/v1","languages":["en"],"icon":"data:image/webp;base64,UklGRtwDAABXRUJQVlA4INADAACQFgCdASpgAGAAPlEmkEYjoiGhJlJI0HAKCWMA1AgzbK4wB4ifSA8x/6zdRT0AP2j6wD0APKq/ar4If2i/Zb2ls1L/qvVN6Gv017JZUf8t8wG8Z/iB8FviA5AbItqjl9/87yffQ/++9wb+R/0z/eerv64PRA/TNgAYfl0ZUPgvVS1vpb1umkehfK47aCzB0AP506jWcKai9d4usBRaB7TDTYUQR29ze+pz0Pzf0SOL4eLx/mjlgyEu9pLtigAA/v4198CUKAAAff6lBcRxnBbv6+FaHrG/JQuB7QNP9vgE+JcweFkRkAXzv6v9s2ApvXFktxK4g6p5n7haJdpRexr10kOriQ/6KlBB1HGDjuFcgt6N/4qhVXZMG1wevDNJJEMhN/ejHnPXYP+XyeCpn/U8Yu4Eq3EufFn9Mg64CMDfylEVe8rua0HfOY5N7bSjPXr8avaVaxcSCQgoPwNpxsQW06Y5XmuABIf67JqPvxz8xINnPux/mi8gfXbHdoFft73O8AOW/JWJIjef8L2afz2CCoHLUF85nk0kS9Dl5pC+M1Kq845AbuhxmVOdKVDLar/Ay/IwsL5gkZisc07nhObg5ip8xbYIfU0xatFVYn0lxfQTkZDrT0i6/bfTCfBvpS4G4p+/VRpFoIfTr/zQAcYgVV1G7pFl3kkau6erDukuTEWQvjx+MKyqyktTgNirkzh0HV+uZUalhlSZhqmXJZvx//IPWvk0g8AJgv4zv91sUnGBCOKKO35tqY82H+A/Vi1R/K5+umbBC5fLR0bUt3Pwd5DI+z2Ed0Do0wQJbMjxtD0L/eK+iN5bl1+vcmj4y38APR5kGf/2nMBoU70eDC4KgpP4Ifl9p9tYdH8JPMfdMPmK2/9P3hOU8/89/qQ5rqMBPnrQSRfSDs6IEd1dcmK751UTfP+nWiVgixRuqphmmpyq9hBofyS6yWOD6GH9G7kfWYm0nSkcNVU5vavBKer07kVQOhkwLod/0U7kWexJcQ8WKO6thmd1HhD5Ii1S4kbXU7IhkOh6AN/X66xYTVSRRtgO0YRJYargaxlL1QCJP1goZx64UmqjGw/UzlHA7KgdQFQWLFnRKvpgukT273066Hi9vSyP1wwziA8AG69WM/2C/z3Fc5rz+cTYkSwNX7dYlDZ2sk/dTuoXM1ZCXr5Pec2LUdnzG1qRV4VWdk1v4oZBEhSH5CCvu8SUvF/di6v/e1vUvUbRSzYJryCGOu9NZLviKt++PAskjWsyj2jMcCKogYiR4rwa7G+I/FJ04ccFy5gqomy95xAUXsoAAAAA","version":"1.3.0"});

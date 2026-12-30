@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Sites on Guya (the cubari/guya.moe reader): every series from /api/get_all_series/, a series
 // with its chapters from /api/series/<slug>/, pages under /media/manga/. Each site is a line in
 // guya.sites.json.
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<GUYA_REVISION>.<its own rev>.
-const GUYA_REVISION = 0;
+const GUYA_REVISION = 1;
 
 /**
  * @typedef {object} GuyaSite
@@ -310,15 +330,12 @@ function guya(c) {
       async 'every series is listed with covers, and one opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "guya", "name": "Guya", "version": "1.0.0", "fields": []}, extension: guya };
+var theme = { manifest: {"id": "guya", "name": "Guya", "version": "1.1.0", "fields": []}, extension: guya };
 
-;var extension = theme.extension({"id":"com.hachirumi","name":"Hachirumi","site":"https://hachirumi.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.0.0"});
+;var extension = theme.extension({"id":"com.hachirumi","name":"Hachirumi","site":"https://hachirumi.com","languages":["en"],"icon":"data:image/webp;base64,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","version":"1.1.0"});

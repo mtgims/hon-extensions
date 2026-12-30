@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Sites on EZManhwa's engine: a JSON API (/series, /series/search, /series/<slug>/chapters,
 // /series/<slug>/chapters/<chapter>). Each site is a line in ezmanhwa.sites.json. Built with what
 // Keiyoushi's EZManhwa theme for Mihon (lib-multisrc/ezmanhwa) learned about these sites.
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<EZMANHWA_REVISION>.<its own rev>.
-const EZMANHWA_REVISION = 2;
+const EZMANHWA_REVISION = 3;
 
 /**
  * @typedef {object} EZManhwaSite
@@ -326,15 +346,12 @@ function ezmanhwa(c) {
       async 'the latest list has covers, and a series opens with a free chapter'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };
 }
 
-var theme = { manifest: {"id": "ezmanhwa", "name": "EZManhwa", "version": "1.2.0", "fields": []}, extension: ezmanhwa };
+var theme = { manifest: {"id": "ezmanhwa", "name": "EZManhwa", "version": "1.3.0", "fields": []}, extension: ezmanhwa };
 
-;var extension = theme.extension({"id":"com.qimanga","name":"Qi Scans","site":"https://qimanga.com","api":"https://api.qimanga.com/api/v1","languages":["en"],"icon":"data:image/webp;base64,UklGRjADAABXRUJQVlA4ICQDAABwEQCdASpgAGAAPlEmkUWjoiGUC4yYOAUEsoA74hQrwOABtgPMB+pvUA8mb1Rv8B7AHoAdJVMhvxmzN3u/4POU/4reB4AdxV/lOQzjS9DPP+9PewIRFXDGrze5iEHpvONAe0VOQsjVrdtxLoCohXVJETqpJgMOI/eo3RNnOSmF//qmOuDrPYnMaPtZHq/M2EFeb3coAP79GZZ0jgA655VGr50LpiUAu2kf/5bkAyowaa9Jw8YeXFzYZh8qL+Xi6NTE6b3P0fn9bH8xwJcOsRmZt52cVlIN6z2IOK5bMFni9ksvr5PP4+VK6HOQiFmh+0HLqGKQvL4G9c/kJq1xiZGN7ik/3lPSyyfK2aFz3snO8ywO4epQU77Zdicum/q+br1jfPlK/9SXe32VK1cqJctaUls69d/PVpQK5nLjBZzvZSLR2Hg/J4/H0gVMgy8bn91jbP8Y8rNIYPDqvxB1CGlCGsgWhe4F2kAbR7GbjF1S7tjEboc/7NMWcO3G577hhSy8LujP4bxDrwQhXMRzx3+maJQWuHY8nZMtwb311hdljcXify1fBC3Zfmmpk7itmMoaF3qrSKce5uv3+jUhoZIQMKR/5tSFc4OD6ToWFb8hoIslIwWPr9DcXFH4HPNqJiE7JmS3wMgx1cj70VGZQ0asTEBXFz9uzmb9jrrq0XSioNG+oJ+huziCCXNdUlBnBKYXQps4U/Wa8q1AsRWXf1mIU1dpIRQKELyHM2hsHvM3XUkjI/9+5Hq/97CYLhePv9fHWa2QdPBEJl9YLP+YP/OP6DIf1Xupd/WYmrh1epf7/gquu3Us8JgoEdlWAnq2uMl8VG6utdUPUYuG11CBV2xmRi0fCwG6gveFxfKy/G4Xc9igOcZv1VsO5gRMF1G7VvPzLsHfV+f+ceZmH+tThgYLAcrIN5D8iXtcJtvENpViVh0zRi1z4tdkJwEkVdpcv8XHSmN7OaTG8FPVX7IUU9rS8Tc+OXq7n+n/GrL5v7kJvB92MBB9FPpsscd1ELRHL5VWYVNRTiWOOiYD5gPy+n/FWqX6rxZHZ1orUmlqMBMfwAAAAAA=","version":"1.2.0"});
+;var extension = theme.extension({"id":"com.qimanga","name":"Qi Scans","site":"https://qimanga.com","api":"https://api.qimanga.com/api/v1","languages":["en"],"icon":"data:image/webp;base64,UklGRjADAABXRUJQVlA4ICQDAABwEQCdASpgAGAAPlEmkUWjoiGUC4yYOAUEsoA74hQrwOABtgPMB+pvUA8mb1Rv8B7AHoAdJVMhvxmzN3u/4POU/4reB4AdxV/lOQzjS9DPP+9PewIRFXDGrze5iEHpvONAe0VOQsjVrdtxLoCohXVJETqpJgMOI/eo3RNnOSmF//qmOuDrPYnMaPtZHq/M2EFeb3coAP79GZZ0jgA655VGr50LpiUAu2kf/5bkAyowaa9Jw8YeXFzYZh8qL+Xi6NTE6b3P0fn9bH8xwJcOsRmZt52cVlIN6z2IOK5bMFni9ksvr5PP4+VK6HOQiFmh+0HLqGKQvL4G9c/kJq1xiZGN7ik/3lPSyyfK2aFz3snO8ywO4epQU77Zdicum/q+br1jfPlK/9SXe32VK1cqJctaUls69d/PVpQK5nLjBZzvZSLR2Hg/J4/H0gVMgy8bn91jbP8Y8rNIYPDqvxB1CGlCGsgWhe4F2kAbR7GbjF1S7tjEboc/7NMWcO3G577hhSy8LujP4bxDrwQhXMRzx3+maJQWuHY8nZMtwb311hdljcXify1fBC3Zfmmpk7itmMoaF3qrSKce5uv3+jUhoZIQMKR/5tSFc4OD6ToWFb8hoIslIwWPr9DcXFH4HPNqJiE7JmS3wMgx1cj70VGZQ0asTEBXFz9uzmb9jrrq0XSioNG+oJ+huziCCXNdUlBnBKYXQps4U/Wa8q1AsRWXf1mIU1dpIRQKELyHM2hsHvM3XUkjI/9+5Hq/97CYLhePv9fHWa2QdPBEJl9YLP+YP/OP6DIf1Xupd/WYmrh1epf7/gquu3Us8JgoEdlWAnq2uMl8VG6utdUPUYuG11CBV2xmRi0fCwG6gveFxfKy/G4Xc9igOcZv1VsO5gRMF1G7VvPzLsHfV+f+ceZmH+tThgYLAcrIN5D8iXtcJtvENpViVh0zRi1z4tdkJwEkVdpcv8XHSmN7OaTG8FPVX7IUU9rS8Tc+OXq7n+n/GrL5v7kJvB92MBB9FPpsscd1ELRHL5VWYVNRTiWOOiYD5gPy+n/FWqX6rxZHZ1orUmlqMBMfwAAAAAA=","version":"1.3.0"});

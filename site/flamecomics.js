@@ -163,6 +163,26 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // Flame Comics (flamecomics.xyz), a Next.js site read through its /_next/data/<build>/ JSON:
 // browse.json (every series), latest.json, series/<id>.json, series/<token>.json (pages). Images on
 // cdn.flamecomics.xyz. Built with what Keiyoushi's Flame Comics extension for Mihon
@@ -170,7 +190,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<FLAME_REVISION>.<its own rev>.
-const FLAME_REVISION = 1;
+const FLAME_REVISION = 2;
 
 /**
  * @typedef {object} FlameSite
@@ -351,13 +371,10 @@ function flamecomics(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };
 }
 
-var extension = flamecomics({"file": "flamecomics", "id": "xyz.flamecomics", "name": "Flame Comics", "site": "https://flamecomics.xyz", "cdn": "https://cdn.flamecomics.xyz", "languages": ["en"], "icon": "data:image/webp;base64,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", "version": "1.1.0"});
+var extension = flamecomics({"file": "flamecomics", "id": "xyz.flamecomics", "name": "Flame Comics", "site": "https://flamecomics.xyz", "cdn": "https://cdn.flamecomics.xyz", "languages": ["en"], "icon": "data:image/webp;base64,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", "version": "1.2.0"});

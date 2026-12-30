@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<LECTORTMO_REVISION>.<its own rev>.
-const LECTORTMO_REVISION = 0;
+const LECTORTMO_REVISION = 1;
 
 /**
  * @typedef {object} LectorTmoSite
@@ -184,10 +184,7 @@ function lectortmo(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };

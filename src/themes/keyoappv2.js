@@ -5,7 +5,7 @@
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<KEYOAPPV2_REVISION>.<its own rev>.
-const KEYOAPPV2_REVISION = 1;
+const KEYOAPPV2_REVISION = 2;
 
 /**
  * @typedef {object} KeyoappV2Site
@@ -155,10 +155,7 @@ function keyoappv2(c) {
       async 'the popular list has covers, and a series opens with a free chapter'() {
         const r = await this.search(query({ feed: 'popular' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
-        if (!free.length) throw new Error('no free chapters');
-        if (!(await this.pages({ id: item.id, chapter: free[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };

@@ -7,34 +7,34 @@
     {
       "id": "ezmanhwa",
       "name": "EZManhwa",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "fields": [],
       "url": "themes/ezmanhwa.js",
-      "sha256": "915944ae1dcfed6d45b23c185b331d7f0897027dbee12ba54be960527cf39d42"
+      "sha256": "e90cd94af01ee7ab982aa559f6a4d343c0c72432b4128d501cc8d47b6d9619df"
     },
     {
       "id": "guya",
       "name": "Guya",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "fields": [],
       "url": "themes/guya.js",
-      "sha256": "d6ed62a9f916a5db15839ad15cdb410a40f0e749e6d7a463a07392a2ec3bbb6c"
+      "sha256": "944d0241fe688df0b77961f4b64c5e35491014f754bce0010e5f786cfb1f23a0"
     },
     {
       "id": "heancms",
       "name": "HeanCMS",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "fields": [],
       "url": "themes/heancms.js",
-      "sha256": "13342f9ab3c37c94afeea414c2db7e93406860503e0c5f960db79b62291acc78"
+      "sha256": "4202e103283ecc084e2f3cb543b9e11d4537ed2554cde507fd7f8d3f76bdfcb7"
     },
     {
       "id": "iken",
       "name": "Iken",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "fields": [],
       "url": "themes/iken.js",
-      "sha256": "ccd2446718bd7600c7df9bed0a29d8bf56f4a0ee639da4845928771c18651f1c"
+      "sha256": "74247e829fae4407a04c4dfb1e64a879c7c6fe2295d2a0d076aa1769b16f825a"
     },
     {
       "id": "keyoapp",
@@ -47,10 +47,10 @@
     {
       "id": "keyoappv2",
       "name": "Keyoapp (new)",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "fields": [],
       "url": "themes/keyoappv2.js",
-      "sha256": "914ab5ce8dab2057fcebd3b68c1416bc951ecb3679ac6325bbaa72576d08b91d"
+      "sha256": "49e3f3dd3e8728a28af037f5e53b7aa14da0c2f14ced5b0c48e7e09dae872d94"
     },
     {
       "id": "madara",
@@ -90,15 +90,15 @@
     {
       "id": "mangabox",
       "name": "MangaBox",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "fields": [],
       "url": "themes/mangabox.js",
-      "sha256": "cad6466e9d59ec8a051d4f12a3b06a68e0ea121b3dd9098bec1155276e05f395"
+      "sha256": "a14eb43d8758872de63dc8ac336538e9c8ed7777c484fd16d344745c95bcbf2e"
     },
     {
       "id": "mangahub",
       "name": "MangaHub",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "fields": [
         {
           "key": "source",
@@ -108,7 +108,7 @@
         }
       ],
       "url": "themes/mangahub.js",
-      "sha256": "698f8f3c95ffd291a8f67d18f31bf567b6c44e83ef414f89f15740d431f8e694"
+      "sha256": "efee7a8868d494368bea46e2024bbe315ad4f1816cef9887bb36ccc2ca445f09"
     },
     {
       "id": "mangathemesia",
@@ -121,10 +121,10 @@
     {
       "id": "yiimadara",
       "name": "YiiMadara",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "fields": [],
       "url": "themes/yiimadara.js",
-      "sha256": "f2a145086cf7a1b01b185c492031c1ada918deb0e74faa669dce1c71d855b0f8"
+      "sha256": "34adf594820b9e8d5cd5191e0108fbf628a2948ee5d543a67d29e9d82d7a4fe2"
     },
     {
       "id": "zeistmanga",
@@ -237,14 +237,14 @@
     {
       "id": "com.asmotoon",
       "name": "Asmodeus Scans",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manhwa, manhua and manga from asmotoon.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "asmotoon.js",
-      "sha256": "322e1e081eb409e394e16ef5d9878f1ea1c13edcf854d768df1c9dfce9b67417",
+      "sha256": "79cef43ea6d6bec4a80888ae383909ecf04eccd14dfedb6a6e5990347da3a3e1",
       "theme": "keyoappv2",
       "config": {
         "id": "com.asmotoon",
@@ -253,7 +253,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.1.0"
+        "version": "1.2.0"
       }
     },
     {
@@ -281,14 +281,14 @@
     {
       "id": "com.asurascans",
       "name": "Asura Scans",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manhwa and manhua in English from asurascans.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "asurascans.js",
-      "sha256": "02a26c6832ed51bed64ded108135f9ac43d619c1a704c66f6d5f35654da51e36"
+      "sha256": "df168a12cd68c296a72ef4e0fe8ab4c5c7788808c601fbeafa40052517377b8f"
     },
     {
       "id": "com.athreascans",
@@ -433,14 +433,14 @@
     {
       "id": "com.comichubfree",
       "name": "ComicHubFree",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Western comics in English from comichubfree.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRqQBAABXRUJQVlA4WAoAAAAQAAAADwAADwAAQUxQSPMAAAABgHNt2yFX/rO7cdLZtm0nlZOpNlPFtrWoYtu27cqqWNnpp4o5ETEBoNeOKi/TBa1cAilFFMd4ZdbSiJRwFtYnM8jA3EmRfxYZTuRZAiAxf5SoD8A7KQqFM2ISDTvB3XwC8O7Vhs9L7xjlD8vUVDbcJqXgRX1/P5sDhMOkRdvj2vTVS2Hr53E5EVU7uVYTFdJ69cWp+7xc3rlrMJqz8Aa8qK+vJ3NozRkhIypDDSEvw8uUOSz7HSAWUlRHHBaJKe1ECSamOgCCNpzzXkGgcMPfIVcLAKTWEvzZmTO7gxwO/osNhngmlfkrJSVK0sC+rSpCG/QAVlA4IIoAAACQAwCdASoQABAAAQAcJbACdLoB+AChAN4O/aT0cgcrZeA+jdsoAP79g0w3eAGiUUEvHcQOUxCIfEsxdVUrYPJQ+KJ/3JTZv/+O0sJ9PjLOmmvuB+1N63S3DV435InLPn/j70i/CL/39/PHHv/CdN//+O0SDEO+A3LGOmT/3NDH9wHr9pfYT3OAAAA=",
       "url": "comichubfree.js",
-      "sha256": "f3f7c780f9ddffcf76d8ad6ee69f67ba8bf526ce4b39ec19228403d2e76651f6"
+      "sha256": "796fdf6916bb74d2e57181d1c4d09db0d91d7afa51d720884d2821a38105ec2f"
     },
     {
       "id": "to.comix",
@@ -482,14 +482,14 @@
     {
       "id": "moe.danke",
       "name": "Danke fürs Lesen",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Manga from danke.moe",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "dankefurslesen.js",
-      "sha256": "f306136314870056020c05cbecb9963d9cac347edaeb49af06f3359ba7cccfca",
+      "sha256": "8ca3ab2d2f9d30e54f04c2056258a5bf42a3b593f8105a256b7cd9020d1d42a3",
       "theme": "guya",
       "config": {
         "id": "moe.danke",
@@ -498,7 +498,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.0.0"
+        "version": "1.1.0"
       }
     },
     {
@@ -572,7 +572,7 @@
     {
       "id": "net.doujinhentai",
       "name": "DoujinHentai",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Hentai manga, doujinshi and comics in Spanish from doujinhentai.net",
       "languages": [
         "es"
@@ -580,7 +580,7 @@
       "adult": true,
       "icon": "data:image/webp;base64,UklGRrQDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSJ8AAAABcGLb1rJ86/8jNol/kX4G4DAJd+uQWSTPRNcvMQp3mIU3y/AScpEeERNARCWDwN4q6Iv0mEdl8TlBjnB6edbJxYN2ezCebc/oj25Qxx5qUkbxJCrtQQVNKJuE0ipQGnYHMXbCXD/hhiGmILBGQmlNKJsH5U+iUmVUrYcabFB7+qMLnktE7PZIotBdv8ZjOpE9LcpR/kTJLLK3CoYiEQEAVlA4IO4CAADQEACdASogACAAPkUYiUQioaEb9AAoBES2AE6ZQjq7zP8QPyAvQ7aQYDbAeYD9dv1m4QD9gOsU9ADpJv2m9gD9S7to/Ac+x4NPbvunzAe9/9y29m8EZA7gKQm1RD+7+fLmlejv997hv6kf6f81viA9inogNcjfNNz0jr2t8M/v+godaZGLeh9+qO4/KWM5gAD+/q+ae13gKEfRgXCFTndOSAlKE4f/R5az52Rj3vZtwSYbaJKsBuNYoGiOimv/yg3ubDl8vIIbf3wN6WfmIV+0tUZB/fz5DMV+XBPlWmKln1P+QsDmOqcftnJcnEu5Nz8UpzC52V7f//41ydnDjP7myJ/jt9IQM4rmm1xeXzY9lqLC/9KP/f91pO7h9QXXF5/+eXNCUdDl57r7/Si7Jzkh2O3DCTsF0beavLs591pbTKqEo8FLRnbw46bKVDNBNutmOXtK5MEGQQsG1vT//yj8alLkAxCihVX8bdDid6puXrYgdQVeK7TP09WKS25pwBM4QNYqbeF6f+9eJC/Mk0YZPrEjUFgDyFDvdzzI2TX5/DWl/zS3kJS1/R/wxYcW3+FsZbc62hZ47fTRhz+lI1eOe7M/H3TMuRaJdp/05WPPg+DwY9jc8m6oFfyWL8XpL/Sfcwg0qHSf2HBv/+VcpjgFZz+qsU0xp4VlTcsnf7xCr1uefHttEOtsTTbcVWvBDIMKlS/agdqrZMMeyh08fFmvzMIuZLfK8IHZIFGpLWM3Dm0/A7JyG5yp3BMg65F5GEqcAU3RuM0jP/bnoaBvWE8anP73TUixkai78gag36J/6If5/ugtSpM3X8Sqyi3jBBxCP9knGNnLgZa9MbszTbmBNYrU6D/jN3p+XXqUjL8mQELrQ/YvMnXpERfknsYdcUyfBPlm11E7aZjHidatZeVZUxSRStCi/6x4sV3AlWN5Fqep6PL3JNO/55LbUqkEAt/Y0Hxe+dNeq8Mkqs4aX9dYRHhwKCYaEInMkPAAAAA=",
       "url": "doujinhentai.js",
-      "sha256": "7bfcbbc672870fff087bb602b4085ede12886e810cac28bdd10ed863f03d7383"
+      "sha256": "96a935ff836a2239ed584a85079d51d19a39c475d5e5979598d6443c033d4ab6"
     },
     {
       "id": "net.doujinshell",
@@ -668,14 +668,14 @@
     {
       "id": "org.eternalmangas",
       "name": "EternalMangas",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Manga, manhwa and manhua in Spanish from eternalmangas.org",
       "languages": [
         "es"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "eternalmangas.js",
-      "sha256": "3e538b19150423783e6b1f128b2ac3e7aa6a21f26f3cfb75b9ff6f41f941c068"
+      "sha256": "316a7c101450d42f7a9a36e92dbf089621d5e271542f1abbff94b8b0879a03e6"
     },
     {
       "id": "net.evascans",
@@ -713,14 +713,14 @@
     {
       "id": "org.ezmanga",
       "name": "EZmanga",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manhwa and manhua from ezmanga.org",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRtwDAABXRUJQVlA4INADAACQFgCdASpgAGAAPlEmkEYjoiGhJlJI0HAKCWMA1AgzbK4wB4ifSA8x/6zdRT0AP2j6wD0APKq/ar4If2i/Zb2ls1L/qvVN6Gv017JZUf8t8wG8Z/iB8FviA5AbItqjl9/87yffQ/++9wb+R/0z/eerv64PRA/TNgAYfl0ZUPgvVS1vpb1umkehfK47aCzB0AP506jWcKai9d4usBRaB7TDTYUQR29ze+pz0Pzf0SOL4eLx/mjlgyEu9pLtigAA/v4198CUKAAAff6lBcRxnBbv6+FaHrG/JQuB7QNP9vgE+JcweFkRkAXzv6v9s2ApvXFktxK4g6p5n7haJdpRexr10kOriQ/6KlBB1HGDjuFcgt6N/4qhVXZMG1wevDNJJEMhN/ejHnPXYP+XyeCpn/U8Yu4Eq3EufFn9Mg64CMDfylEVe8rua0HfOY5N7bSjPXr8avaVaxcSCQgoPwNpxsQW06Y5XmuABIf67JqPvxz8xINnPux/mi8gfXbHdoFft73O8AOW/JWJIjef8L2afz2CCoHLUF85nk0kS9Dl5pC+M1Kq845AbuhxmVOdKVDLar/Ay/IwsL5gkZisc07nhObg5ip8xbYIfU0xatFVYn0lxfQTkZDrT0i6/bfTCfBvpS4G4p+/VRpFoIfTr/zQAcYgVV1G7pFl3kkau6erDukuTEWQvjx+MKyqyktTgNirkzh0HV+uZUalhlSZhqmXJZvx//IPWvk0g8AJgv4zv91sUnGBCOKKO35tqY82H+A/Vi1R/K5+umbBC5fLR0bUt3Pwd5DI+z2Ed0Do0wQJbMjxtD0L/eK+iN5bl1+vcmj4y38APR5kGf/2nMBoU70eDC4KgpP4Ifl9p9tYdH8JPMfdMPmK2/9P3hOU8/89/qQ5rqMBPnrQSRfSDs6IEd1dcmK751UTfP+nWiVgixRuqphmmpyq9hBofyS6yWOD6GH9G7kfWYm0nSkcNVU5vavBKer07kVQOhkwLod/0U7kWexJcQ8WKO6thmd1HhD5Ii1S4kbXU7IhkOh6AN/X66xYTVSRRtgO0YRJYargaxlL1QCJP1goZx64UmqjGw/UzlHA7KgdQFQWLFnRKvpgukT273066Hi9vSyP1wwziA8AG69WM/2C/z3Fc5rz+cTYkSwNX7dYlDZ2sk/dTuoXM1ZCXr5Pec2LUdnzG1qRV4VWdk1v4oZBEhSH5CCvu8SUvF/di6v/e1vUvUbRSzYJryCGOu9NZLviKt++PAskjWsyj2jMcCKogYiR4rwa7G+I/FJ04ccFy5gqomy95xAUXsoAAAAA",
       "url": "ezmanga.js",
-      "sha256": "e72cc8ee0b1612a3a54c12ad9782d38ec2d4506a65da8fe0e278013150dc58fc",
+      "sha256": "93d93a9fc06a8ae07fdcca702b86140db106464c3628d38b1999ecb2d2afcbca",
       "theme": "ezmanhwa",
       "config": {
         "id": "org.ezmanga",
@@ -730,7 +730,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -759,14 +759,14 @@
     {
       "id": "xyz.flamecomics",
       "name": "Flame Comics",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manhwa and manhua in English from flamecomics.xyz",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "flamecomics.js",
-      "sha256": "ae805fad090b93ba6e7e338453d37d6e6b0b6c40fca6d07170352ad6a13e8c64"
+      "sha256": "dc7db4aa6c91bfc50f19d2e2cf2ae1d5ddb3451cde904b75eabf771cd6efba0f"
     },
     {
       "id": "com.gedecomix",
@@ -797,14 +797,14 @@
     {
       "id": "net.genztoons",
       "name": "Genz Toons",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manhwa, manhua and manga from genztoons.net",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "genztoons.js",
-      "sha256": "d14997dbb3067b29a7680da1f88af6395ae67ae30c080b474098b6b718043db5",
+      "sha256": "88a81822aca265387201d8087373b4d7673cc0d5dbe61eedbbffe2cb4d9f62d1",
       "theme": "keyoappv2",
       "config": {
         "id": "net.genztoons",
@@ -813,7 +813,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.1.0"
+        "version": "1.2.0"
       }
     },
     {
@@ -842,14 +842,14 @@
     {
       "id": "com.hachirumi",
       "name": "Hachirumi",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Manga from hachirumi.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "hachirumi.js",
-      "sha256": "2319ce34856999e6c7d134d8c0e56040c415dd5375e725e43aade30e2a20acb9",
+      "sha256": "753b999a82477d74d2139167ea0e3be8fd3d7171fea066a066245f05c914c742",
       "theme": "guya",
       "config": {
         "id": "com.hachirumi",
@@ -858,7 +858,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.0.0"
+        "version": "1.1.0"
       }
     },
     {
@@ -1061,14 +1061,14 @@
     {
       "id": "org.hivetoons",
       "name": "Hive Scans",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Manhwa and manhua from hivetoons.org",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "hivescans.js",
-      "sha256": "b6c5e6f1f5fcb516a8e148382824c03fb679051ce96e511c7b8f130f6f73baa5",
+      "sha256": "898a86ae2369203b6eca9517b7089789beebd7c5c371f2f3e2cdfd91adbe796a",
       "theme": "iken",
       "config": {
         "id": "org.hivetoons",
@@ -1077,7 +1077,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.4.0"
+        "version": "1.5.0"
       }
     },
     {
@@ -1429,13 +1429,13 @@
     {
       "id": "online.chifa-tong.visor",
       "name": "Lector Asteria",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manhwa and manhua in Spanish from visor.chifa-tong.online",
       "languages": [
         "es"
       ],
       "url": "lectorasteria.js",
-      "sha256": "6b62ca1f5edd909037b5b39dc9af4280a00adf4da20b9884961325c389cb4724"
+      "sha256": "dc16767ba492b4b551fd9f87239f1c3a9cdeca645ae95c87dfda9384c0c62409"
     },
     {
       "id": "lat.lector-mangas",
@@ -1452,14 +1452,14 @@
     {
       "id": "vip.lectortmo",
       "name": "LectorTMO (unoriginal)",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Manga, manhwa and manhua in Spanish from lectortmo.vip",
       "languages": [
         "es"
       ],
       "icon": "data:image/webp;base64,UklGRlAIAABXRUJQVlA4IEQIAAAQJACdASpgAGAAPk0gjUQioiGYCc7gKATEtgBmJ8AdB9l/If+c+7RVX7V96fyU+PH+O+0D0L5d82LyL84/5f3Oe73/AewfzAP1T6SHmA/kX+X/Yj3jPQR/gv75+QHyAfzP/XelJ7BnoK/rl6bH7pfCn+3/7ne1hmrP9p7XP7R0kPpdJH9lf139d83O+/eNfyz/Rb5WADqK9US6h5CWQ/0WtCb1Oh7mU2NYQr+uBJ1EZ/+Pw09LWgM76+jPvUJT/MVW0U2idXjb++sIDavAOv1SwlbzQOeB8jdgcpIX6AitB1DGZ/UlhllCl7uL2h7QsfnoamukFtSvNWLdPZwcN1USnCp30M4AEeInVL8yrjlKwQWEVrdJA+imuOC/BhkVnIz7ky9X/6eujRAA/i7Fxr206/fXmxRzh///4CP4CP4COmX7bCB//u5fty/blqrdukMc86GwK+uYfl85toRQjEhd/gHOmfWzxJMqUdSuY321Sxwc3LshZ0ccWzlE7tgk+wQ5L0hegNDUJCgEf5ARX/9XfBWRv1APE6RQhtvITCLpclBPe7MKYs/f2LSFIsAmCdvILyvdqfJUZleNKYlFNf6/1eRSVq13Cx8584E5gwJr3AnvBgKQN3cbDq4qXOOj+LiSEwkJuN8AYpZhmrRDJCR7BiGX4PK3G2044vfkffTWtFJSfdiZmV/El7AcVjhn/GXLU3dDonEsMsQyQ9SAPvhFXIqDy7rlFFQZyPF5Lx5nWAyVVR0iE6IDFWEWNeRhfJVdMc4M5buPgXZQW6eibsBbTEdA2vOYu6LfxK4y1flvLqGBzALJgcTFfQcz4/bsTzm/S3ywGlu+Jz8kslmDwT4DJP/a7QUgY8HGfmSr3tY2qqodfZJWg/t4u9iFLuUK0ut3Bm2pn20b3QESJlbrKQhCt7qYAfS9q/+lKDfuifJx6d/Efiz9WmBRloJpJCY9PUCJAVMd5+vr2pkfiYg9Qn2jOcfsC6i/H9EqHzv8+TEsXGjh/okdZIlH3vqa8/0zUtmZUNyu/EgMDQ9yMIFeYR5CDRyDG6Y/kd7j6LseL5azlvUMwza+mzTwhNE2jWhXVJH6U8rTsXGloQf5bMtbnOp8nnueggKJQJUZpOd+3gRFyW9QXlwB/cvX1z90f/TfSYT9dyP9WnvYc55VP3cLceCUQZDy2AR7dHy5s+HsTHGlKuCR1Hov9/WQKOzz4ta9vRapolb7860vzfmC9xfeT41Jz0yFU3Jbuc/cLm4TH33X8rc68pp/FVRcM2T1bRC7H2ZrP3tm0+NiZiMn0GRlPxva0IzzgVAdqJ6Qcz3vv2OTnw3GkMnrqI2sk0U+W1JkQR8GxHMfcygbWRdiI3ySbr4TDGy+Z4ilP9lF/12X/ycmHNcuE4GkzTEmudiMZ8rbgoXFc93FooxivSnV8J8WEwureiX/YeHFFygMdcFke2zXkiA7MKcpkxE2hNoZTZ3eU+YC6FOWX2GKfPA1k4+Or/pGUbTfNxQCTBFbSKbXpdyXIkDPWISdV5vM2wIOulfOqF7xpCRfJSY9+YHmCPzjzNfjh/0lnZVKM1TDgPQYS7mS4xmuPz3MJ/q4BXUPrFuL5RCZZ5SNbF0amMT4cOQmsF/V4NLeuknv5Okqbr56qvPMuL61+SD2uLfiruqJCEiQhKUQy6iufZ5yv3ZpnsE06s/AFhhhsx6gRE3PSKqaUGQdVAD6DO5+BqaBI79otBA7HLORSTpkQHcaIfFfmG7G4teerI+v5+vNixWSV+bSFiF2zg4Tuzr7HbUu3CWFYB0DMm4FXKl2pQzbrQeujJHOmf3XtUHIErTNAGoEaR3HO8pXZZp8rbHm0OwuhnLXmxpgl9z2vksA0Z1NTwuiXIZuU73rDwnHrNzWlzv+Kwv8DXB0Gqp2hxYCxngU4+TdaDqm7mQ9ZzYwK/Ua8OFR8Hn/xGUEzHv/PK1smesiaGzjiRPrgV+Qn8bGqcPzdF00ehvE29XyDz92cRgVdKWhuiYeg753w8sxY2why//XZQT+h0eV9qP//1pVG0+XQYfdG9wEYwRNYUs+rMW2HPi3zB4FarnvuW06IaZ2+mS9TCA9cb0CvFswaId3ffzHBUSTL8tLWfJk8gbsp0tdR+MH+2I2+H/43OP/LyCIyYg+XJFaTgB38gb/WA/j6GiJGE7SKDBMNgBGKm21FHUCminnuXXtFhXIBM2MGUL7+r6tXD4JYbUUHPJfBN1RoU7D23176fF8Cr8LX+FyX3mritEZqeCY5+lMb9jrFn6u/fuK3VLdxvPcKLxnTyNvA0gVSBd3iUy0Yn6hftJSSpaMF9+ug1M+8+Za5TMnG4EIYz0z/DlAvULoY5TuKjKcBZuhScRjFk0OZoNKV0NAHjTsdTgS/ydn+kYF0rMzuBdWhh9sDbsxZYM8tgRUrrl8ZcjAoXVhFPfOvxZOYm1OgLfKz8QbuJ+2bq8aDV7YgdgAACjLIWBZ8ESPUttP5N3IQcSthPGI3bpLJUzC8p9Z3SgdYEms9pvas/GASUwUpGZTiJc5lPsapuMmlvOA8KbgkVxJmA1rqOwBNemfixU9LjYvQhbGUTYmS/2C1U9wEs2OXqY6uCJYbHFy5gmbKLm87o+r8dq+2gMXiJSVUyO8axVpqdEhS9VQUA8uc2RiYkwllWl2KvkjLRbalvGuhKfXHu81HA2cWdANgxDJOAoDmi7FAcuJgJnr0zI2ucvQcYXLD2+qlO5Lt4LPRxx3/RHm8quqFoNcMq6Z57IWI9vJDtqbkrpIQbQcB7TAioOwYFHUHMVnGQLXaRvhtnoEjcChSAonvBrr3TQOAGvUqAAA",
       "url": "lectortmounoriginal.js",
-      "sha256": "28cc8e50b414892bd977d69c7947523acabf36028ad810eb3744847b82270f2a"
+      "sha256": "6e9daf1c29f5a3da29ac9b0dd1771443a70c77d736b63c67aa92971973387a02"
     },
     {
       "id": "co.leercapitulo",
@@ -1543,14 +1543,14 @@
     {
       "id": "org.luacomic",
       "name": "Lua Scans",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manhwa from luacomic.org",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "luascans.js",
-      "sha256": "4ec257cf6381f0dfeae50cdc542a504280da2921df85fa0b6ba4a7e688a74b7b",
+      "sha256": "6314f6373bf9d5df18bf134c0a877f64825227fca41af7c62f57917e6d0f2f6d",
       "theme": "heancms",
       "config": {
         "id": "org.luacomic",
@@ -1559,13 +1559,13 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
       "id": "net.lunatoons",
       "name": "Luna Toons",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Adult manhwa from lunatoons.net",
       "languages": [
         "en"
@@ -1573,7 +1573,7 @@
       "adult": true,
       "icon": "data:image/webp;base64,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",
       "url": "lunatoons.js",
-      "sha256": "9bf36afeba93c2ba62b31f6faf8609bc143d306d14f16c6a691572b940e0080e",
+      "sha256": "15f3e65f5284eae9225a64b005e0bbb7ff5bb6f93c352d8aa937c423238b098b",
       "theme": "keyoappv2",
       "config": {
         "id": "net.lunatoons",
@@ -1584,7 +1584,7 @@
         ],
         "adult": true,
         "about": "Adult manhwa",
-        "version": "1.1.0"
+        "version": "1.2.0"
       }
     },
     {
@@ -1613,14 +1613,14 @@
     {
       "id": "org.magustoon",
       "name": "Magus Manga",
-      "version": "1.2.1",
+      "version": "1.3.1",
       "description": "Manhwa and manhua from magustoon.org",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "magusmanga.js",
-      "sha256": "19caddd2a8e2326432ca4d1901fa77724b43ec80c3fdd48bcf891b9aa665d600",
+      "sha256": "c5342f305f82d74c86c5b317f5a681dfd39499a9058672c298596d9f893a7b9a",
       "theme": "ezmanhwa",
       "config": {
         "id": "org.magustoon",
@@ -1631,13 +1631,13 @@
           "en"
         ],
         "rev": 1,
-        "version": "1.2.1"
+        "version": "1.3.1"
       }
     },
     {
       "id": "me.manga18",
       "name": "Manga18Me",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Adult manhwa from manga18.me",
       "languages": [
         "en"
@@ -1645,7 +1645,7 @@
       "adult": true,
       "icon": "data:image/webp;base64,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",
       "url": "manga18me.js",
-      "sha256": "774ae2942ed596ce37aff717dfe9368d19aaeb9be06ee15e4567b86a89a380f8",
+      "sha256": "2dd4b93b6c7bf8a079840f08123c1753c0ce669252d8bd4bbda0f2d364a45e33",
       "theme": "yiimadara",
       "config": {
         "id": "me.manga18",
@@ -1656,7 +1656,7 @@
         ],
         "adult": true,
         "about": "Adult manhwa",
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -1687,14 +1687,14 @@
     {
       "id": "com.mangabats",
       "name": "Mangabat",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manga, manhwa and manhua from mangabats.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRmgCAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSB8AAAABF/D5/4iIwEwAMjRbCZppzL03ov8TYNVgst1fMK0aAFZQOCAiAgAAUAoAnQEqIAAgAD5RIo5FI6IhFAVUOAUEtgBOmXZ660GcBMgHoAeWB7Ffk5O/y1LkyX6QPcf9G+wP+ru+ALW5a8ZYfEdEOHdXUblJdiEnn+s+uMH0HsTLXHg9oAD+/yljf9af/LsDkFq5hskqyrIIEakSDcZjr8PNf8DkWR3jMQ5kFUkNQxbSlsb/V+LrHrA/I5l11sfjxbB/RfqYK7OHb6zECikH7qPCHeWvP5LR5CkgAIP8/zXW/3pzdG/8L9/89/tue6zwiqc16/x34P5A/z/x/Yuuz71WMXfCQO2EovGswNjr5PvvgiBuS/qlPgVF7ch50WiWJ0jmR0SflPN8+aTzEb/AEhncvzKybrcQKcXpUo5yLGK9WC+klinBakFknbNsUK5b2SMKyXE96V2wnkiyH+c8x78cLO9Mp85pP/gfhOV1xTJAv2/fvov9VwCBBHrG7Dblo9uDZNBige/ljIanRwlzwH59f/3inm82yeu98bNW2rQE7GSGePtEZhGQia2+R0/N/53H4C+BGQpXn3702UwT6L1d6csdUxKfKpzw9//wPP+Af2f68B04p+XBL9flO2v+fHn1XIBBmXs5QAQyr+tjuAwppsNBj6fhhfRwcMyzcAF5C9P0b9j6BWulOAG3PWvt0ZRx2ukTkteA3haW3L+bXcrrL/BmypZ8oKAMl9oL/FjmdlZ7doQjmq9K1/9nkm7+WQ+YO+k/bWjCiAAA",
       "url": "mangabat.js",
-      "sha256": "e0b55acd90cf6adb4a59443366607b2760ee7f43e70298b4a46682a46d53ae62",
+      "sha256": "d31b225d58597520fce07f9ba9e85a0a4f3fc7dfb74b073026c1e675a49e1e24",
       "theme": "mangabox",
       "config": {
         "id": "com.mangabats",
@@ -1706,7 +1706,7 @@
         "moreHosts": [
           "2xstorage.com"
         ],
-        "version": "1.1.0"
+        "version": "1.2.0"
       }
     },
     {
@@ -1737,14 +1737,14 @@
     {
       "id": "com.mangadass",
       "name": "Manga Dass",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manhwa and manga from mangadass.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "mangadass.js",
-      "sha256": "e5861818ad0b06d78cca6825ba58b13f48dfc9027f2c208b9b5343c941c8a1ef",
+      "sha256": "b308b50004e6c220293f9d57aa5dcfa0556bedcba010a8df439a8a86440ab20b",
       "theme": "yiimadara",
       "config": {
         "id": "com.mangadass",
@@ -1753,20 +1753,20 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
       "id": "org.demonicscans",
       "name": "Manga Demon",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Manga, manhwa and manhua in English from demonicscans.org",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "mangademon.js",
-      "sha256": "fa66d2f05931fe83fedbd042643a0020a68c249d683dd6c75668b29b9a531700"
+      "sha256": "3f0493fe7927074355bae51a832e2df6744459b3562c5c0785d2dfc166d40be5"
     },
     {
       "id": "org.mangadex",
@@ -1821,14 +1821,14 @@
     {
       "id": "com.mangadna",
       "name": "MangaDNA",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manhwa and manga from mangadna.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "mangadna.js",
-      "sha256": "fa1d5885c0db8a579ac9763cb5784ff10d6952de412b95242f4fb98366ba3569",
+      "sha256": "6136f6f50cf17d60c44ac5224cec42804d6ef488858b727ba6ff8d70b85d066a",
       "theme": "yiimadara",
       "config": {
         "id": "com.mangadna",
@@ -1838,7 +1838,7 @@
           "en"
         ],
         "pageSegment": true,
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -1948,25 +1948,25 @@
     {
       "id": "net.fanfox",
       "name": "MangaFox",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Manga in English from fanfox.net",
       "languages": [
         "en"
       ],
       "url": "mangafox.js",
-      "sha256": "c97abfbe1cfc47cf8d3177cd14c1c370767596984203ab1bb57144f860ba8b0b"
+      "sha256": "ecb1bcebfc937d319ae46ac60b435b174334d2562f28618f1bfa3bc1dab6f62e"
     },
     {
       "id": "fun.mangafox",
       "name": "MangaFox.fun",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from mangafox.fun",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRsAGAABXRUJQVlA4ILQGAACQHwCdASpgAGAAPlEejkSjoaEUem7oOAUEtgBhPwCt3yr+zflV+EvzSWN+z/hLly0G9iH8P7RvoL6APuq9wD9SvwA7A/mA/Yf9iPeb9LfoAf0X/M9Y5+2/sG/tJ6YX7Y/CF+zX7T/Af+x//q1mXyJ/Xe1L/GdEB6XlKEdf6fhBlT11XGTpFJnXj0+svRu6wbYXCbHOYVz6xC3W7rj9whL4HQYRLgnSzB9qdLhTzm6IK1QRW1Nzjie+//CZ3a0U8TKNTKvVFhayNTs1ng4MnvBbY5bQ5M+OE/tyy9dWiVJuW6uYpp/FHREMqL/WN0iKYS+iAbOISRQWoAn68/dRDlDhTOV7aoAA/v7deFvWiKS4xsq3RsBH60yzdG6u0RK35+HT6rIepxlXc6qZNNXTes/bVMn+Uwv7URBw32lulZXid4alqphBMhRtehNFHAuBegpUACu7xm/fscLQ8VS8JPcB/lqfXYH5jL6Irum+zINmjxP48tlG1ItO2Dc5Aj1tH5z6dVOb6LBFipOanCBkczm2dVA/2LyxoVZRmsi4yUVRRIOc/c4vNncgQT/Ux/Sitz53qPVCD78HT0vmAvHOX2X/V3lJNmiwWhtnNOYlk31hbbGYrZ56EQ+LkEYlw0vp9pSaTSOMHM4XzBCyZ31OaQT6mDihKndQPz1pArDq2paJKixm1fSLY7xqkcGionPY+Tfg9gPqOjeeuL7YEdjfV0D01IPRCoqvWLnYDvdn+ZkMb4f7Uf4TNJVtGKCCvdc+EGJpLDiDK78/p/tKn2N9F5UhhGM5gLZj7sbNEB+7SvOuCqQXAk4GGwKuEQNRZ7C149b10BvJpy+79Zvq+f6Q6PVyyVj+F+KObvsYEs6IH/Jm+qYsR29Py8c2pWP+XchnpHyZAgh2a9nhtbCNQ5PYd3wLLfmtBF7fR/bVyCURDN+v9Q8fHPKxIHkPvk4dDEn0Mz8RcT+V1/qtel7C1qWmLV8y187ef6B7/xNv+qkFGz3qgEB4179/QAKeeeKetCVn37dua75//9gxXr0ia1K+loSjACxlD9u2eszQvscC8aiK/v0Y/ys3SAbi3KQbjvgBD6ALa6v7IKGRKJXyrZiVJWJ2wCVO7zSvAtWIOzSxuruLqOHuO2uZPoEhBFZrx6tvKSK8Pne3E8C5f2rtMrDQIKXki8eLy1zFCJ5CTdhH1yTKp4j4HAgfZvZPOOm15tiOGPuLr1N3WH1ZanpZ4/M9QOmAdxdiwfNECAM7JInG6/2Lj7txDNO8/ETm+VrHOy7BYw7JAA92lBcXJtRjWpWhi/pBktzfriroZqHLz5N6a6cUtGMH/HLpj6IDpPpPlNh65k5pWLnIzfcKAdHO7QxSz8T7sXsHqjKpqUJtSM+mCWx9/ZS4ADsj4SisvChQf0dkuVxqN/XC2y/PFGDPtuOAX9B54gwn3t9z06KhP699hOC7PVxJaj/OHBhRkK3G9gfrmhaQN08rxo2+eH860OSVpliDIsoG4IDY0H23vb3EPhTyx/UMfkWsH6E/d98s9QrN7K69zXePhOM6e3bixN1H8VPIz50erM2uDpqQiIcV5ovWgktB5buZmqQBxaSZ5jXB1/weTTnVs2ytcVpqODQaODA6NfCj7QRs8ssm5ehS1ZhMQxgVvaAzPov57p1QQVp6ndcT4pas3Y9VCFECK1zm5eZFR1nZfqB+pVExfior0DimfKFW6ugrQcXZibGlv57QLcNJq13ncL/1DxdL+Ilk3gkm8yl/PCzBe1e7rE/lQ5p/pvSMW7eih0q8E3ocDrQgj39u2ioZwDEjPVUaa79IltOVNkZh3f98/7+WSLdN4KKGSUFVst95ikSzMEFTNYdES4uYlGeQAMUJCuuA9dR0n+ROM3kbhOrJfDzAAva1dBZgdlz5rKqo6xBK3muCZiHJvLqCgm65N5b274bolm+EkswXr0KY0OD+UxHtcEPXFjMhvQKbPCgQcKbQE4iWdinuwwXTQllPkq3ZzbRd1QQgDo56MKtZcvrLkMv4hK38QR2XBBQazhF4rF7Myp5mAWPdPPnhn0vpdY7E1OSbRb6dRN98dZmJ1oyWxmBFp33lkhgejo2c2s3cMkFz03iyP9F8/Oi/JgmCyYKikFB1lFL+ASJuWLVWjxuOz4Y/fBN1b25Hcv75Hw0zuANI6TeGQsqciMQCbqUeReGsfurbbd/8O7O7YdxAqf0+yR7XfaTrmaCs/rv9N4bctSOwUEHgGtzZfBJYhd0x5GckW5hao2qe21Oc9evbPOHWhMOQoRidesuSyl0SAAA=",
       "url": "mangafoxfun.js",
-      "sha256": "738cb6235fbe7da80cfea7d6dfbc65ddd6d8dc9c83d6badafbd2ef6a4acf484c",
+      "sha256": "43b814842325ac226161520b361e28f102edd0c736c03cfaaac76137c92bf111",
       "theme": "mangahub",
       "config": {
         "id": "fun.mangafox",
@@ -1976,32 +1976,32 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
       "id": "me.mangafreak",
       "name": "Mangafreak",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manga and manhwa in English from mangafreak.me",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRgIFAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSCMAAAABHyAkIPjfDLYjIgIPhBoYSiqppO9NAIvof3ouXJz7UCzsOQBWUDgguAQAAHAaAJ0BKmAAYAA+USCMRCOiIRY7bog4BQSxAGrz7z178gOYu4c77cL6TLs0/Ufcz7AHsY/Nf+S9wD9TOkB5gP2F9Wb/Afsd7gPQA/lX+K9C/2JP2Z9gD9hvTH/bf4TP2+/ar2m80Y/pvZ//h+hP8zn0P5PwSfDmUD9c8zdJf7w6CHQoDI+XeLtGKmLTVxTVbHXqePK5IgW9xDYs7lphnUjY3kioQX5m1+rcXZEKT389dQC4uv7gxw+CdSJjGmj+qCpETdNoEyjzfjwsjCFjWWNZl5XJVlw5qoaJhCAA8Xv/o//Mk//BsHgzlYe4A5xO+NLY+7nNwtWGAzCfv/4do6WZvU+JeAeCHHS3bdqrT/oO7Z0td7HP1n0y4fkN1scsp+i0TkDGsBetuFIEr99yu0YBYsnJeOtUqluIRIiFVfCy29hjVOy//+IarUDPe+HDdT3/xm/wiJCaAQfTgZ/EyJguyJyN9UManV/yq9cDrBrxsh2W917k/ZgcaqJRl2QIf/tO+0MWvwqj2WqnvYcL30T7bHg6GLg0IcOOZ914Uk2o9UNEyBQdPgs3D99ULFADalMgMoJdJL+3XOWxrG8n4iUVClfO+iysPSE/B/vn7KIs+dFdOqmjloIjelbu3AmH+faVgKD2fwHHYmQZZZApwh9L/ld/fT9iGGaffNW8TMdvLDvn+euZAKCpz8ad3x6FI3hl21wQYbLkJcsTlhGGTUpBYuu3rjIR/LLTrnYtdQX/ihKXRF9DnfyAZ8Gjl2h5uZORQskoheR6iB0slTXkWKFVXKN4oRBblMMbi9AbfwWPN3pFYam239TcYid2mbRYF4J/VV6LQmske3iNSMwPBlgK7uAQJvUAag1Rj6hWn0gGqNeMdsuveyygYnWDz1zCihP9zRK/XdHiM2Z4RtDlNgM39A0tM3g13OuR+6BxDNhturQjfUC96keXAM/mWfbRXoZi6/nIkVjiBT4Ebhkopd4cAQGFpox0MIDWtuvPYCqpWrYoynh+JyOuO8QrUxI0h5Jsqm72U0z54cZqeOHc0+UUwMKcK85J+2i354yy5he9+NVON2k/do5/Pw+iq9eqUPuWGovqJOuvhMB0efJnfA56hBDvvT5glEdtdC/eS1osZN9eODbskRQzBXcebXJji5i99KQ2EsXnBOf2MpcyZRxQY7Dhv32o9zoC6kns8RNGWXTiSLEyW1+ZiSbWw3wmD5oTISzdGe+BJl0Fn3CLa+iBGegKbYbkPL8wagobctpFOy3IJqTVZ0Sg5KG1Sdb69kpZMnvO4UYBJdePi+7tPn202nqgnwVmUrtE++UG+xHMZXgYhTq95qezY/4Jtwuk3GI0ImIcdim1GZPNmnx8nFvCss++w9/86qyvlSpZM+2kPyMal/Yq/1HfNrQMIEmhyfJuvTpMaPkcZR5bn/AzVWmSfbWGy1DLIkYaZMuZSNm1C9+sW11x0B6suWNAmrv91cjRpKoIGFw5GpSqQ6s79cDTeeCXTWjh3YWLLyZfZCVW9CBxP0ek8auqn4LSo0VTwLrIDhAYgTzrJHVpHBy38KmPTDj/+ePlhOv8+BW9bk7Jir6Xy9IV9p8UhI2h//pR/Mk//AAAAAAA",
       "url": "mangafreak.js",
-      "sha256": "7d92168017d02a3053887a87dcd2f9a2743eb801b847dcdd171995d09e59ef45"
+      "sha256": "f0cb3a9728b53a88e3026b742b0add84ff334e819b62b53299f3566b47fdc230"
     },
     {
       "id": "fun.mangakakalot",
       "name": "Mangakakalot.fun",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from mangakakalot.fun",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRoYFAABXRUJQVlA4IHoFAABwHQCdASpgAGAAPlEij0SjoiGUeZ5MOAUEtABoZQmu/ze+5+cNZ/71+FuiKNt2afvPPX6gPMA/TP/EdRDzDfsZ+2/vX+i//HeoB/bv9B1lHoAfsz6a37R/CN+3H7c+0N//84g/m/bV/h+VqlKEff67y07wdqvdsspcTGkamceQb6k9gzpcn/tKKI1pqNC1/kg6FG/p/Z76zG0oXFz6j+NG+rjqTaIiQ8tpwhrQLpfjhnM4iOKJ64krNHEHil1Z5aYDLI9jr/qMsG//M2GO+xyl26VUL3Id6jTr/V8o56Mv9PSlBmOXISvW+kJ0Lc5HHyld2f0AAP79wID+Bt+3Zpnih1eGrdI939Xikj3Xk2GWIXKXhyIHAHyntCHvB9Aknr7cPl71BLgypH3jIsJDFUS5Bci/ZjkRmQ9bY69n9Cu143pqb+N84Y/85NOCvV+6f+UXQHXEUuo5XtOIOAHgxsXmnA5KNZp/2Wk0Dg2bymdu72JPvzoBGZlIAuhi0ygZFZy40ETJYpIwhCrySSwtP/vyPdeCWN18AgW7TLebZIbe9yqz1w+kR1/vMhR0OCdqaM40JRBQhs/MWKjpmJT1GhM6BCtL0Hc8P8S+Sf3RiYoAWdeQJqscuZy11wFgAI6uniGtWtQRIMfuzWHHMYeh7+g0+9p3DQxvPUfPq8uzRnkFqAXFijAXI+6ghjvTAznZEzFZR9TXG21DrgNYCViULMFtqf53RDztx3IZ4rRjZ0bzXYQi/+mcIqmG6MxfC67xi4MWNHh0GbZqLC/zmb9D7xQ+J7vPkY6hXcrGfvR7XpNZnaRu2+oYFG7FesKgvXem9RCmJFMPLZjf4r+U+BvO1hs/eJWSr0MnlH/nqrQHJ61GwRBYYGv4AqalqnlzvPGk8K7ZOl9d5IVw0P9wFXN32wp5E/Fwd/Lf2MLzVl8wLpxqUn8uT0mgu/zcm6Dx79dbyM3svEo0xRh3mwdIMH4GmtwUVhFEsrNmNVVnwS1V9uzo9M+DH631KHu2zFfK9erTObFfqwyylxYwqQvLB2FYPJBIEotZJ4lNQgWPLjeaxxSs6Mx78dd053Z7xz2/m5pSdkHbzu+/mJupoFF7lH8tFCI+ehioZOxArYAFcpsjDh1A+/oDmXOV9vErsXtJjXjX/3rR/8ZdWLNO0y/cm0pTErZxqgaGxui9pcXgQRj9o/hLzblEt7p2TVPbLiEbr2DPDUqtVPYLnyOPTFVTA+ryU9/vkvYb36baORkrh97Yws9ICYXzViUWlKW/f5tHqqRWJDpt8EOmSTHaNXk38Pft1iPT88iK4XSA4sFc77D16xcfp4B0Z04GOcvWHDeB8iQw4N274lkuwcOUSw5PTrwNyuMSs7P4SR5wc4U1J/lPaGkY5NC+EKWgsT3B1D83rhW9KlBoJS23gLvjy7bRsa+/Ip6HHRFmXCmPRiTRnJNfNs7OD8QEejb7ypV+wAPxAvUXvnOwQAS6XniU3hgIeajZd7vzK7GQiaFehczTgE/5FTVHDx1jWqFwZ9YGLyQmqGUWWGibDDDFuDKcOJCdz+EBT3e4mgNwaR6Mg0bOKKviAVrkcZ1pHwsPynyLWPVG6TeH+7JuFSBtfz87R8DaoDudopMUXJY+6odPfbivtPkNXukbPf+eOMvAm4LduHHimNaa/BP9Z+k7PfnOoYAlGzsxKnOZKq4Jr5nQ+dObI9MOBFnqHUYrhFj3a1OPzlPeb4Cf+tszvHRnmYWUjtE62G9jucgKJ9AmCEyo/N+4Nf9A5jPgMVekA0HuL2PbSdgede7scA4VxE5mqAV//c3xkUtJ+Ifmpge5YaRQdXV8MMMAULOesSyiYigOa7VQMVQlQ91UWRh5ArMtEKAWQAAA",
       "url": "mangakakalotfun.js",
-      "sha256": "a9ca2881558c710772cba598742badd71dc063f6f72f58e275dc58c0b64b6f4d",
+      "sha256": "bab45f6ff20f6b4fdd911e0b5e800300ef8826da89426700a3b1cec2e08b09a1",
       "theme": "mangahub",
       "config": {
         "id": "fun.mangakakalot",
@@ -2011,20 +2011,20 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
       "id": "com.mangakatana",
       "name": "MangaKatana",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua in English from mangakatana.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRv4BAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSDwAAAABYFNr25L3FzwFQehGAgp4BGqw08E3d+ZfJqaImIBP+7eo0yvEhBZYI6ICgFpECSC4REw+4vUTOkbf7x1WUDggnAEAAPAHAJ0BKiAAIAA+TRyMRCKhoRv6rAAoBMS2AE6Zcbgb0D8cqmi7Z7gDeAN4mJUb40PoNWPIqPyrdpe01kVgA2C0U9z/O3xOgAD8xmaJjhUNxXtg/vkuZ2tQX+a8/+BZ9Nizv5IFbmsf/Ir4f+DHsBr/frO+Z//qmcq5akyC3R+rVchtYX830R5bf/4Ut3YCtA/msh/F/rkFgM8U//10U6cE5t/PmiX4gJHvf/JN5lrPxN71gLhPrn+3SmVm9IbILDhwEhqbaSCX4TxLiroD0junk2OYEfNar1D9acDAm895EGTdaqkf7TZot6/zs6Qm3Lyw7I3G/HZA4Q3YP1c4ZtJhnPYf7xeCitG+8hsxK9XqD+i/0cVdQ6wQ3uP/7/l88xt5PPWMd/5vPZerBzk4bnG19b9U9Hwia9BT8UN4fEOIsPZpNkrL/AzZtPki48Ziu+zqcE9GWExXlynf4tTnz/8Bu4IBwoyWrXSlEudOYHtOhP9OR2jWzlCMLcWdUUKU00Q8BxrW4kKSq3cLYBiSP9dXS97L7mpSiQAAAAA=",
       "url": "mangakatana.js",
-      "sha256": "5125cf4beb0b9b9f3b20d1d4c2b59189c023d71e170f6180f4ef5abf169eb49e"
+      "sha256": "358351f9cb7f41e67e65943ebd63ca49ddefac8ebaa18688d2e5dd08af9cef25"
     },
     {
       "id": "org.mangamaniacs",
@@ -2053,14 +2053,14 @@
     {
       "id": "me.manganel",
       "name": "MangaNel",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from manganel.me",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRpYFAABXRUJQVlA4IIoFAACQHACdASpgAGAAPk0gi0QioiEaqwRUKATEtQBpbcm9V/KD2J6m/bPwjxAR2ur/9Z9mfaU8wTnM+YvoT/rx+ontHern6r/9Q/2fsJ/sv6bnsxV3Z9w5XBI59aP0/9a89+8GUD9o80frT/kfQy8VzwPqAn559ELS2+6J87Ad03/wr07YISL5Q/aF3I/KldJSln4dBEBWp/Wa3rZf6Q+2MkOpHsXn5Eg+8RV6Pg69ZJIUNHtPZA5v3VlmVLg+3n8A+Dw0oTCHL79vP4QMekMLSs1P7BMMTTA2/oC9PI4okUF833wAhGR15J8sPkqppgAA/v6lNgDLQfI2NnAJkqgeNQWk4JgfSjuDgxbpr9WKIIyaEJKFhxe8ogkcHeX1FngVKZliIh9BPi/cX+X0i7e1pGt1FMRZ42girh17FGNnzsLohHdfXH2UEK8ZGTsh+HHEu4roTiZZQixv/wtnKR/3HStv33ICVy2xgPUxqcoIM/P6uHeTd9HcoA80BpfXiIHBlzTe1qnNjd74xhj62ZBxUtaZk0cLAer6VHadgzO0JmrVZOxohVTgiiCJp9/UXRwOZpU3nA2uY0y3g/7cRFzygAX8LdOePNlXK5WhTZX44Rew/0BN93PjYhpru3tfQph06oMoJMJ/E6hJX0LatGmGBJh+ChlAfBvwIawFqptAaWNvNKOjMrG/I2sroNaUl/vhpr9+5v13/J4Kxsf7wKcPjYelCnjHNIrK+KVuHbOeXihGUghaAUFpuMnscX+mNSHUV5qkZrQ9qAWVfGnz1Aw9oL59vPpdS5KzwvIKmgwTDte+SGwr2Mbq92qczBx9Kiho0XtBA1lxCYNh8PMPee4pgNfvh0Aw3Pg9wnuRC6o5mwKgznZxlfZYyl4WbTlDpEP2xF/zeApbqk3MXr9q2VI06JkJBg/7vJMmYZmXd5LHuvpgtM184Vr+ZMEjfxHcWFh5Z1tyBLN5L2Rmnjxkctq5+QmBE+B9g2bYGWVjnqevEcOkHuJ28qFJG3g4hWzipXBGVacX00JuauSRduH6nKtGyHBQpfzxVC9Om+qB8kblIWzEPZiImuIwZeA7KNUIPWCFO9g7OPYSTyW7mYA+4RbZhdyKd5p+iNaoxZ/2VuY22+8FHE9xdSGHPU94G0qpqHxNKxXSHHXMrKB0SfvTsNGMzu9Wj5Atm9j3RavLMW/fpbkLYGYIqv1ZHgPz+Aj/OgU1Tehnh0H/h5krbSno2nu1n9vtHa/7uZpfZVr3ZlHuRPpPxDhCa3HnMehXFqMt0hmVBC3sJvhROK2iCZDTfSs0DneikPrnSmhIE/yW2g37n88ufB5fnWQQBkLbMkN+TFpjhjPL+8CF8Yi+MeiQzyhL1jE4bGX52g4Q+0rf7XTnt7CB6xLUd12T1ErY6SgtOD2wiJIHd6b4ajWLNgMIUYljONmxIZOR/4WFOeHc2mLVX3cfVJpWujHr10oGo/jdNEa+ua6MdtCWU/QHl/zgCFczJB8iT3tGSk9LgUritm5QR6dYSso5B3wtUs7Oi18tmLxoDIyxyiM7f6kF7fgMiPi5kKTuuGzNbqHYlG8k9dKJHoVHRDW51g1CkzVlp/HT1SllvIAqX61LjszqpRZVPOY7VV3VRkmRtNm98Rq4fA2FI/b6rFDEHln8OnoJjf2CZEldrr0Hkfm4DrGcSJb85JsVl2XO7twXkZg01cO2b7p9aK3kpqde1+pm/a7wcZFMWHnZKgQ9pM59jXvi9ZbVSOC6ljxwc71hsi+ve+R4jpIMAg0Z7IsEpKmemj3AbzHHYMzjm6x0ZncSzcmY63zAPoim4nmlxiOlDHLn7XrbXF38rrX9NHrPhm9JPIaGuBwHeArLyga2FRD/XCqG8UYnX/V+VYOoJlQSgAAAAAAAAA==",
       "url": "manganel.js",
-      "sha256": "c28a16ea21202a635433474e3ac92b8b3dd9e77035e35e20a109528400b2faff",
+      "sha256": "4c00b268dfcc9f7b1ab252da1fb708aa2ac6e261c28a83cf5f4682d006cbef2f",
       "theme": "mangahub",
       "config": {
         "id": "me.manganel",
@@ -2070,20 +2070,20 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
       "id": "fun.mangaonline",
       "name": "MangaOnline.fun",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from mangaonline.fun",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRroDAABXRUJQVlA4IK4DAABwFgCdASpgAGAAPkkejEQioaGaPeWIKASEsgBl7wXuryf/EcqHuvIXesc3eQX9FvcPtnPMf+0/rcejf/TelB1MX6zcEOv25s8ubS30fu3DvROWf24aBdnKu1QnRQrZW0GJ6p/80ndwv8YfF2yTIG+WNSDJ6F4FjXOY2A0pMEwQXQpHX1lURgv2TdxW4kPH12nULyqHFvF61p76UD2i5prtS/nw+9hW6xsIvguLy+fA4+sWrh1Km4hmUxuYYAD+/lXS32BbjKlf9n2EbcDdDEhn0UnAW1AVAB/7H/kcM+BRGK8GNBOOr2Esqm65GcIjVpGTXUbB0V0+JudXPhcB0weDf0G8okeGWzzZaEKodjRTbPYU7sdvjA0KvG6qG4Zfc0FY8f1hCYgNqq+kUYV3vyKDW7eD2S5hBm1HrsR7jbglYSyADgpquEm/Gx9CKVqzZ1BQkbdRvN5SDDrOjugTILNPY3ePF/B1HxU2ggeUL1w+dOFfNXmp66RBhHDYiHN9D1QSTFELqwk+1eFJpcalcY2wBaG91Zmd9VuSGf4eruxHC49W3xU0GJNu2Tt4lvSye8CzW//23vu1mcnzoereE3JDjB57W+74/46R16rRtdAQi5DFnYyXN7n9EQjdpVWyD91UwoFwid5qg8GObZwMXHQLh/nP12QFffZ9xM8CbqSDHDDYdIVBw6q/WZJ8UPcpB/kC1jroWfqhl+5/rQGW4xHrMjjrxv9GSNog7tWiza/77NUOlAfZux9MnRxyQ1VyPmlFOxQ/MijtZyHa/eQer1ufdAim1ncBDs9FZPS6wAin7//ZbavjiU/3G8DfJsuTaozvlSHYDx2bYv7BAyA0xvpNaG/Tz7S++nGyvIykWW8a0t4VMMQBFkpVl5u/g3IpvVMy2m+XwkCosvSTbJaP493rWxhdS37g7UG6E8wCSC88FYhkgC8gIqy/TdHJfz4wTfgHR9FJwdKAU0teUBq1d231FnWQBgqVgszSIwCniGTaAJVca4rxOMWTniheFmsJ/uIXKpcymUjZc19FoFPdY75Zok3LUCu6JsDmE5PG+nPRb0MloNOQwEWB+BTBLiydaI3TrCi/ykEymP0OcNQIK5pe1kPtwiyWLSQ6Zi5RkMgpjMMpsAxV1uLvcdk6zOxFEWjZa5TCiFIDRjxZV20b73zyjwxn6BZbUsh1tOv2x+pA6Ou3lwUHFIBhjRYbe/AHQpz3uEUTQWZViWKNH35PHPpo/qKK4PGUR46xyuAAAAA=",
       "url": "mangaonlinefun.js",
-      "sha256": "bfb6485e78a1243cf9e88f2f9e13cc3dfebbab9dbc8c639e23ccb7053ff7bc24",
+      "sha256": "e85a78f97a22d5225d9cb0b8aaaa04951d51237c214781fe25696b4507b72794",
       "theme": "mangahub",
       "config": {
         "id": "fun.mangaonline",
@@ -2093,7 +2093,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -2122,14 +2122,14 @@
     {
       "id": "onl.mangapanda",
       "name": "MangaPanda.onl",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from mangapanda.onl",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "mangapandaonl.js",
-      "sha256": "fefa45d7b8d07ad9b4d808da81f02838d6f0b7b04b172562981e61b77dc029ee",
+      "sha256": "370c51e191b14847a0cd98fcdc53559b3c9f951468425c09cf5ba5298e826228",
       "theme": "mangahub",
       "config": {
         "id": "onl.mangapanda",
@@ -2139,7 +2139,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -2171,14 +2171,14 @@
     {
       "id": "site.mangareader",
       "name": "MangaReader.site",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from mangareader.site",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "mangareadersite.js",
-      "sha256": "8e362404a511d4c5b879906a7f427c79c929d8221d85f7e75c9a1f5fd9a3140f",
+      "sha256": "d3077c1231b7b715dae35c71eacfae8d956adb2f78987c5da3a0ad04a60217d3",
       "theme": "mangahub",
       "config": {
         "id": "site.mangareader",
@@ -2188,7 +2188,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -2238,14 +2238,14 @@
     {
       "id": "fun.mangatoday",
       "name": "MangaToday",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from mangatoday.fun",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRroDAABXRUJQVlA4IK4DAABwFgCdASpgAGAAPkkejEQioaGaPeWIKASEsgBl7wXuryf/EcqHuvIXesc3eQX9FvcPtnPMf+0/rcejf/TelB1MX6zcEOv25s8ubS30fu3DvROWf24aBdnKu1QnRQrZW0GJ6p/80ndwv8YfF2yTIG+WNSDJ6F4FjXOY2A0pMEwQXQpHX1lURgv2TdxW4kPH12nULyqHFvF61p76UD2i5prtS/nw+9hW6xsIvguLy+fA4+sWrh1Km4hmUxuYYAD+/lXS32BbjKlf9n2EbcDdDEhn0UnAW1AVAB/7H/kcM+BRGK8GNBOOr2Esqm65GcIjVpGTXUbB0V0+JudXPhcB0weDf0G8okeGWzzZaEKodjRTbPYU7sdvjA0KvG6qG4Zfc0FY8f1hCYgNqq+kUYV3vyKDW7eD2S5hBm1HrsR7jbglYSyADgpquEm/Gx9CKVqzZ1BQkbdRvN5SDDrOjugTILNPY3ePF/B1HxU2ggeUL1w+dOFfNXmp66RBhHDYiHN9D1QSTFELqwk+1eFJpcalcY2wBaG91Zmd9VuSGf4eruxHC49W3xU0GJNu2Tt4lvSye8CzW//23vu1mcnzoereE3JDjB57W+74/46R16rRtdAQi5DFnYyXN7n9EQjdpVWyD91UwoFwid5qg8GObZwMXHQLh/nP12QFffZ9xM8CbqSDHDDYdIVBw6q/WZJ8UPcpB/kC1jroWfqhl+5/rQGW4xHrMjjrxv9GSNog7tWiza/77NUOlAfZux9MnRxyQ1VyPmlFOxQ/MijtZyHa/eQer1ufdAim1ncBDs9FZPS6wAin7//ZbavjiU/3G8DfJsuTaozvlSHYDx2bYv7BAyA0xvpNaG/Tz7S++nGyvIykWW8a0t4VMMQBFkpVl5u/g3IpvVMy2m+XwkCosvSTbJaP493rWxhdS37g7UG6E8wCSC88FYhkgC8gIqy/TdHJfz4wTfgHR9FJwdKAU0teUBq1d231FnWQBgqVgszSIwCniGTaAJVca4rxOMWTniheFmsJ/uIXKpcymUjZc19FoFPdY75Zok3LUCu6JsDmE5PG+nPRb0MloNOQwEWB+BTBLiydaI3TrCi/ykEymP0OcNQIK5pe1kPtwiyWLSQ6Zi5RkMgpjMMpsAxV1uLvcdk6zOxFEWjZa5TCiFIDRjxZV20b73zyjwxn6BZbUsh1tOv2x+pA6Ou3lwUHFIBhjRYbe/AHQpz3uEUTQWZViWKNH35PHPpo/qKK4PGUR46xyuAAAAA=",
       "url": "mangatoday.js",
-      "sha256": "d1e19419f9d9714513b5e0bff6db1946cb27ee62ff378541874487b00b0b11c3",
+      "sha256": "8cf8026a271501590516640f9bcf19306ab5cdb77e11d94f071dc45f997afef4",
       "theme": "mangahub",
       "config": {
         "id": "fun.mangatoday",
@@ -2255,7 +2255,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -2317,7 +2317,7 @@
     {
       "id": "cc.manhwa18",
       "name": "Manhwa18.cc",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Adult manhwa from manhwa18.cc",
       "languages": [
         "en"
@@ -2325,7 +2325,7 @@
       "adult": true,
       "icon": "data:image/webp;base64,UklGRnwJAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSPEFAAABoAUAkGE5qof17tsNXrSMbdu2bdvJ2ffOtm1fbNt2sradfaiPN1NVPe/4FxETAP8vRjSp6XOWunWChKwRDSa8uC3hKZ+rvvXyjw8PjAplmMJaT315f0oxIm4J97UOuYju/Bu/PDqinp9WWLvZ7x2Mv4/aSS18bZEHtYuub3t8eGN/gG6pbqS6p/qY5Vsku7fXAGh0G+nvmnwr6gINv/YHCP2NcaKKbw3Ko1WsBAB42E1L7+5bDyE9q71Xv3waLvWpsD8YJ6t61bjE+DrIl+onMF738wr8nHEzxpcmltAqpoHmIg+tcKgC++CRI0aM7GJV8DrS77XQ6pJKQ4eCxblFRUXFF+rJ2fcx9gRp2Y4xtoaLRWxHb+dyuXZZjKdA2/QWI6m5WN8CDdxRWWyem1Y2VAcmuGiuSVLmN1C7oJ+U5UukX62n1zSehu+ahOpd18F3zEKRFxk/BeuFb2EcryS02Kl3vYHQgFyaayMQHYy0rjLh21DfuURoI9LzelKGFtI8y2T65hFwZ4RI6B+M83ZKzE0afhEkYXoTqXn9RerEM94PoAR/y7gWKVH3MgnfsUpMLKa55gB5BaNgkMRsJ+1GQ4k3kJ7YltYrk4ZPCQRvRrp7iYB9H+NgGK3qScbWcF6vTAbusvHaZzFeNdFMHzHim7EsLyA3qw9vvofmHA3MWW6acxIr9goLX7RwzF8h/W5jTus0Gr5l4iwo512L49Q8x/gjlFNlF+N4JYbtT+TfX8QZmEvzPAbsVxipXRidcwRwk43xINLzB/LGFtNwCcOBknk9aaG/Mi7V4tW5x/gqiBR9XgRfN5Hq3WV8EcgL+YVxNYo0rUzmUhxpbDHNswwEH2AUDKaE/IyyFfNJryA9ravEgFwaPkXpnCmEW2yEKrsZxytJRF5kbLIRHCid3YPQOoPxrknC8iUjoalezDkxfN2sN89Dc00C0UUemnuS3jSn3NV6OpbPkJ7UXKZ9Ng3fMmkF/Ijyrjk6Nc8xtobLVD/IOBKu1T5ZAW4N1uqbzXCA8BuM1M4apkdRZXo3rfVILxwqNaOU5lqoUeuUEnSYvUJ+ZtyJlWqUTMNPA70mlTKu5DIuRHvVjmd8Hyxl28a4WhMAgr9Devnyrxhlc7wmlDBWgPijjIIBANA+lXExelwpDX8LA4CXkZ7ZS25wPs3zBAA8jsxXoNpxRmYXgKp7GKdryMVepuGmMKhxkpHTHeAxBr5ggjYZjI/NctafGHcbw+gixp82gLZpjAsxMNtNc88ChSs9tIpxfp8jvXwBAAR+zSibAZ8hPa21ii65NHylZTLjSiwAwKQSGv7S4Bxjr11F5HHGkRdcDIfZq/opRtrjmYxXQaXlI0ZRDtLTOoO36SFGRYqbVjRWCcwpo7F/DdSA1vE0dnwdNU1TVTing7b1cyV/hKqJ2KviXIwOjCpVsRHUmp9R4QD9GocU5A5QBGNL5DI7E+BBt9zFSFX1rsv9HEJpkSj3nUWV3yaxsmlADfxEzLMIlD8odj6aBKMKpbLaq+tZLOUAuv2I1OEa6qJPC6W2Z8AGj9BbJnV+Xwp9F8xpkSBTOgMMuPS+SOkk4Pp9LJPcyAjtMkVO1WLB4AKR7TYjVDkk8qiJV+WAyJMmI1hflUhuD4Ir3QKFw8GQU8oFfgiQaHxL4HKsMZre5pVPAEnLJwK/Wo0RsJ13MlIEBhXzVoNBn2R5ngLZqntYBd2MMrCMk9JOCNa7OCcijVL3CufzQKlG9zifWIzi/y2jaDRI+7/LKF8Aht3goh2zi8HAHFpaC+N0zaU9CPK2XbS9EcapcoqU2FIBLHGTnrcYx/9t0leBKhreoJSMAwPPchKKx4JK6zuUmw2N1DqBcNSuBPrnETb5GylsH+FBUBuxk/AoGPp5vYRWimCJU6e0j7FGVeh8YVXV4LrO2RhjNbypVTIUVJvf0fnSz1jBP2vtsyuDvnkaFSvB4A+7vVwbQL1tk0ZWe6P1zXY5na47TQwAi0qcTqf7cBWjBXXs1q1b91ZWI0R07tatW/dGFqP9hw4AVlA4IGQDAACwEwCdASpgAGAAPkEYikQioaEbH17kKAQEtgBcbfuA29r/Ij8ZurO317uftz/jsyj44/v35J/1H3jeqjxIv1I6wHmJ/bj+5dZ/0AP0y64n9gPYX/k38l9KT9j/gp/ZX9jPZ6/+3WAdVf0A/gHv+9/hjZN4mdQGh1aw5fFbNQ7p5hC2ZNFxYqsBJ+b/TDolBbWtoQVO74s2+BamFE10EgJqFY9EEvAAAP7zaYoipx2pZCXQ//z2bH4wrtocDBrbJ3/KqG+hy/qAYfTpJK0fJY+0A3OH41dmjl+PEpDLUk1y+lFh1crBbvdXf786IKbn/X5hEy5Cmt9Ln3Zu6yN2Xm2vmXoaavfskzboSeOGHq187dElazf7cONUp2RSMoDs4NZ1AdN4xgDP0GeIaL2uiLfQtzsCvEPLl+fGLaIAez/PYGefi211QQWsyBy/LafICSdnwJ8oJGXT3D4GobmoUyEByaOGUc2L8JV62zUsvsKFUBtoKOH8bGfXTQ4pQPrZDeVu/YKH1uZCPJPFwXlJkp6mZaGQdnFntULQO7mWU4x+5TCMMxe6HRsPSgHPGB/Jaw3VbCewFwydr+nmsfiuuE8POv06zSjr+vMEW2mCRHITWDNvOyTBHEf7m0Vylu5SmMzSxYgMJGDv4oBQlOfOLPv5L0sLUHVN2CnnC7rQrDRpwNbsMQqXAY+ZxG2dtDZKMDrMlQ2g3uJ0pr7piF7L0WhXMwKtShsYXFeJBAT3nvF6rSowiJV//5sOJJsZemIaaBU3SutMsxEc5tOeACV7sL+SzSns14hWdaA1WlmO59M796B8sk6t2zMbOSP9aNZeFshRlzjrfPuu1phaJaDAIjHm18TxIwUicdu4EPAxsQb5ym9QjDj78fw/s2oeB4Ml3kCCzsn43nSixIVGm//XJXaIXuY4btQZ6iIb/XH4EeP7XFVVKEIrhdvfy76T0dVDpWaAjPnxL6Ka7r9Jqq6vYTtdlyHSJ+KABkiXWW616XxYFseurQ38MX///F/SSEcp41VB4CRvyPhTipu015P/SItr6F/u36tRyPWa8ot/+s/x1bpyHU/dycdWoanHokfZjZ+eR8kc07KGf6rxi913NOcwdE3ah2W24KTscv5UmfcabKX8928b8e2i7/MVwmfEwywEifAA",
       "url": "manhwa18cc.js",
-      "sha256": "77da4ea2d2b03535a11a8e03e047f0c6384120b877af8a3448640e329369b56b",
+      "sha256": "0703c12094f89d3e53d6e3255dd51c94d2c3f10412b44f8b5479453e26a9a7ce",
       "theme": "yiimadara",
       "config": {
         "id": "cc.manhwa18",
@@ -2338,7 +2338,7 @@
         "about": "Adult manhwa",
         "path": "webtoon",
         "directory": "webtoons",
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -2403,7 +2403,7 @@
     {
       "id": "net.manhwaus",
       "name": "ManhwaUS",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Adult manhwa from manhwaus.net",
       "languages": [
         "en"
@@ -2411,7 +2411,7 @@
       "adult": true,
       "icon": "data:image/webp;base64,UklGRpQEAABXRUJQVlA4IIgEAABQGQCdASpgAGAAPk0gjUQioiEZWwyIKATEtABo3Nve7/b/x29mivf1z7+/jp8Se6i4B8Ufin6f/g/tV7QHmAfqh+pHWA8wHm1/6r+3ezf0AP0j62b0Cf2N9MP9gPhS/Z39pfbWinlSG/jKTYI6RdpE9tokg2+Nif/F5857/Zo5dTxls+aFExAkWTPMo8grIczKB8iSSSIpMwnkKdotFHfPW/2zxsMJxa81On4o44GKbY6loIg57dNXrGyA44YMNU5jmsd/7sZ/jSMjg4XRo8r5ZYXcAP7+R4BPhQGPwDR/MTp44VuK6RAfFFFtt8EG1o8VeV8j4TtSj+HFbeaW3r5v/Eu6/N1tpG+5cnffGOJo4OZAhfAyh+nuTdSQYEYDWgAHebHkR8dr1Wpr3IzG09B+htan0fMPAlTb4cJ2jitXcBulvt32FeJPji20sxGbvE/V09dlR0qwPnDM5UVt5jofdZxFXIDwthZ/j4SfgueYO0kw7Db/4lP58PF95k57BjvvarjynC+8/9/u+f9IDySNaMyathWLoJMoSOk/8PulrBrA4L/Kq6X+FANGJw5nZG17t49Sg3sduy3U2KibpMJIbpRk7t6td5UYAOROUPfSRWsERv4JH6oo5mEykjRvnfqXwfaGcjxf81rGsEHL3M7QOwp5HeArJUfVfkk8GpbkhMJAfN2dQ3oMUaB5HdtbZaWDLRx7lBMjop0dvLdKpjd47EVL84dAXx896f90+g0/GacBUxGogVaO5fn2Ut0Q1T6Ph+LvI7Pcd2hHwBhoRwewfM300cWYmPOCzdMoezUYFvKSMSQrYzAnAILxa7RqeIU65nPqgZb6+KnxVQZOAeFKxTziDhx9nZkuAnBwGZKDCdzOc+vqNQgV6rkSHMbotrCbH594okrUmAxgvyWOSe9Ln5lv7/qVshsaHkARI4KeWGcA+rEXBgIwnmubMrCwD07PSAdOyjYtGSxJJmb5KyOrj6Y/GUluIq1Hf7BUyBXsRC1kZ/xxNON69xHAFtErl9rRGILVvARULW7cTwcVofU7c+5aWJxvfM9/GS323PHllZa7wTDTtSGBnc8fUfvALiHkHA7SPEpvMTj6ymyKIBnYQ210ZdSNqYRUDVjvNNsGOof3DAqAqNDutix8ZfkmSdnLLiFCHB2Hxxp6ICpxjy5IDBq6YS94gzVmVhUpKEYnsoU/dN/qfEcwC0Q4Z7xqq9TBKq3JcZ+r/2oMwb/rMZ/pT/8lv99uiczi5SAubFEWjpRwl5cgo1XlKbylYtfA3IkC/9GIOlKeRsa2hp47wnoznuGpyCDXcNUwZFbjP8vFt/fW/sbrBRsRrwI9vybzvk51GN4U+U8+wpWyvSDW5nv88uxLMTJlZkQ6HDsG+r/u2o61vH3MVsTsgV8brhgOi654QTi26JCkJJB0IiUHPugIaABUDqtur1ZS1ZVy1XQ/mzOMQ/i987YgmsxfEU0P6ia3G/Eidqx/MYynhqxw5B7KAJEQHpX16lkX3S2AN5zMSf2F++EwIhXIQjiV3r6XcuDLg9wAAAAAAA==",
       "url": "manhwaus.js",
-      "sha256": "a1196b5d325d0564b5001769a3ee7334663272ce994773edf9d17c8a9a576543",
+      "sha256": "d7dcb327fe8b6459f3b0ab756c3511c66723b1bd45013423a74ced752bbfe73a",
       "theme": "yiimadara",
       "config": {
         "id": "net.manhwaus",
@@ -2427,7 +2427,7 @@
         "pageSegment": true,
         "slash": true,
         "searchParam": "s",
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -2445,26 +2445,26 @@
     {
       "id": "com.mhscans",
       "name": "MHScans",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manhwa and manhua in Spanish from mhscans.com",
       "languages": [
         "es"
       ],
       "icon": "data:image/webp;base64,UklGRvARAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSF4KAAAB8HZr2zIn2ravcKtUVbziggaChFSQkDbcvXF3PRt3GOOEHt1YCw7thoSGoC0ZJ35CNSdJ4y5x71Q8VBJilZRuH/Zt34+jqs6ImABwTt8OQxfvSdBlVBpttuaqnORzh5ePiQpQwP9Hdbsx2/5IqTBaUdjWVJVxdfeUzp4up4ycfSylDmU35pxfGuPuSppBX6U0oYPNucfHB7tK4LTEN+iUtbeWtnQFzdRr9ei0zfeWhjqbsv/5WhS31OQ9uBa/f8e2bdv3Hrl0N8tgEkJsvjnBy6nafFaMoraKu98vHxwd4uuuAFblE9ip38IDfxWbBRCrf45xHuWoJCsKll3a0DtECTIq/HsuPVtg4yG+nu/lJIFbS5FverartwYc6Nl9U1IDD2u/busUHU+akGu6uzICHB4660oDB+033neC95ORa3u6qiU4ZcDMv0wUYtp4haOGv0RuyReR4LRh6zM5qF+gcohiUi7S1htDlODMsaeNFL5Z7e6ISf8gXb2nBTi53zo9hdVr1fINz0U6d547OL1i+CMKDYsVcr3/EumHA8AltRftBBZPkqljMtK3Y8FF25y1EpjVT5bAk0jrtOCyLX61Eng7UgblVhOVpAUXDj9tJ/AXH2mjSpF8GAsu3TqRalwuqU0SkrkDwMU73yUw+10Jqs9tRPU8cPlBeQSe0Yj1L0bWutvdcZ5B4eHhYRqlfLC0nmiYL6Q5j+SNFuDYwPcW7jv79/Pnz59eO7JlbAd3mbx/IfBBhMjUOqJkCDjSvecWXZkZ+fb6jBPTW8oCXV4Q1n8LBF5D1vaF0gHqfr8U2lBy4/21reWAxY0MpnTiTasnnkaC/B0PlKC85rszvGXw/5OwbeVoEpE1rQTZVRMf21H22h/bS4NRBgafR1CD3xB3W8rmu7UCHWlP6ifNO4FoXkwov0LWtBLk9tvfhA5OHyEJRlYxeMmPiUwlnkUIhbUT0Bw0ocOzhkvSJBIV/Zk5TcQuIFUhaoDgswnvqCmPnc0o1W6zScLU3lJgXhODOwBAfRzZst6E94YHH3vAoua6l8tVxLwaFDZnJx7ctHTltqPJb8RQ11ZKxAsiKRigXQpxSUNE5WB53wAdIhrmMz0zULTxxoooLwUAgDJ48KFsIfshDwluh4jKvgAf1jG2DUC2fIF4eHQ15pbgSRWA7ykUfbYwCESV3b+rFsCqCRJgbB1jWwewDdmK3lTYU8Sc8/baVY/wiBJgSq2A6VQXkOoxJ10AbwRLiHjN4CkP3z+IOyFURBoimlDXMwV3KyDwGvJNhwNAxn4vBIwLJLifJJ5ERL4mvldSA6qs17PQuu69MlwLMLGOZ/vRH2QdkMXD/waKwTobUz5waAVjWQ70Glv1kNmN+drxRusC8DiJ/FttQeaFtby3oyUMf8s0rVhsZGoGU8ofMLN90O0dblvQNBOic3mVo0Bu73geHnIT65jN2A/usTJ50QCg7alWfofXNe7jQz3OY/04mN/Mi/eUDfqU8B6GiwUlM3g5Adn7wQCKLwrXuA01/KAEBficx+oh8D1yDcNAfo8TvMq+YuoE4qWOuOYLoNiPeVr3Y6uBjX1Z1VfzF+9mgAQ3IZjWwDEvElN8TeRnEPHuAIp9WDsYYuMI+PBpn/BnvO0gsd14tUjHdA7uFYMtdsZQSexX8AQnxqi+aKKMk6R0fbZcKeBzhRfvJvYvC9NoJHYAUb8wSsvv1iO6V6KdaFgUpRXuMq7csDpay+12kaeL07JdQoiZJsZiI7ZRttI8Nr+Azi9F0lZaIJyXp7dgfV5eXn4BWc9r+qeAzU8epwCA6YRdaA9yzaXFXH2pFRFNpcWiZVbk1hazRUV6vV5fqNfri4rpskstRZqJ7QAAn/Je9InWcuOOWxEzB0Zr+dHD8jm23V20Wm330d212ugPRmuFo7wAYAZhrSL2MGvtnJctQDD0qBVTWoFoVAHHshAAYMJ+NYDvF0tA+iIzY8whjqgAYK6JU95LBEKP2FPbCo2p5TROAIDemWfV4H+4aoIMm21MdTJxyQcA+rzhWNcKQfDRl0KKz5BbFAsQdQd/VWkOmqv7yHAQ2cJzxJ1AAIh4xcHrAUIQtqm1SMuHvAdh4LYXMcHt3TI09JKmOkGkHLYxmZ0AwOM07+0EMfBUiyxs4v2oAtiJmBgU+QKrZPDXEbrlzYyhHwDAUgsHLwaICbdMRm7TbACY2IgGXUIhmlZKa5fO2L8bU8WYFjIxuTzjWoVMqh0WXmokAHxQgfSraEkDDIxpQ1QGg/sVAOD+Cw/1I2Wa/gb5B5QA0D4NK++lldvRdNBDylILYxjhf4XQ+QMADKnkYcogWSbkI7+oFwBA8EPUtW89uxZPj/WVoPoZ2dedFHuIop6M1wkBTJ+hluS9tBAFv1Ez/rfwfwGg/Qd/VIDEFo+J371hqpExf8RAvyIBrNrfScyt+8/1KJjZA1jNNbwTAqEP8IZGypBqxr4VICqHwbOejPITiwDaX33S05uj6fVlNooaVwHpfwt/9wPvS5jgLWUnsjXDALwuEAXdGQhNFEG0Ff6xbeHowWOX7LpciuLxflTIvatdAZQ/Pu0OEsPuEo9bAsAyM2PdSECPZ0Ksqb62wYxSkzoC3WJZKwCAhSNA6oQ64qAbAMTkMXg7lICBaVJkffQOcJVKYH2VUjzikX07GgDAI55omEnB4BSHPXwPHN6rmEgKYWBCHYNXAijo+7djbNdiweHqb5C1bgQy+BZRP4MDkUcaHFBzuBU4vpeeyI6mYGkzg7pQDvgufGaTyXJ3mic43vMIkvuVnFb3ieZ1PIAOn6aYZTA929wGnHGcgSiIA/6yZgYzYwVA0XHllRKLkFmfuCQCnLLlLST3KwXCdAQmaAQAQPPush9uvCwuLy/XP7/+9eJYH3BO1U4LkR4DohNrCONahRAAKDVtu8fFxXVr7esGTju+AlnzJhD2+oXAwmFSXDHmCZI3w8Wg62sCH2ldLexPJMtGgNT5tQT+p41r+X1rISw7VZK8vrET9jPhruSz24TkxTCQ3vYmgdYT4a7js8uIZOq7IOcH6QRaE1q7it9uI5IVU0De8UUE2v/s7Bph35qQrF2tlEmx4A2BeGegK8T8aUGyaZsHyK1eU01h7kfezqYa/wTp5gMakN99nYHC+p+jnKvlzgqkmw74gyPVS4opxOeL/J3Hc9wtC9K12zXgWLdJ2Rxs+HOUt3Ooex0xILditQc4vN9tDqLh1Ahfx3n0+kaP/NQpSnDCyCONHMSqP+dGuDkkbHx8MfItl94F5/Rdkc1DbHpxaGyEuzyqFoN33q1DwbKdYeC0755t4CFi3auTa4d1DFIrBFT+Ef0/+ulRFYqab45UgRP7zX9oFUBEa012csLXW5bMnD59xqLNB0/o0g0WFM/YFA5OHrElxSZC2y0mk8lktqH0gv1dwQU7f/zcJEVua/b+OCW4pKLdksuVjnubtClaCa7r139nUqVNPnvN44OjQ8DVg/utT3ha0WSXYjcZUv74eHhLN/i/6BkxeOWhK68KDI0Wu91qrC5M/ev7jSM7+4BTAlZQOCBsBwAAcCQAnQEqYABgAD5RIo1Eo6IhFck+mDgFBLYAUlmcgrfnPNKqX9q/EXJ9zT5i/P3kj9Vf6Q9gD9U/9d/Teu75m/2y9Wj01egx/WuqM3kb91sIv/qvoE8HPz+Q0ESuRz430fiDps2bvQE6L7OaDfrBhU/ke17c1tkFYaDa511rT4n0yytbdvkSXRVy1LBUVF5pk+g40+rVSJ6RxK6m6ljQ05Kd/tkKCdaIM55GWlj1RbtwfdD2J1U2r851kCuuLAFR0wLMWTO1xtwyjhisR5VAPF2O81AhmaDmfStR4IgKTE8NFL55fi/fS1pjU/1vjEe0KAL8llCJiJsfX7TcXfzYYC8cFwRt59dUW1GccreQO12tfiNHfgkRvHMvMTaQ++HsEcxbuos5yO0SWxwAAP7/ycMJnJv7dPaKFXUVVE/k0/uvIbijZ9/NYI3OdWlA9Z0NZfyYdeg515HgreRuPe4ugXer18VtpSsBwAbdda8YDDwxOwtx51uNHuHuirgBm479PLlN1NVCl6t9E0Hkk05KEzfRqHy/NrP36ABSMAwOAaMlQ2ZFWCCJfBUbZ8/8i3SN7RV+DlggSGZfAS1LKES+7KUtKO9JlyaLHMW7Kp/AQNk2GhPPzrZgpRe2e4ViEEFHtf+GfiIXPZRj99cTv1EjpUj09G6JA6CEOM+rHSSZsgTfEwZNfKg6N77WvH3L/M1hBfr0YyX/b94/JWvrYYKrOAKWjKCxTtWcj8WNKpAs1VAnCeYV7T+mSsa5AprWOQUVxRXCJFkeNwA+HbfX3P8aNU1720tzlWPJGgQlKXwBcbT1T7VHyyezPX1HogLLIEYggbJA0DgALh56sRcCErcPPXPlBDyx4piRI3gv7tHeWMCbOOQoecfO62Q4noIc5XNB7jJUx6G5tfSi+KLEtdn6igVdd5Y9QUBF0wN8jByfemdr2aHDoUGyaufHGAjuD3TfxOZpWUIElyEJKGoXWRSLrrfy8D9w9hYJrXSlIw0YiwHBBdtQsqHUAdB6//oPFFg2YdW/nMFPLxLnKMHA58qtucWfy6w8L89CVUFqxdSHz9TF6oO90jBYSbGC1Rq8MF7t3N7YEqTa4sCnKT++TxUA+oO51kySPHdSHPRpHflcTBj8f7ftPWaKBf5OVkoIQO2O63DVy5fEYv1Ge4jGkofvYXpohgOrTP0QJMh5ubm5cb3aNkERLtcqUCwCP/flHRdfb9QwOYW780sNcrqieJOyc3jWNwg7Na9GjLxmm5Ue+h+DDZvLnnmA8r6FANAsv6Gq/hZAGaXjnoCTV5sPSubwVQnta8Ma+ZgQ4ecpkeBvRlNQN+TLRtdygRej8WsEYf8TsIEp3q44rlU0eMqwnqsu4GMfgaPJKO5md2+RKP8+olUADiCzXW3k7l1HOZjtWr4JpJk6upg0vPLWmo1dMEMiQ9XyheqP3UaqKAaCJNzPRZHnErIxy8i1Mw/BmVPvAwujFVwbjVX7oc8PceeC+1r1/LYbFKkipZAaooHHgXMv5nIxUWUiwJky6O05ayWaOsSUazdcTSzThukHz8jOIEawExXZ+Ei5lccvgeD2Mri3L3YvhQkgpk+DAedNNgGFif1D+ZP7/x7wyzpW5yBRF44pNWFEKKmgfXKBlm2lVwv+gOpJRdj68BsKmeAuNhIYlpsVryvJCjpuumu9WCOKvG1UJcxqX8P2qUKHH4VQ18RBZYy46AOkIpiF4WegjuKdPSW72h4LBm1j7IttSTfOA15c6u/JDkddQbB0WagEpxeqCl0z4cvQkfo9UVOF4xLJu1htEVXJ4rA27kOmQkvQPgDpFlLJrRMRmDvOU9dbcKs1yDru3qI2bD0ZGW9D+uIBbFcWoazgwf8Mg+MDHH8HQ7zOHpBeS8hwiKsYIqxaSpCCMWacPrXyvCGP9TvK1MID1vib4XGwAlzid8g/+c3qdbKSGW4+6pSD9R1jY+uusxOnBm++S+WXec8i92QzW2x7A/c2DJScHBF9TO0EF17Re6d3f74BuQKxlA/F94Y0umtGFB8FChRtpqRXycwKbcY6h6sB0lBAxDPwxSS+IMl6OFc7no7rQdE5EhXH+qyVVcUglnORBDB1NBxzsmyhp/W9J3bQ03X3sP+PP3dqMNYP80cWxK6EvfBPsl8kz90v4EbDXnLNzaGPTpJPeU5+ptrONMYSdeQwSrICk8vIdXQ0C9MTvwEHNS7UFn9nke+rItUQ/iqQODPcfiioYK0uK5/Fe50FUbWcHs7a2GBAp8xiBgWRAVCeAlepV6O/rXWl82JAVMJLwkY1YejQAj79vvgRL+L5za8e0QoaOO1rrhGPhduCAnTCodj9Nftj2ErA9aiR1cax6cTGfwmhMU4t9k4V1M2N+X1HTpfUVOMp5Q2Q1J4q/5qX808pJkSDxfSuzlRSark2Cmmaye1494v+jVzZZJ23ls6VCFHF7A0OvdSWQOUrhdoCjACYmSadd359U2KhtBypaT2Z3m5L7Yn1bDq6mouaHXbcjevLElbDr8AjZWjT5VvbJIxRq4R/e8wAAA==",
       "url": "mhscans.js",
-      "sha256": "394d29b62ac4b6ff8603ee71968e4af76e4d4f8d2b3026f548c54eea936d6342"
+      "sha256": "a3969d63445b3c1c2c26aaac2658ae6c5fbf2454b4507ca769f5ebd67119de83"
     },
     {
       "id": "to.mistscans",
       "name": "Mist Scans",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manhwa, manhua and manga from mistscans.to",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "mistscans.js",
-      "sha256": "d4c6d5dd9ba010db0549949cba69c506658b3ce117716aaec397328fe98bac25",
+      "sha256": "de58cae61a8987f7ac1d1d78e1c55fdaaa6f2213f9102ebfad96f3f5822eb221",
       "theme": "keyoappv2",
       "config": {
         "id": "to.mistscans",
@@ -2473,7 +2473,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.1.0"
+        "version": "1.2.0"
       }
     },
     {
@@ -2588,14 +2588,14 @@
     {
       "id": "com.nyxscans",
       "name": "Nyx Scans",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Manhwa and manhua from nyxscans.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "nyxscans.js",
-      "sha256": "9b81014df18a614db79b02f7bd92f2d87744f62f3d1d061bdcd16a34acbfd94c",
+      "sha256": "b1de40fbada0b748285fe4c9b6d8ccd705e6c4b811723f569849f5afef18fb64",
       "theme": "iken",
       "config": {
         "id": "com.nyxscans",
@@ -2604,7 +2604,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.4.0"
+        "version": "1.5.0"
       }
     },
     {
@@ -2647,7 +2647,7 @@
     {
       "id": "org.omegascans",
       "name": "Omega Scans",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Adult manhwa from omegascans.org",
       "languages": [
         "en"
@@ -2655,7 +2655,7 @@
       "adult": true,
       "icon": "data:image/webp;base64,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",
       "url": "omegascans.js",
-      "sha256": "ac0dd24a392b4bfe2af7dd738f9cd12c0c512e720cf6e9182d0010ff110d92f1",
+      "sha256": "9218ce812a7022c285962fad503a9ccf25f4c012b4923e347909d000c66aaa74",
       "theme": "heancms",
       "config": {
         "id": "org.omegascans",
@@ -2667,20 +2667,20 @@
         "adult": true,
         "about": "Adult manhwa",
         "requests": 1,
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
       "id": "co.1manga",
       "name": "1Manga.co",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from 1manga.co",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRqwEAABXRUJQVlA4IKAEAABwGQCdASpgAGAAPlEejUQjoaEYCHcYOAUEtABjtRxujzt/M8U/xj4q5K5BXZ7OM8wbnFeYD+Tej56UP8J6hf9Z/3fWM+hX0tX7dYThvH16nSk0uWTpWWh0pJmP322XuXJRD5ni1svTs9zhEUlthiFdkMddOiVAjYIZmQSxewU/GPsfvxgVStaaqcqLE0stUtPJp5yG70rTGT4XLYssGxNZVZckQAudjN8Y7N21d+s1zKS1bHM/6o055PREP+TrZnD71LoCKao8hwOuD0ZjGB+rRQufgAD+/hSg69KwKKKCRfBRfdCWuQoMK0IJANZ9LpMfiG64OnlNZj9awfjJI2XBXwfbm3/8+u4aWETa3eviAPaX8Bzi0OVkb5VtZkfyjPwyCLN7KJ/gUHIKKEAQVmGre7Q2yiNla3NEaqpeREc0xtzUpMLtZfYOHomM8/r1J0Z0dSsLGTUIWKzmH+h9DHafiEAQn0NKrEBkT1T/Yng85NLdnbZWT4Nqndrr8U67/PbReJiduzWFq7eLK7ebjq0Te6bUBnCkaqtI22L6KO+lKHsNs/PSus8cHSVWvUZSPShS8PhHzvSQtaJIEiterHgj+45ouOr01IeSGe0lVBjUtM3fmMcf9NgFCQe1rvPGbTwaQqFHLcIBaCvDeBhW1qB1x9VNAYLhH6yAE0fioDBLBNMuqy0bie0swLbZb8rLRSmWL9qH8aEw5My9cZg2hYUQuI5v0Gme0XLeTqwIDOH9LEDdNPAkjPsCHmwDwYsrngGdKnm4KSr2LqSiIMdcngIQqE01ytjVPxxfYMEceD34hhiK1LtT4bCGYC9cGCdoz9PPytp6xZkrYsfuknU+gvdMCWBCmShlZLK1Z2KOHEjOcoIbRaYF2WM8JdfYLbj/4OZR4n+r2Pgm62Ra559cbzvmMSn14ZKOYXKc3tMJuGhDsGS/41WCeAA/RsxZDzZ/xKViQWXj7R9VVJiy5KpJ4GiOayFnPSh0IUb9iFTKId17RbRgTl7bE72oDWBKSiw+IMqNfDwB1TkE7b6khJaMvRK8edPhhl3sK0fTQKxLEW+Oc8Xz4WJkv9NvO5sVWxay+GywgdN4VC2hoVG1kUspozG6Suedt8XQhZ4SsSSdmwXqr7qUe/x/NF8/8BisAF3sQdmKsHpVeBbMzRnuxr4pJvYIHzs8eal/d42uBI8Ce9llVf9crRunpa6UdaR0+Iee/TBQ0hUPnaQw9TJghQho1qZeJn52CE//cAiZwZZ0rPDWZT5fpEi7TFGotksyPkbkCyMcW9dMQmEhCevG3yvTfR8H/c5/jeo2YQhkb7NaKFKmiWOTBYpOutSr5OLtx1Vh7Byv7SHPlAwsGeDPtGYX+JwJVfxgbjYrJ2GAjlbtgh4edaY6fenpcDygBnaB2fyJt8oKpJS5j0NSaoLkcI69vJAYeQ584Cej0EkREbj2ObWc6k9CIIk0ph49IX+2iqyyO2ZphUaG6Y+wttWB2a4Z2936rqmma5MqlbFJvah77yx66bmszVAPBSsT0YJpTlW3T2CRHwKs1Cz32Bn+FYprQgJ2tNNnrw3yO2mjHstAAAAAAA==",
       "url": "onemangaco.js",
-      "sha256": "3c15860c118d34e16ba46c3e458aaaaf817672f85d52624ba0beee3e4fd8eaf8",
+      "sha256": "b6ace4b129b61bda3c75da98f58cff97dc3230f7388096e9a94dab060df3867d",
       "theme": "mangahub",
       "config": {
         "id": "co.1manga",
@@ -2690,20 +2690,20 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
       "id": "info.onemanga",
       "name": "OneManga.info",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manga, manhwa and manhua from onemanga.info",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRroDAABXRUJQVlA4IK4DAABwFgCdASpgAGAAPkkejEQioaGaPeWIKASEsgBl7wXuryf/EcqHuvIXesc3eQX9FvcPtnPMf+0/rcejf/TelB1MX6zcEOv25s8ubS30fu3DvROWf24aBdnKu1QnRQrZW0GJ6p/80ndwv8YfF2yTIG+WNSDJ6F4FjXOY2A0pMEwQXQpHX1lURgv2TdxW4kPH12nULyqHFvF61p76UD2i5prtS/nw+9hW6xsIvguLy+fA4+sWrh1Km4hmUxuYYAD+/lXS32BbjKlf9n2EbcDdDEhn0UnAW1AVAB/7H/kcM+BRGK8GNBOOr2Esqm65GcIjVpGTXUbB0V0+JudXPhcB0weDf0G8okeGWzzZaEKodjRTbPYU7sdvjA0KvG6qG4Zfc0FY8f1hCYgNqq+kUYV3vyKDW7eD2S5hBm1HrsR7jbglYSyADgpquEm/Gx9CKVqzZ1BQkbdRvN5SDDrOjugTILNPY3ePF/B1HxU2ggeUL1w+dOFfNXmp66RBhHDYiHN9D1QSTFELqwk+1eFJpcalcY2wBaG91Zmd9VuSGf4eruxHC49W3xU0GJNu2Tt4lvSye8CzW//23vu1mcnzoereE3JDjB57W+74/46R16rRtdAQi5DFnYyXN7n9EQjdpVWyD91UwoFwid5qg8GObZwMXHQLh/nP12QFffZ9xM8CbqSDHDDYdIVBw6q/WZJ8UPcpB/kC1jroWfqhl+5/rQGW4xHrMjjrxv9GSNog7tWiza/77NUOlAfZux9MnRxyQ1VyPmlFOxQ/MijtZyHa/eQer1ufdAim1ncBDs9FZPS6wAin7//ZbavjiU/3G8DfJsuTaozvlSHYDx2bYv7BAyA0xvpNaG/Tz7S++nGyvIykWW8a0t4VMMQBFkpVl5u/g3IpvVMy2m+XwkCosvSTbJaP493rWxhdS37g7UG6E8wCSC88FYhkgC8gIqy/TdHJfz4wTfgHR9FJwdKAU0teUBq1d231FnWQBgqVgszSIwCniGTaAJVca4rxOMWTniheFmsJ/uIXKpcymUjZc19FoFPdY75Zok3LUCu6JsDmE5PG+nPRb0MloNOQwEWB+BTBLiydaI3TrCi/ykEymP0OcNQIK5pe1kPtwiyWLSQ6Zi5RkMgpjMMpsAxV1uLvcdk6zOxFEWjZa5TCiFIDRjxZV20b73zyjwxn6BZbUsh1tOv2x+pA6Ou3lwUHFIBhjRYbe/AHQpz3uEUTQWZViWKNH35PHPpo/qKK4PGUR46xyuAAAAA=",
       "url": "onemangainfo.js",
-      "sha256": "3c523609d98e00d7753057362beb57a5f57a1513f56eceea6a8e44a8c67f89c1",
+      "sha256": "2fbcd0ec84e0e8343187395b9788df03a381dada00ce6f87763a85eb4d071537",
       "theme": "mangahub",
       "config": {
         "id": "info.onemanga",
@@ -2713,7 +2713,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -2745,14 +2745,14 @@
     {
       "id": "com.orion-scans",
       "name": "Orion Scans",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Manhwa and manhua from orion-scans.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "orionscans.js",
-      "sha256": "004e6ae350e12edc8d1e09379d0b448511763394ef4b6926685b64d1460bbea4",
+      "sha256": "ae7f0cc8721aeb06d323cf3baba4d74438a337e32c15f7cee471bc118c45c36c",
       "theme": "iken",
       "config": {
         "id": "com.orion-scans",
@@ -2761,7 +2761,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.4.0"
+        "version": "1.5.0"
       }
     },
     {
@@ -2817,14 +2817,14 @@
     {
       "id": "com.qimanga",
       "name": "Qi Scans",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "Manhwa and manhua from qimanga.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,UklGRjADAABXRUJQVlA4ICQDAABwEQCdASpgAGAAPlEmkUWjoiGUC4yYOAUEsoA74hQrwOABtgPMB+pvUA8mb1Rv8B7AHoAdJVMhvxmzN3u/4POU/4reB4AdxV/lOQzjS9DPP+9PewIRFXDGrze5iEHpvONAe0VOQsjVrdtxLoCohXVJETqpJgMOI/eo3RNnOSmF//qmOuDrPYnMaPtZHq/M2EFeb3coAP79GZZ0jgA655VGr50LpiUAu2kf/5bkAyowaa9Jw8YeXFzYZh8qL+Xi6NTE6b3P0fn9bH8xwJcOsRmZt52cVlIN6z2IOK5bMFni9ksvr5PP4+VK6HOQiFmh+0HLqGKQvL4G9c/kJq1xiZGN7ik/3lPSyyfK2aFz3snO8ywO4epQU77Zdicum/q+br1jfPlK/9SXe32VK1cqJctaUls69d/PVpQK5nLjBZzvZSLR2Hg/J4/H0gVMgy8bn91jbP8Y8rNIYPDqvxB1CGlCGsgWhe4F2kAbR7GbjF1S7tjEboc/7NMWcO3G577hhSy8LujP4bxDrwQhXMRzx3+maJQWuHY8nZMtwb311hdljcXify1fBC3Zfmmpk7itmMoaF3qrSKce5uv3+jUhoZIQMKR/5tSFc4OD6ToWFb8hoIslIwWPr9DcXFH4HPNqJiE7JmS3wMgx1cj70VGZQ0asTEBXFz9uzmb9jrrq0XSioNG+oJ+huziCCXNdUlBnBKYXQps4U/Wa8q1AsRWXf1mIU1dpIRQKELyHM2hsHvM3XUkjI/9+5Hq/97CYLhePv9fHWa2QdPBEJl9YLP+YP/OP6DIf1Xupd/WYmrh1epf7/gquu3Us8JgoEdlWAnq2uMl8VG6utdUPUYuG11CBV2xmRi0fCwG6gveFxfKy/G4Xc9igOcZv1VsO5gRMF1G7VvPzLsHfV+f+ceZmH+tThgYLAcrIN5D8iXtcJtvENpViVh0zRi1z4tdkJwEkVdpcv8XHSmN7OaTG8FPVX7IUU9rS8Tc+OXq7n+n/GrL5v7kJvB92MBB9FPpsscd1ELRHL5VWYVNRTiWOOiYD5gPy+n/FWqX6rxZHZ1orUmlqMBMfwAAAAAA=",
       "url": "qiscans.js",
-      "sha256": "e5ad2a00ad98c99d6493f9689c9781151ca1e775f85f567eeb59836e1f9be2db",
+      "sha256": "4e3c2add535baca43779dde561ff70d8404c419cabf4ae3c01c3513f80394400",
       "theme": "ezmanhwa",
       "config": {
         "id": "com.qimanga",
@@ -2834,7 +2834,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
       }
     },
     {
@@ -2863,14 +2863,14 @@
     {
       "id": "lol.readcomicsonline",
       "name": "ReadComicsOnline.lol",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Western comics in English from readcomicsonline.lol",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "readcomicsonlinelol.js",
-      "sha256": "d345c6a33cc6170eb1b41044f352c76e527f04eee6b4e06a2213352b5849f525"
+      "sha256": "2a9e53903093c8c090db1e47daa45ca9608c51d599080de4c9dd8f1cc0a525e9"
     },
     {
       "id": "top.richtoon.r1",
@@ -2930,14 +2930,14 @@
     {
       "id": "com.roliascan",
       "name": "Rolia Scan",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manga, manhwa and manhua from roliascan.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "roliascan.js",
-      "sha256": "faa85491c11f81b0995629b392b4371cfbccba6c78d39cd73c5675ee170d6cb5"
+      "sha256": "28b635df48d887782d4ef902b16723452b90f35caec3b7d617006d42dc31cfaf"
     },
     {
       "id": "net.rubycomics",
@@ -2967,14 +2967,14 @@
     {
       "id": "com.sanascans",
       "name": "Sana Scans",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Manhwa and manhua from sanascans.com",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "sanascans.js",
-      "sha256": "002b0d5d6e9cf42acc1e96852d874c37315bb2d3053f46fce0a232f527b3e70e",
+      "sha256": "745aa895e891bfdd38bc1207dbeb4bf43f02d83f0704f0efaf567e6f81ee012b",
       "theme": "iken",
       "config": {
         "id": "com.sanascans",
@@ -2983,7 +2983,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.4.0"
+        "version": "1.5.0"
       }
     },
     {
@@ -3027,14 +3027,14 @@
     {
       "id": "net.sirenscans",
       "name": "Siren Scans",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manhwa, manhua and manga from sirenscans.net",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "sirenscans.js",
-      "sha256": "1ef16bcf19d1b853baad4ad0280f329920cfeebef34c76036fde324fc3b13a9a",
+      "sha256": "1419716ba58ca9885afaa0a4325f14bdfef31fc77cdbd874835cddb2facc4ccd",
       "theme": "keyoappv2",
       "config": {
         "id": "net.sirenscans",
@@ -3043,20 +3043,20 @@
         "languages": [
           "en"
         ],
-        "version": "1.1.0"
+        "version": "1.2.0"
       }
     },
     {
       "id": "com.skymangas",
       "name": "SkyMangas",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Manhua, manhwa and manga in Spanish from skymangas.com",
       "languages": [
         "es"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "skymangas.js",
-      "sha256": "0fde79e04cd2db31e75f179688119d5bac03cc5e33dd29d0da9ee3da67e63a67"
+      "sha256": "dab7de67c0f03263a23433be31933f3f8ac00da00ac79e363e8ff24994e1bf94"
     },
     {
       "id": "com.sleepytranslations",
@@ -3129,14 +3129,14 @@
     {
       "id": "net.timelesstoons",
       "name": "TimelessToons",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Manhwa, manhua and manga from timelesstoons.net",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "timelesstoons.js",
-      "sha256": "de47a3b58aa0ffcf2e7f71403f4f6b99cdb8cff0629c977f1d8abd964152456b",
+      "sha256": "bca20d4100919f2a20ef01993ad385b4e8676d4b37d0b7674e647aeaad7fdaa5",
       "theme": "keyoappv2",
       "config": {
         "id": "net.timelesstoons",
@@ -3145,7 +3145,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.1.0"
+        "version": "1.2.0"
       }
     },
     {
@@ -3315,14 +3315,14 @@
     {
       "id": "org.vortexscans",
       "name": "Vortex Scans",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "description": "Manhwa and manhua from vortexscans.org",
       "languages": [
         "en"
       ],
       "icon": "data:image/webp;base64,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",
       "url": "vortexscans.js",
-      "sha256": "8d5ce1317dc0969638682238b3a0f3a1e427518004cf16cc85909abb6b9c2fd6",
+      "sha256": "85260a380c1e3c42834b9d7468fe8ac999df7142ba98e260f76ee78c562d8f93",
       "theme": "iken",
       "config": {
         "id": "org.vortexscans",
@@ -3331,7 +3331,7 @@
         "languages": [
           "en"
         ],
-        "version": "1.4.0"
+        "version": "1.5.0"
       }
     },
     {

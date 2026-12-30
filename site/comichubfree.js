@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // ComicHubFree (comichubfree.com), from its HTML pages: /new-comic, /popular-comic, /search-comic,
 // a comic's issues on its (paged) page, every page of an issue at <issue>/all. Built with what
 // Keiyoushi's ComicHubFree extension for Mihon (src/en/comichubfree) learned about the site.
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<COMICHUBFREE_REVISION>.<its own rev>.
-const COMICHUBFREE_REVISION = 1;
+const COMICHUBFREE_REVISION = 2;
 
 /**
  * @typedef {object} ComicHubFreeSite
@@ -305,13 +325,10 @@ function comichubfree(c) {
       async 'the new list has covers, and a comic opens with issues and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no issues');
-        if (!(await this.pages({ id: item.id, chapter: ch[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };
 }
 
-var extension = comichubfree({"file": "comichubfree", "id": "com.comichubfree", "name": "ComicHubFree", "site": "https://comichubfree.com", "languages": ["en"], "moreHosts": ["blogger.googleusercontent.com"], "icon": "data:image/webp;base64,UklGRqQBAABXRUJQVlA4WAoAAAAQAAAADwAADwAAQUxQSPMAAAABgHNt2yFX/rO7cdLZtm0nlZOpNlPFtrWoYtu27cqqWNnpp4o5ETEBoNeOKi/TBa1cAilFFMd4ZdbSiJRwFtYnM8jA3EmRfxYZTuRZAiAxf5SoD8A7KQqFM2ISDTvB3XwC8O7Vhs9L7xjlD8vUVDbcJqXgRX1/P5sDhMOkRdvj2vTVS2Hr53E5EVU7uVYTFdJ69cWp+7xc3rlrMJqz8Aa8qK+vJ3NozRkhIypDDSEvw8uUOSz7HSAWUlRHHBaJKe1ECSamOgCCNpzzXkGgcMPfIVcLAKTWEvzZmTO7gxwO/osNhngmlfkrJSVK0sC+rSpCG/QAVlA4IIoAAACQAwCdASoQABAAAQAcJbACdLoB+AChAN4O/aT0cgcrZeA+jdsoAP79g0w3eAGiUUEvHcQOUxCIfEsxdVUrYPJQ+KJ/3JTZv/+O0sJ9PjLOmmvuB+1N63S3DV435InLPn/j70i/CL/39/PHHv/CdN//+O0SDEO+A3LGOmT/3NDH9wHr9pfYT3OAAAA=", "version": "1.1.0"});
+var extension = comichubfree({"file": "comichubfree", "id": "com.comichubfree", "name": "ComicHubFree", "site": "https://comichubfree.com", "languages": ["en"], "moreHosts": ["blogger.googleusercontent.com"], "icon": "data:image/webp;base64,UklGRqQBAABXRUJQVlA4WAoAAAAQAAAADwAADwAAQUxQSPMAAAABgHNt2yFX/rO7cdLZtm0nlZOpNlPFtrWoYtu27cqqWNnpp4o5ETEBoNeOKi/TBa1cAilFFMd4ZdbSiJRwFtYnM8jA3EmRfxYZTuRZAiAxf5SoD8A7KQqFM2ISDTvB3XwC8O7Vhs9L7xjlD8vUVDbcJqXgRX1/P5sDhMOkRdvj2vTVS2Hr53E5EVU7uVYTFdJ69cWp+7xc3rlrMJqz8Aa8qK+vJ3NozRkhIypDDSEvw8uUOSz7HSAWUlRHHBaJKe1ECSamOgCCNpzzXkGgcMPfIVcLAKTWEvzZmTO7gxwO/osNhngmlfkrJSVK0sC+rSpCG/QAVlA4IIoAAACQAwCdASoQABAAAQAcJbACdLoB+AChAN4O/aT0cgcrZeA+jdsoAP79g0w3eAGiUUEvHcQOUxCIfEsxdVUrYPJQ+KJ/3JTZv/+O0sJ9PjLOmmvuB+1N63S3DV435InLPn/j70i/CL/39/PHHv/CdN//+O0SDEO+A3LGOmT/3NDH9wHr9pfYT3OAAAA=", "version": "1.2.0"});

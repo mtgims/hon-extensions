@@ -163,13 +163,33 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // MangaKatana (mangakatana.com), from its HTML pages: latest at /page/N, the filtered catalogue at
 // /manga/page/N, title search at /page/N?search=, pages from the reader's image array. Built with
 // what Keiyoushi's MangaKatana extension for Mihon (src/en/mangakatana) learned about the site.
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<MANGAKATANA_REVISION>.<its own rev>.
-const MANGAKATANA_REVISION = 2;
+const MANGAKATANA_REVISION = 3;
 const SITE = 'https://mangakatana.com';
 const REF = { Referer: SITE + '/' };
 const GENRES = [
@@ -359,13 +379,10 @@ function mangakatana(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[ch.length - 1].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items, 'last');
       },
     },
   };
 }
 
-var extension = mangakatana({"file": "mangakatana", "id": "com.mangakatana", "name": "MangaKatana", "languages": ["en"], "icon": "data:image/webp;base64,UklGRv4BAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSDwAAAABYFNr25L3FzwFQehGAgp4BGqw08E3d+ZfJqaImIBP+7eo0yvEhBZYI6ICgFpECSC4REw+4vUTOkbf7x1WUDggnAEAAPAHAJ0BKiAAIAA+TRyMRCKhoRv6rAAoBMS2AE6Zcbgb0D8cqmi7Z7gDeAN4mJUb40PoNWPIqPyrdpe01kVgA2C0U9z/O3xOgAD8xmaJjhUNxXtg/vkuZ2tQX+a8/+BZ9Nizv5IFbmsf/Ir4f+DHsBr/frO+Z//qmcq5akyC3R+rVchtYX830R5bf/4Ut3YCtA/msh/F/rkFgM8U//10U6cE5t/PmiX4gJHvf/JN5lrPxN71gLhPrn+3SmVm9IbILDhwEhqbaSCX4TxLiroD0junk2OYEfNar1D9acDAm895EGTdaqkf7TZot6/zs6Qm3Lyw7I3G/HZA4Q3YP1c4ZtJhnPYf7xeCitG+8hsxK9XqD+i/0cVdQ6wQ3uP/7/l88xt5PPWMd/5vPZerBzk4bnG19b9U9Hwia9BT8UN4fEOIsPZpNkrL/AzZtPki48Ziu+zqcE9GWExXlynf4tTnz/8Bu4IBwoyWrXSlEudOYHtOhP9OR2jWzlCMLcWdUUKU00Q8BxrW4kKSq3cLYBiSP9dXS97L7mpSiQAAAAA=", "version": "1.2.0"});
+var extension = mangakatana({"file": "mangakatana", "id": "com.mangakatana", "name": "MangaKatana", "languages": ["en"], "icon": "data:image/webp;base64,UklGRv4BAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSDwAAAABYFNr25L3FzwFQehGAgp4BGqw08E3d+ZfJqaImIBP+7eo0yvEhBZYI6ICgFpECSC4REw+4vUTOkbf7x1WUDggnAEAAPAHAJ0BKiAAIAA+TRyMRCKhoRv6rAAoBMS2AE6Zcbgb0D8cqmi7Z7gDeAN4mJUb40PoNWPIqPyrdpe01kVgA2C0U9z/O3xOgAD8xmaJjhUNxXtg/vkuZ2tQX+a8/+BZ9Nizv5IFbmsf/Ir4f+DHsBr/frO+Z//qmcq5akyC3R+rVchtYX830R5bf/4Ut3YCtA/msh/F/rkFgM8U//10U6cE5t/PmiX4gJHvf/JN5lrPxN71gLhPrn+3SmVm9IbILDhwEhqbaSCX4TxLiroD0junk2OYEfNar1D9acDAm895EGTdaqkf7TZot6/zs6Qm3Lyw7I3G/HZA4Q3YP1c4ZtJhnPYf7xeCitG+8hsxK9XqD+i/0cVdQ6wQ3uP/7/l88xt5PPWMd/5vPZerBzk4bnG19b9U9Hwia9BT8UN4fEOIsPZpNkrL/AzZtPki48Ziu+zqcE9GWExXlynf4tTnz/8Bu4IBwoyWrXSlEudOYHtOhP9OR2jWzlCMLcWdUUKU00Q8BxrW4kKSq3cLYBiSP9dXS97L7mpSiQAAAAA=", "version": "1.3.0"});

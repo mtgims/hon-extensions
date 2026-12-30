@@ -163,6 +163,26 @@ function readingOrder(out) {
 }
 
 // @ts-check
+// For themes' self-tests; tool/themes.py puts it only in the themes that call it.
+
+/**
+ * A site can list a title before its first chapter, or lock all of one's chapters: one of the
+ * first five must open.
+ * @param {any} source the extension @param {Hon.Item[]} items @param {'first' | 'last'} [which] of a title's chapters
+ */
+async function opensOne(source, items, which = 'first') {
+  for (const listed of items.slice(0, 5)) {
+    const item = await source.item(listed.id);
+    const free = (item.chapters || []).filter((/** @type {Hon.Chapter} */ ch) => !ch.title.startsWith('Locked'));
+    if (!free.length) continue;
+    const ch = free[which === 'last' ? free.length - 1 : 0];
+    if (!(await source.pages({ id: item.id, chapter: ch.id })).length) throw new Error('no pages');
+    return;
+  }
+  throw new Error('no chapters to open in the first five titles');
+}
+
+// @ts-check
 // MangaFreak (mangafreak.me), from its HTML pages: /Latest_Releases, /Genre/All (popular), /Find
 // (title, genres in and out as a 0/1/2 string, status, type), chapters on the series page, pages
 // at /Read1_<slug>_<chapter>. Built with what Keiyoushi's Mangafreak extension for Mihon
@@ -170,7 +190,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<MANGAFREAK_REVISION>.<its own rev>.
-const MANGAFREAK_REVISION = 1;
+const MANGAFREAK_REVISION = 2;
 
 /**
  * @typedef {object} MangaFreakSite
@@ -350,13 +370,10 @@ function mangafreak(c) {
       async 'the latest list has covers, and a series opens with chapters and pages'() {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 10) throw new Error('only ' + r.items.length + ' listed');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        if (!(await this.pages({ id: item.id, chapter: ch[0].id })).length) throw new Error('no pages');
+        await opensOne(this, r.items);
       },
     },
   };
 }
 
-var extension = mangafreak({"file": "mangafreak", "id": "me.mangafreak", "name": "Mangafreak", "site": "https://ww3.mangafreak.me", "languages": ["en"], "icon": "data:image/webp;base64,UklGRgIFAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSCMAAAABHyAkIPjfDLYjIgIPhBoYSiqppO9NAIvof3ouXJz7UCzsOQBWUDgguAQAAHAaAJ0BKmAAYAA+USCMRCOiIRY7bog4BQSxAGrz7z178gOYu4c77cL6TLs0/Ufcz7AHsY/Nf+S9wD9TOkB5gP2F9Wb/Afsd7gPQA/lX+K9C/2JP2Z9gD9hvTH/bf4TP2+/ar2m80Y/pvZ//h+hP8zn0P5PwSfDmUD9c8zdJf7w6CHQoDI+XeLtGKmLTVxTVbHXqePK5IgW9xDYs7lphnUjY3kioQX5m1+rcXZEKT389dQC4uv7gxw+CdSJjGmj+qCpETdNoEyjzfjwsjCFjWWNZl5XJVlw5qoaJhCAA8Xv/o//Mk//BsHgzlYe4A5xO+NLY+7nNwtWGAzCfv/4do6WZvU+JeAeCHHS3bdqrT/oO7Z0td7HP1n0y4fkN1scsp+i0TkDGsBetuFIEr99yu0YBYsnJeOtUqluIRIiFVfCy29hjVOy//+IarUDPe+HDdT3/xm/wiJCaAQfTgZ/EyJguyJyN9UManV/yq9cDrBrxsh2W917k/ZgcaqJRl2QIf/tO+0MWvwqj2WqnvYcL30T7bHg6GLg0IcOOZ914Uk2o9UNEyBQdPgs3D99ULFADalMgMoJdJL+3XOWxrG8n4iUVClfO+iysPSE/B/vn7KIs+dFdOqmjloIjelbu3AmH+faVgKD2fwHHYmQZZZApwh9L/ld/fT9iGGaffNW8TMdvLDvn+euZAKCpz8ad3x6FI3hl21wQYbLkJcsTlhGGTUpBYuu3rjIR/LLTrnYtdQX/ihKXRF9DnfyAZ8Gjl2h5uZORQskoheR6iB0slTXkWKFVXKN4oRBblMMbi9AbfwWPN3pFYam239TcYid2mbRYF4J/VV6LQmske3iNSMwPBlgK7uAQJvUAag1Rj6hWn0gGqNeMdsuveyygYnWDz1zCihP9zRK/XdHiM2Z4RtDlNgM39A0tM3g13OuR+6BxDNhturQjfUC96keXAM/mWfbRXoZi6/nIkVjiBT4Ebhkopd4cAQGFpox0MIDWtuvPYCqpWrYoynh+JyOuO8QrUxI0h5Jsqm72U0z54cZqeOHc0+UUwMKcK85J+2i354yy5he9+NVON2k/do5/Pw+iq9eqUPuWGovqJOuvhMB0efJnfA56hBDvvT5glEdtdC/eS1osZN9eODbskRQzBXcebXJji5i99KQ2EsXnBOf2MpcyZRxQY7Dhv32o9zoC6kns8RNGWXTiSLEyW1+ZiSbWw3wmD5oTISzdGe+BJl0Fn3CLa+iBGegKbYbkPL8wagobctpFOy3IJqTVZ0Sg5KG1Sdb69kpZMnvO4UYBJdePi+7tPn202nqgnwVmUrtE++UG+xHMZXgYhTq95qezY/4Jtwuk3GI0ImIcdim1GZPNmnx8nFvCss++w9/86qyvlSpZM+2kPyMal/Yq/1HfNrQMIEmhyfJuvTpMaPkcZR5bn/AzVWmSfbWGy1DLIkYaZMuZSNm1C9+sW11x0B6suWNAmrv91cjRpKoIGFw5GpSqQ6s79cDTeeCXTWjh3YWLLyZfZCVW9CBxP0ek8auqn4LSo0VTwLrIDhAYgTzrJHVpHBy38KmPTDj/+ePlhOv8+BW9bk7Jir6Xy9IV9p8UhI2h//pR/Mk//AAAAAAA", "version": "1.1.0"});
+var extension = mangafreak({"file": "mangafreak", "id": "me.mangafreak", "name": "Mangafreak", "site": "https://ww3.mangafreak.me", "languages": ["en"], "icon": "data:image/webp;base64,UklGRgIFAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSCMAAAABHyAkIPjfDLYjIgIPhBoYSiqppO9NAIvof3ouXJz7UCzsOQBWUDgguAQAAHAaAJ0BKmAAYAA+USCMRCOiIRY7bog4BQSxAGrz7z178gOYu4c77cL6TLs0/Ufcz7AHsY/Nf+S9wD9TOkB5gP2F9Wb/Afsd7gPQA/lX+K9C/2JP2Z9gD9hvTH/bf4TP2+/ar2m80Y/pvZ//h+hP8zn0P5PwSfDmUD9c8zdJf7w6CHQoDI+XeLtGKmLTVxTVbHXqePK5IgW9xDYs7lphnUjY3kioQX5m1+rcXZEKT389dQC4uv7gxw+CdSJjGmj+qCpETdNoEyjzfjwsjCFjWWNZl5XJVlw5qoaJhCAA8Xv/o//Mk//BsHgzlYe4A5xO+NLY+7nNwtWGAzCfv/4do6WZvU+JeAeCHHS3bdqrT/oO7Z0td7HP1n0y4fkN1scsp+i0TkDGsBetuFIEr99yu0YBYsnJeOtUqluIRIiFVfCy29hjVOy//+IarUDPe+HDdT3/xm/wiJCaAQfTgZ/EyJguyJyN9UManV/yq9cDrBrxsh2W917k/ZgcaqJRl2QIf/tO+0MWvwqj2WqnvYcL30T7bHg6GLg0IcOOZ914Uk2o9UNEyBQdPgs3D99ULFADalMgMoJdJL+3XOWxrG8n4iUVClfO+iysPSE/B/vn7KIs+dFdOqmjloIjelbu3AmH+faVgKD2fwHHYmQZZZApwh9L/ld/fT9iGGaffNW8TMdvLDvn+euZAKCpz8ad3x6FI3hl21wQYbLkJcsTlhGGTUpBYuu3rjIR/LLTrnYtdQX/ihKXRF9DnfyAZ8Gjl2h5uZORQskoheR6iB0slTXkWKFVXKN4oRBblMMbi9AbfwWPN3pFYam239TcYid2mbRYF4J/VV6LQmske3iNSMwPBlgK7uAQJvUAag1Rj6hWn0gGqNeMdsuveyygYnWDz1zCihP9zRK/XdHiM2Z4RtDlNgM39A0tM3g13OuR+6BxDNhturQjfUC96keXAM/mWfbRXoZi6/nIkVjiBT4Ebhkopd4cAQGFpox0MIDWtuvPYCqpWrYoynh+JyOuO8QrUxI0h5Jsqm72U0z54cZqeOHc0+UUwMKcK85J+2i354yy5he9+NVON2k/do5/Pw+iq9eqUPuWGovqJOuvhMB0efJnfA56hBDvvT5glEdtdC/eS1osZN9eODbskRQzBXcebXJji5i99KQ2EsXnBOf2MpcyZRxQY7Dhv32o9zoC6kns8RNGWXTiSLEyW1+ZiSbWw3wmD5oTISzdGe+BJl0Fn3CLa+iBGegKbYbkPL8wagobctpFOy3IJqTVZ0Sg5KG1Sdb69kpZMnvO4UYBJdePi+7tPn202nqgnwVmUrtE++UG+xHMZXgYhTq95qezY/4Jtwuk3GI0ImIcdim1GZPNmnx8nFvCss++w9/86qyvlSpZM+2kPyMal/Yq/1HfNrQMIEmhyfJuvTpMaPkcZR5bn/AzVWmSfbWGy1DLIkYaZMuZSNm1C9+sW11x0B6suWNAmrv91cjRpKoIGFw5GpSqQ6s79cDTeeCXTWjh3YWLLyZfZCVW9CBxP0ek8auqn4LSo0VTwLrIDhAYgTzrJHVpHBy38KmPTDj/+ePlhOv8+BW9bk7Jir6Xy9IV9p8UhI2h//pR/Mk//AAAAAAA", "version": "1.2.0"});
