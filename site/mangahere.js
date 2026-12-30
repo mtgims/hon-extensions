@@ -201,6 +201,7 @@ const MANGAFOX_REVISION = 2;
  * @property {string[]} languages
  * @property {string[]} [moreHosts]
  * @property {string} [pageExt]  of the directory's pages, '.html' by default
+ * @property {string[]} [alsoOn]  extensions with the same series under the same ids
  * @property {number} [rev]
  * @property {string} [icon]
  */
@@ -272,6 +273,7 @@ function mangafox(c) {
       site: SITE + '/',
       languages: c.languages,
       hosts: [BARE, ...(c.moreHosts || [])],
+      alsoOn: c.alsoOn,
       rateLimits: [{ host: BARE, requests: 1, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.|m\\.)?' + BARE.replace(/\./g, '\\.') + '/(?:roll_)?manga/([^/?#]+)', id: '$1' }],
       feeds: [
@@ -373,4 +375,4 @@ function mangafox(c) {
   };
 }
 
-var extension = mangafox({"file": "mangahere", "id": "cc.mangahere", "name": "MangaHere", "site": "https://www.mangahere.cc", "languages": ["en"], "pageExt": ".htm", "icon": "data:image/webp;base64,UklGRsoDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSGgBAAABkCvbtmlbNa5tG5GtZ9u2bdu27di2bds2Ir93MIKFvfcfRMQEwOwmrWBt4OX93tZ04Ps0jSZD8gz5X6Sjj8ZRPl9QxVuvk4M87K66S/Lr/jbhGqFnSX6voDrsoHh9VIaiG8UZqrztEvL1hkahAHxPSo4HKpDxXEb+ur2oRnQDG/nrBz8WqDBARfLX+dukbcQyspuG/34d6U3PGj+4RAPlvkt+2RRTkPiUB3UwT/JyyWvJ9xz4H+RtrdiHgm1Kzn5hqzfcV/C1Fvo5SPJ7ieeQt2Q7ABP4US/yssDNnsjbfT0RQD++10Mvm/CnGhCc4wqgG+8aiLwqcI075D241QDGOISXqYoJ7GUk673wp53M/fDDaCPeWwUukNV6Xg+Gu0k2uwqRk5rBeN5n4bC/EBgJE0OP6pi8QtjsasEYYRws7EPyfY4Vw0jOcrViE7k9FBZW+PFnTTTMdy25frWZO0x3Da02p0c4zARWUDggPAIAAPAMAJ0BKiAAIAA+SRqLRCKhoRv9VAAoBISgDA6iAN4yrDXPJdYvWLJVPMvxS0TP83+W7LjtIm34Hmp/4foLf1Xka+U/9z7gX8U/mH+L/OD+58hf+wCaZLs74xmHBipg3QJXLivi+54WrAjQba78EAAA/v9UDXV1PQQR5ytsRkbZb8fLciH+Pe/mcxc1AbfXkFwzv1DxgpvUafzsV6fXyaBbRIzH5JvnJ+bqinv+SmoKLH2sqwRkTIq75jcsIt6TKXpfCoD3Wsr/vbe8IImaKBHvMJVjANLw9cNGuUqE3GW3f4+4/ZtFBkLvaCQEdDw3goAniUmwm/k6403Tn3/H++v4TpOKDJ46eN5QOEyRE7uvL1a6DJMPV7aMmZVYVLv7Mcm0psVKd/wp/pPzR/Q+IuoAzFb+/ZuXPhm1+VvqdibLf5uyr+/5i6SKxmY9ACiGIvw6G+igklzcOd+UgpIfIM7cGL2KyG0TpGq05a1H/t6Gv9OhdVQ+BrMux1wRoCYQJmS+7/Mv7bL9P5rd/xZjA20VUs9pL6l41FDXnH+Ty14JtVh/8M3Dq7lUZZfX+PAuJu78Ps34okWa+mTxKzot8L/iIGUxlhS5Dk2p5uYulfbvklv13Uhz3Px/Hj/9DtQP/4XkSaAWIP+W0TtcqxCN0x/7nw6GdurvdHk89jrIfZrSX0iQfmUfO8U/gSLpkjH+GvqsIg4iy6yd57VZGkMIAOmHpVfY/fF8b//IMDashHLZSayvnY0SrCXb8AAA", "version": "1.2.0"});
+var extension = mangafox({"file": "mangahere", "id": "cc.mangahere", "name": "MangaHere", "site": "https://www.mangahere.cc", "languages": ["en"], "pageExt": ".htm", "icon": "data:image/webp;base64,UklGRsoDAABXRUJQVlA4WAoAAAAQAAAAHwAAHwAAQUxQSGgBAAABkCvbtmlbNa5tG5GtZ9u2bdu27di2bds2Ir93MIKFvfcfRMQEwOwmrWBt4OX93tZ04Ps0jSZD8gz5X6Sjj8ZRPl9QxVuvk4M87K66S/Lr/jbhGqFnSX6voDrsoHh9VIaiG8UZqrztEvL1hkahAHxPSo4HKpDxXEb+ur2oRnQDG/nrBz8WqDBARfLX+dukbcQyspuG/34d6U3PGj+4RAPlvkt+2RRTkPiUB3UwT/JyyWvJ9xz4H+RtrdiHgm1Kzn5hqzfcV/C1Fvo5SPJ7ieeQt2Q7ABP4US/yssDNnsjbfT0RQD++10Mvm/CnGhCc4wqgG+8aiLwqcI075D241QDGOISXqYoJ7GUk673wp53M/fDDaCPeWwUukNV6Xg+Gu0k2uwqRk5rBeN5n4bC/EBgJE0OP6pi8QtjsasEYYRws7EPyfY4Vw0jOcrViE7k9FBZW+PFnTTTMdy25frWZO0x3Da02p0c4zARWUDggPAIAAPAMAJ0BKiAAIAA+SRqLRCKhoRv9VAAoBISgDA6iAN4yrDXPJdYvWLJVPMvxS0TP83+W7LjtIm34Hmp/4foLf1Xka+U/9z7gX8U/mH+L/OD+58hf+wCaZLs74xmHBipg3QJXLivi+54WrAjQba78EAAA/v9UDXV1PQQR5ytsRkbZb8fLciH+Pe/mcxc1AbfXkFwzv1DxgpvUafzsV6fXyaBbRIzH5JvnJ+bqinv+SmoKLH2sqwRkTIq75jcsIt6TKXpfCoD3Wsr/vbe8IImaKBHvMJVjANLw9cNGuUqE3GW3f4+4/ZtFBkLvaCQEdDw3goAniUmwm/k6403Tn3/H++v4TpOKDJ46eN5QOEyRE7uvL1a6DJMPV7aMmZVYVLv7Mcm0psVKd/wp/pPzR/Q+IuoAzFb+/ZuXPhm1+VvqdibLf5uyr+/5i6SKxmY9ACiGIvw6G+igklzcOd+UgpIfIM7cGL2KyG0TpGq05a1H/t6Gv9OhdVQ+BrMux1wRoCYQJmS+7/Mv7bL9P5rd/xZjA20VUs9pL6l41FDXnH+Ty14JtVh/8M3Dq7lUZZfX+PAuJu78Ps34okWa+mTxKzot8L/iIGUxlhS5Dk2p5uYulfbvklv13Uhz3Px/Hj/9DtQP/4XkSaAWIP+W0TtcqxCN0x/7nw6GdurvdHk89jrIfZrSX0iQfmUfO8U/gSLpkjH+GvqsIg4iy6yd57VZGkMIAOmHpVfY/fF8b//IMDashHLZSayvnY0SrCXb8AAA", "alsoOn": ["net.fanfox", "com.mangahome"], "version": "1.2.0"});

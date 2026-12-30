@@ -201,6 +201,7 @@ const MANGAFOX_REVISION = 2;
  * @property {string[]} languages
  * @property {string[]} [moreHosts]
  * @property {string} [pageExt]  of the directory's pages, '.html' by default
+ * @property {string[]} [alsoOn]  extensions with the same series under the same ids
  * @property {number} [rev]
  * @property {string} [icon]
  */
@@ -272,6 +273,7 @@ function mangafox(c) {
       site: SITE + '/',
       languages: c.languages,
       hosts: [BARE, ...(c.moreHosts || [])],
+      alsoOn: c.alsoOn,
       rateLimits: [{ host: BARE, requests: 1, seconds: 1 }],
       links: [{ match: '^https?://(?:www\\.|m\\.)?' + BARE.replace(/\./g, '\\.') + '/(?:roll_)?manga/([^/?#]+)', id: '$1' }],
       feeds: [
@@ -373,4 +375,4 @@ function mangafox(c) {
   };
 }
 
-var extension = mangafox({"file": "mangafox", "id": "net.fanfox", "name": "MangaFox", "site": "https://fanfox.net", "languages": ["en"], "moreHosts": ["mfcdn.net", "mangafox.me"], "version": "1.2.0"});
+var extension = mangafox({"file": "mangafox", "id": "net.fanfox", "name": "MangaFox", "site": "https://fanfox.net", "languages": ["en"], "moreHosts": ["mfcdn.net", "mangafox.me"], "alsoOn": ["cc.mangahere", "com.mangahome"], "version": "1.2.0"});
