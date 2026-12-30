@@ -65,5 +65,6 @@
   {"file": "zinmangaart", "id": "art.zinmanga", "name": "ZinManga.art", "site": "https://www.zinmanga.art", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "zinmangaart.png"},
   {"file": "zinmanganet", "id": "net.zinmanga", "name": "Zinmanga.net", "site": "https://www.zinmanga.net", "languages": ["en"], "listing": "search", "chapterApi": true, "icon": "zinmanganet.png"},
   {"file": "toonily", "id": "com.toonily", "name": "Toonily", "site": "https://toonily.com", "languages": ["en"], "path": "serie", "about": "Manhwa and webtoons", "icon": "toonily.png"},
-  {"file": "toongod", "id": "org.toongod", "name": "ToonGod", "site": "https://www.toongod.org", "languages": ["en"], "path": "webtoon", "about": "Manhwa and webtoons"}
+  {"file": "toongod", "id": "org.toongod", "name": "ToonGod", "site": "https://www.toongod.org", "languages": ["en"], "path": "webtoon", "about": "Manhwa and webtoons"},
+  {"file": "manhwaonline", "id": "com.manhwa-online", "name": "Manhwa-Online", "site": "https://manhwa-online.com", "languages": ["es"], "icon": "manhwaonline.png"}
 ]

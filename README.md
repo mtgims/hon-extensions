@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-181 extensions.
+193 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -37,6 +37,7 @@ keeping it.
 | --- | --- | --- |
 | 1Manga.co | English | 1manga.co |
 | AllPornComic.io | English | allporncomic.io |
+| AnimeBBG | Spanish | animebbg.net |
 | AP Comics | English | apcomics.org |
 | ApollComics | Spanish | apollcomics.es |
 | Arena Scans | English | arenascan.com |
@@ -61,6 +62,7 @@ keeping it.
 | Decadence Scans | English | reader.decadencescans.com |
 | DoujinHentai | Spanish | doujinhentai.net |
 | DoujinsHell | Spanish | doujinshell.net |
+| Dragon Translation | Spanish | dragontranslation.org |
 | Dynasty Scans | English | dynasty-scans.com |
 | E-Hentai | many | e-hentai.org |
 | Eris Scans | English | erisscans.com |
@@ -86,6 +88,7 @@ keeping it.
 | Hive Scans | English | hivetoons.org |
 | HM2D | English | doujindistrict.com |
 | Hunlight Comics | English | hunlightcomics.com |
+| Ikigai Mangas | Spanish | visualikigai.cmpunjabrashancard.pk |
 | InManga | Spanish | inmanga.com |
 | Inmortal Scan | Spanish | scan-inmortal.com |
 | Inventario Oculto | Spanish | inventariooculto.com |
@@ -103,9 +106,11 @@ keeping it.
 | Kun Manga Online | English | kunmanga.online |
 | KunManga.co.uk | English | kunmanga.co.uk |
 | Lector Asteria | Spanish | visor.chifa-tong.online |
+| LectorJPG | Spanish | visorjpg.lat |
 | Lectormanga | Spanish | lector-mangas.lat |
 | LectorTMO (unoriginal) | Spanish | lectortmo.vip |
 | LeerCapitulo | Spanish | leercapitulo.co |
+| LeerManhwas | Spanish | leermanhwas.com |
 | LHTranslation | English | lhtranslation.net |
 | Lily Manga | English | lilymanga.net |
 | Lovesjane Scans | English | lovesjane.site |
@@ -136,8 +141,10 @@ keeping it.
 | MangaHome | English | mangahome.com |
 | Mangakakalot.fun | English | mangakakalot.fun |
 | MangaKatana | English | mangakatana.com |
+| MangaLect | Spanish | mangalect.org |
 | MangaManiacs | English | mangamaniacs.org |
 | MangaNel | English | manganel.me |
+| MangaOni | Spanish | manga-oni.com |
 | MangaOnline.fun | English | mangaonline.fun |
 | MangaOwl.io | English | mangaowl.io |
 | MangaPanda.onl | English | mangapanda.onl |
@@ -153,8 +160,10 @@ keeping it.
 | Manhuanext | English | manhuanext.com |
 | ManhuaTop | English | manhuatop.org |
 | Manhwa Reads | English | manhwareads.com |
+| Manhwa-Online | Spanish | manhwa-online.com |
 | Manhwa18.cc | English | manhwa18.cc |
 | ManhwaDen | English | manhwaden.com |
+| ManhwaOnline.org | English | manhwaonline.org |
 | ManhwaShot | Spanish | manhwashot.lat |
 | ManhwaUS | English | manhwaus.net |
 | ManhwaWeb | Spanish | manhwaweb.com |
@@ -191,6 +200,8 @@ keeping it.
 | Siren Scans | English | sirenscans.net |
 | SkyMangas | Spanish | skymangas.com |
 | Sleepy Translations | English | sleepytranslations.com |
+| SPN Manga | Spanish | spnmanga.com |
+| SubManhwa | Spanish | submanhwa.com |
 | Taurus Fansub | Spanish | lectortaurus.com |
 | TCB Scans | English | tcbonepiecechapters.com |
 | Thunder Scans | English | en-thunderscans.com |
@@ -215,6 +226,7 @@ keeping it.
 | Yuri-Online | Spanish | yuri-online.com |
 | ZinManga.art | English | zinmanga.art |
 | Zinmanga.net | English | zinmanga.net |
+| Zonatmo.org | Spanish | zonatmo.org |
 | Zonatmo.to | Spanish | zonatmo.to |
 
 </details>

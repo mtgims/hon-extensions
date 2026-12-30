@@ -1,4 +1,4 @@
 [
-  {"file": "leermanhwas", "id": "com.leermanhwas", "name": "LeerManhwas", "site": "https://leermanhwas.com", "languages": ["es"], "adult": true, "about": "Adult manhwa in Spanish", "path": "manhwa", "words": {"genre": "genero", "author": "autor", "artist": "artista"}, "icon": "leermanhwas.png"},
+  {"file": "leermanhwas", "id": "com.leermanhwas", "name": "LeerManhwas", "site": "https://leermanhwas.com", "languages": ["es"], "about": "Manhwa in Spanish", "path": "manhwa", "words": {"genre": "genero", "author": "autor", "artist": "artista"}, "icon": "leermanhwas.png"},
   {"file": "manhwaonlineorg", "id": "org.manhwaonline", "name": "ManhwaOnline.org", "site": "https://manhwaonline.org", "languages": ["en"], "icon": "manhwaonlineorg.png"}
 ]

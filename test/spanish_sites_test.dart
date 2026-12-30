@@ -124,4 +124,18 @@ void main() {
     expect([item['id'], item['tags'], (item['thumb'] as Map)['url'], r['next']], ['luna', ['genre:drama'], 'https://images.mangalect.org/file/leermangaesp/portadas/luna.webp', 2]);
     expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': '1.00'}])), ['https://images.mangalect.org/file/leermangaesp/mangas/7/capitulo_1.00/pagina_001.webp']);
   });
+
+  test('Dragon Translation’s cards are found by their links, whatever their class', () async {
+    const card = '<a class="x9f2" href="https://dragontranslation.org/manga/luna/" title="Luna"><img src="https://dragontranslation.org/luna.webp"></a>';
+    final e = await onSite('dragontranslation', {
+      'dragontranslation.org/manga/page/2/?m_orderby=views': '$card<a href="https://dragontranslation.org/manga/luna/capitulo-1/" title="Leer">1</a><a href="https://dragontranslation.org/manga/page/3/?m_orderby=views">3</a>',
+      'dragontranslation.org/manga/luna/': '<h1>LUNA</h1><div><a href="https://dragontranslation.org/manga-genre/accion/">Accion</a></div><div id="sinfoGrid"><div><span class="l">Estado</span><span class="v">OnGoing</span></div></div>',
+      'dragontranslation.org/manga/luna/ajax/chapters/': '<li class="wp-manga-chapter"><a href="https://dragontranslation.org/manga/luna/capitulo-2/">Capitulo 2</a></li><li class="wp-manga-chapter"><a href="https://dragontranslation.org/manga/luna/capitulo-1/">Capitulo 1</a></li>',
+    });
+    final r = await search(e, {'feed': 'popular'}, 2);
+    expect([ids(r), r['next']], [['luna'], 3]);
+    final item = (await e.call('item', ['luna']))! as Map;
+    expect(item['tags'], ['genre:accion', 'status:ongoing']);
+    expect(chaptersOf(item, 'id'), ['capitulo-1', 'capitulo-2']);
+  });
 }
