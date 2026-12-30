@@ -158,6 +158,8 @@ class TapeProxy {
   // Reads the proxy request's head, then joins the connection to the internal server for that
   // host: TLS after CONNECT, plain HTTP otherwise.
   void _accept(Socket client) {
+    // A write to a side that hung up fails here, apart from the reading, which closes both.
+    client.done.ignore();
     final head = BytesBuilder();
     late StreamSubscription<Uint8List> sub;
     sub = client.listen((data) async {
@@ -179,6 +181,7 @@ class TapeProxy {
           server = await (_plain ??= _serve(null, null));
         }
         final up = await Socket.connect(InternetAddress.loopbackIPv4, server.port);
+        up.done.ignore();
         up.add(connect ? bytes.sublist(end) : bytes);
         up.listen(client.add, onDone: client.destroy, onError: (_) => client.destroy());
         sub
