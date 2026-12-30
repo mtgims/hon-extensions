@@ -183,14 +183,14 @@ async function opensOne(source, items, which = 'first') {
 }
 
 // @ts-check
-// MangaFox (fanfox.net), from its HTML pages: /directory (popular, ?latest), /search (title,
+// MangaFox (fanfox.net) and its sister MangaHere, from their HTML pages: /directory (popular, ?latest), /search (title,
 // genres in and out), chapters on the series page, pages from the mobile site's scrolling reader
-// (m.fanfox.net/roll_manga). Built with what Keiyoushi's MangaFox extension for Mihon
+// (m.<site>/roll_manga). Built with what Keiyoushi's MangaFox extension for Mihon
 // (src/en/mangafox) learned about the site.
 
 // Raised when this file changes in a way users should get: the version is
 // 1.<MANGAFOX_REVISION>.<its own rev>.
-const MANGAFOX_REVISION = 1;
+const MANGAFOX_REVISION = 2;
 
 /**
  * @typedef {object} MangaFoxSite
@@ -200,6 +200,7 @@ const MANGAFOX_REVISION = 1;
  * @property {string} site  https://host, no trailing slash
  * @property {string[]} languages
  * @property {string[]} [moreHosts]
+ * @property {string} [pageExt]  of the directory's pages, '.html' by default
  * @property {number} [rev]
  * @property {string} [icon]
  */
@@ -208,7 +209,7 @@ const MANGAFOX_REVISION = 1;
 function mangafox(c) {
   const SITE = c.site.replace(/\/+$/, '');
   const BARE = SITE.replace(/^https?:\/\//, '').replace(/^www\./, '');
-  const MOBILE = SITE.replace('://', '://m.');
+  const MOBILE = 'https://m.' + BARE;
   const REF = { Referer: SITE + '/' };
   const seriesUrl = (/** @type {string} */ id) => SITE + '/manga/' + id + '/';
   const GENRES = /** @type {Array<[string, number]>} */ ([
@@ -284,7 +285,7 @@ function mangafox(c) {
       const page = cursor || 1;
       const text = q.text.trim();
       if (!text && !q.include.length && !q.exclude.length) {
-        const r = await get(SITE + '/directory/' + (page > 1 ? page + '.html' : '') + (q.feed === 'popular' ? '' : '?latest'));
+        const r = await get(SITE + '/directory/' + (page > 1 ? page + (c.pageExt || '.html') : '') + (q.feed === 'popular' ? '' : '?latest'));
         const items = await cards(r, 'ul.manga-list-1-list li');
         return { items, next: (await r.select('.pager-list-left a.active + a + a')).length ? page + 1 : null };
       }
@@ -372,4 +373,4 @@ function mangafox(c) {
   };
 }
 
-var extension = mangafox({"file": "mangafox", "id": "net.fanfox", "name": "MangaFox", "site": "https://fanfox.net", "languages": ["en"], "moreHosts": ["mfcdn.net", "mangafox.me"], "version": "1.1.0"});
+var extension = mangafox({"file": "mangafox", "id": "net.fanfox", "name": "MangaFox", "site": "https://fanfox.net", "languages": ["en"], "moreHosts": ["mfcdn.net", "mangafox.me"], "version": "1.2.0"});
