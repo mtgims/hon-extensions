@@ -4,8 +4,16 @@ import 'dart:io';
 import 'package:extension_engine/extension_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class InTurn {
+  InTurn(this.answers);
+  final List<Object> answers;
+  var _asked = 0;
+  Object next() => answers[_asked < answers.length ? _asked++ : answers.length - 1];
+}
+
 /// Answers from [pages], by address without `https://` (with its query first, then without);
-/// anything else is a 404. A value that isn't text is sent as JSON.
+/// anything else is a 404. A value that isn't text is sent as JSON, a [Uri] as a redirect there,
+/// and [InTurn] gives another answer each time.
 class MadeUpSite implements Transport {
   MadeUpSite(this.pages, [this.only = const {}]);
 
@@ -20,7 +28,9 @@ class MadeUpSite implements Transport {
     final plain = '${uri.host}${uri.path}';
     final needed = only['$method $plain'];
     if (needed != null && !'${utf8.decode(body ?? const [])}\n${headers['cookie']}'.contains(needed)) return TransportResponse(403, const {}, Stream.value(utf8.encode(jsonEncode(pages['403']))));
-    final page = pages[uri.hasQuery ? '$plain?${uri.query}' : plain] ?? pages[plain];
+    var page = pages[uri.hasQuery ? '$plain?${uri.query}' : plain] ?? pages[plain];
+    if (page is InTurn) page = page.next();
+    if (page is Uri) return TransportResponse(302, {'location': ['$page']}, const Stream.empty());
     return TransportResponse(
       page == null ? 404 : 200,
       {'content-type': [page is String? ? 'text/html; charset=UTF-8' : 'application/json']},

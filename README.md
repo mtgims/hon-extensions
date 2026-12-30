@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-199 extensions.
+200 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -229,6 +229,7 @@ keeping it.
 | Weeb Central | English | weebcentral.com |
 | Writer Scans | English | writerscans.com |
 | YakshaComics | English | yakshacomics.com |
+| YupManga | Spanish | yupmanga.com |
 | Yuri-Online | Spanish | yuri-online.com |
 | ZinManga.art | English | zinmanga.art |
 | Zinmanga.net | English | zinmanga.net |
@@ -356,6 +357,8 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | EternalMangas | [`es/eternalmangas`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/eternalmangas) | Where its pages keep the chapter list |
 | LectorTMO (unoriginal) | [`es/lectortmounoriginal`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/lectortmounoriginal) | The catalogue's AJAX call and its nonce |
 | MangaVault | [`es/mangavault`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/mangavault) | The sum its API asks for, and the tokens in its pages |
+| M440 | [`lib-multisrc/mmrcms`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mmrcms) | How the full list and its genres are asked |
+| YupManga | [`es/yupmanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/yupmanga) | How a chapter is opened, and the ad page before it |
 | Code Arc | [`es/codearc`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/codearc) | Where the lists and the series data are, and the page API |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |

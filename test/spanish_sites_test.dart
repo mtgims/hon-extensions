@@ -225,6 +225,58 @@ void main() {
     expect(chaptersOf(item, 'title'), ['Capítulo 1: Broma', 'Locked: Capítulo 2']);
   });
 
+  test('M440 lists by views and by one of its genres', () async {
+    const media = '<div class="media"><a href="https://m440.in/manga/luna"><img src="x.jpg"></a><h5 class="media-heading"><a href="https://m440.in/manga/luna"> Luna </a></h5></div>';
+    final e = await onSite('m440', {
+      'm440.in/manga-list': '<a class="category" href="https://m440.in/manga-list?cat=7">Acción</a>',
+      'm440.in/filterList': '$media<ul class="pagination"><li><a rel="next" href="?page=2">»</a></li></ul>',
+    });
+    for (final q in [
+      {'text': '', 'include': const <String>[], 'exclude': const <String>[], 'filters': const {}, 'feed': 'views'},
+      {'text': '', 'include': ['genre:acción'], 'exclude': const <String>[], 'filters': const {}, 'feed': null},
+    ]) {
+      final r = (await e.call('search', [q, null]))! as Map;
+      expect([for (final i in r['items'] as List) (i as Map)['id']], ['luna']);
+      expect(r['next'], 2);
+    }
+    expect(await e.call('suggest', ['accion']), [{'tag': 'genre:acción'}]);
+  });
+
+  test('YupManga answers its question on the series page, without that page’s scripts', () async {
+    const site = 'www.yupmanga.com';
+    var asked = '';
+    final e = await onSite('yupmanga', {
+      '$site/series.php': '<main><em class="slpec">x</em><img src="a.jpg"><script>ads()</script></main>',
+      '$site/ajax/get_challenge.php': {'success': true, 'challenge_id': 'q1', 'challenge_js': 'return 42'},
+      '$site/ajax/open_chapter.php': {'success': true, 'token': 't0', 'chapter_id': 'AB'},
+      '$site/reader_v2.php': '<script>const cfg = { totalPages: 2 };</script>',
+    }, only: {'POST $site/ajax/get_challenge.php': 'chapter_key=1.00', 'POST $site/ajax/open_chapter.php': 'answer=42'}, run: (r) {
+      asked = r.html ?? '';
+      return {'answer': '42'};
+    });
+    expect(urlsOf(await e.call('pages', [{'id': '0HL9', 'chapter': '1.00'}])), [
+      'https://$site/image-proxy-v2.php?chapter=AB&page=1&token=t0&context=reader',
+      'https://$site/image-proxy-v2.php?chapter=AB&page=2&token=t0&context=reader',
+    ]);
+    expect(asked, contains('slpec'));
+    expect(asked, isNot(contains('ads()')));
+  });
+
+  test('YupManga waits out an ad page’s countdown before the chapter', () async {
+    const site = 'www.yupmanga.com';
+    final e = await onSite('yupmanga', {
+      '$site/series.php': '<main></main>',
+      '$site/ajax/get_challenge.php': {'success': true, 'challenge_id': 'q1', 'challenge_js': 'return 42'},
+      '$site/ajax/open_chapter.php': {'success': true, 'token': 't0', 'chapter_id': 'AB'},
+      '$site/reader_v2.php': InTurn([Uri.parse('https://$site/box-modal.php?chapter=AB'), '<script>const cfg = { totalPages: 1 };</script>']),
+      '$site/box-modal.php': '<script>const adTicket = {"chapter":"AB","nonce":"n1"}; let countdown = 2;</script>',
+      '$site/ajax/complete_ad_interstitial.php': {'success': true},
+    }, run: (_) => {'answer': '42'});
+    final took = Stopwatch()..start();
+    expect(urlsOf(await e.call('pages', [{'id': '0HL9', 'chapter': '1.00'}])), ['https://$site/image-proxy-v2.php?chapter=AB&page=1&token=t0&context=reader']);
+    expect(took.elapsed, greaterThanOrEqualTo(const Duration(seconds: 2)));
+  });
+
   test('Code Arc asks for the reader pass, and its picture server gets it too', () async {
     const pages = 'mangas.codearctraducciones.com/api/mangas/reader-pages';
     final e = await onSite('codearc', {
