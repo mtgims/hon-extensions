@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 6;
+const MADARA_REVISION = 7;
 
 /**
  * @typedef {object} MadaraSite
@@ -473,8 +473,11 @@ function madara(c) {
     // The AJAX list is the whole one where a site has it; a series page may show only a few.
     /** @type {Awaited<ReturnType<typeof chapterRows>>} */
     let rows = [];
+    let refused = false;
     for (let t = 1; t <= (c.pagedChapters ? 100 : 1); t++) {
       const r = await host.fetch(seriesUrl(id) + 'ajax/chapters/' + (c.pagedChapters ? '?t=' + t : ''), { method: 'POST', headers: XHR, body: '' });
+      // The IP2Location Country Blocker plugin's page.
+      if (r.status === 403 && /<title>Error 403: Access Denied<\/title>/.test(await r.text())) refused = true;
       const more = r.ok ? await chapterRows(r) : [];
       if (!more.length || (rows.length && more[more.length - 1].href === rows[rows.length - 1].href)) break;
       rows.push(...more);
@@ -488,6 +491,7 @@ function madara(c) {
         if (r.ok) rows = await chapterRows(r);
       }
     }
+    if (!rows.length && refused) throw host.error('blocked', c.name + ' refuses its chapter lists to your country or network. If you use a VPN, try another country or turn it off.');
     /** @type {Hon.Chapter[]} */
     const out = [];
     const seen = new Set();
@@ -720,6 +724,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.7.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.manhuaplus","name":"Manhua Plus","site":"https://manhuaplus.com","languages":["en"],"icon":"data:image/webp;base64,UklGRuICAABXRUJQVlA4INYCAACQEACdASpgAGAAPlEokEWjoqGUCqyYOAUEoAeDH278a6k7qm+pD7bt9L5gP10/YDsHfrh6MHWAfrd7AH7Y+l77In7cekz//9bFDkRRDroi2tSWb3ebzoNn/wGcV0VmFqdQrNB5ukgW+AEJFhK2wL+5otrbpldWoF9qBObi+yLTRaMLBxK1xakWoV5vdygA/vrXgEJrpXqY3Z4nKiQCY+cg8b8RSjf+db+FDEFK3246drw/Uu9woVyZaUs8MMTfy8M91dQ6RyX8jzxXVXZn/ZnRdex8jfy37GIL+lyG+jBkk/z1X2UImx6bWkxgDrCq719GEy+Wvi/H6mOWSdWDx7IFawX0Ubi++pHBmvl7UaB+gUTc4rjk/HPYnchCn0e5leApmVDiC5lchsYEcbOiO7nO2zRt3Wdu/JB9/vt7VbHiY8Q5Irv8f92GAdVjlUFKFonkpQL/GtQxXUV+Zw3/VecSNNGuW7tGMG+HImkL/CpMqrAvLG1d3UUzP1jBNEf6I51AjMHcK854b3Wk1tvx1KIPZuTpnE/zB+hSP7wifP1K09HLF9gNg6FpjwBA+5HG7bmGh20OIYjSO+FLigU5D1ZvJ+LzTbKe5Ejnpt8OKXpZEPzBGoQ3oKKN8+VguWB+vOS3y7HfltH9qz034JT4HG420aeg+MkKRb0638bjmf4eHXYiHrovhindZJXqPjylQ3+OsWGLrl5v+D7e3u6WMa7ljrFAFNCGavNTfXgK77/P4dhf9wrtqwS2B8KUV4CvVapMzZQzCfwmhc1F3KbyFxfaHaiRhqGymfAABP/LLWDUh0N1dZVqtqHx2hlr76rQGv/C6b7IeI13YLoqavDmErZLO3ZhMn16SVzUEn2Ya7tkX4dCmHjO0ik9+H2z8ivR3z0cfVH3b6WnYrfN3amDqMC7TtqLnb75uA7YD0JEoXgD44efwTxAUJnsQ71rH9evoUTYAAAAAAA=","version":"1.6.0"});
+;var extension = theme.extension({"id":"com.manhuaplus","name":"Manhua Plus","site":"https://manhuaplus.com","languages":["en"],"icon":"data:image/webp;base64,UklGRuICAABXRUJQVlA4INYCAACQEACdASpgAGAAPlEokEWjoqGUCqyYOAUEoAeDH278a6k7qm+pD7bt9L5gP10/YDsHfrh6MHWAfrd7AH7Y+l77In7cekz//9bFDkRRDroi2tSWb3ebzoNn/wGcV0VmFqdQrNB5ukgW+AEJFhK2wL+5otrbpldWoF9qBObi+yLTRaMLBxK1xakWoV5vdygA/vrXgEJrpXqY3Z4nKiQCY+cg8b8RSjf+db+FDEFK3246drw/Uu9woVyZaUs8MMTfy8M91dQ6RyX8jzxXVXZn/ZnRdex8jfy37GIL+lyG+jBkk/z1X2UImx6bWkxgDrCq719GEy+Wvi/H6mOWSdWDx7IFawX0Ubi++pHBmvl7UaB+gUTc4rjk/HPYnchCn0e5leApmVDiC5lchsYEcbOiO7nO2zRt3Wdu/JB9/vt7VbHiY8Q5Irv8f92GAdVjlUFKFonkpQL/GtQxXUV+Zw3/VecSNNGuW7tGMG+HImkL/CpMqrAvLG1d3UUzP1jBNEf6I51AjMHcK854b3Wk1tvx1KIPZuTpnE/zB+hSP7wifP1K09HLF9gNg6FpjwBA+5HG7bmGh20OIYjSO+FLigU5D1ZvJ+LzTbKe5Ejnpt8OKXpZEPzBGoQ3oKKN8+VguWB+vOS3y7HfltH9qz034JT4HG420aeg+MkKRb0638bjmf4eHXYiHrovhindZJXqPjylQ3+OsWGLrl5v+D7e3u6WMa7ljrFAFNCGavNTfXgK77/P4dhf9wrtqwS2B8KUV4CvVapMzZQzCfwmhc1F3KbyFxfaHaiRhqGymfAABP/LLWDUh0N1dZVqtqHx2hlr76rQGv/C6b7IeI13YLoqavDmErZLO3ZhMn16SVzUEn2Ya7tkX4dCmHjO0ik9+H2z8ivR3z0cfVH3b6WnYrfN3amDqMC7TtqLnb75uA7YD0JEoXgD44efwTxAUJnsQ71rH9evoUTYAAAAAAA=","version":"1.7.0"});

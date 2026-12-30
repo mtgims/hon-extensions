@@ -37,7 +37,8 @@ async function checked(r) {
 
 /** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
 async function get(path, query) {
-  return checked(await host.fetch(SITE + path, { query }));
+  // Without a Referer of its own, the site drops the words of a search and sends the whole list.
+  return checked(await host.fetch(SITE + path, { query, headers: { Referer: SITE + '/' } }));
 }
 
 /** @param {string} s */

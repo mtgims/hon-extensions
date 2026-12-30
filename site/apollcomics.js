@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 6;
+const MADARA_REVISION = 7;
 
 /**
  * @typedef {object} MadaraSite
@@ -473,8 +473,11 @@ function madara(c) {
     // The AJAX list is the whole one where a site has it; a series page may show only a few.
     /** @type {Awaited<ReturnType<typeof chapterRows>>} */
     let rows = [];
+    let refused = false;
     for (let t = 1; t <= (c.pagedChapters ? 100 : 1); t++) {
       const r = await host.fetch(seriesUrl(id) + 'ajax/chapters/' + (c.pagedChapters ? '?t=' + t : ''), { method: 'POST', headers: XHR, body: '' });
+      // The IP2Location Country Blocker plugin's page.
+      if (r.status === 403 && /<title>Error 403: Access Denied<\/title>/.test(await r.text())) refused = true;
       const more = r.ok ? await chapterRows(r) : [];
       if (!more.length || (rows.length && more[more.length - 1].href === rows[rows.length - 1].href)) break;
       rows.push(...more);
@@ -488,6 +491,7 @@ function madara(c) {
         if (r.ok) rows = await chapterRows(r);
       }
     }
+    if (!rows.length && refused) throw host.error('blocked', c.name + ' refuses its chapter lists to your country or network. If you use a VPN, try another country or turn it off.');
     /** @type {Hon.Chapter[]} */
     const out = [];
     const seen = new Set();
@@ -720,6 +724,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.7.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"es.apollcomics","name":"ApollComics","site":"https://apollcomics.es","languages":["es"],"adult":true,"about":"Adult comics","icon":"data:image/webp;base64,UklGRpwEAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSAQEAAABoEVb2/FIevOnbEyl1rRt27Zt27Zt27Zt27aispGU/kqeiy8/09e9ImIC6J+OPfxcldJ46YqWKlUoxMNJApddHuqiiK7R9KP3P/38+fHO3vHV/IhC61XxVFfjGLzMr0De4TdjsoFsq4UHeNORdjmXxz4uoCq3FXak9pHNs+O9dCD99eYx7VsN3vieB+LuxeBbEVUVeg3goI9MunlRgP3dmELuRERuJVfHgf2qrv4WAIbK8oRuSQf4UxU0JOg9KpoxVFCT/wkA4KdxcgRuyATsp/KSWI/pVgCR1dVU08zgbk4Z3KdaALwsT+J1J5hqKtLOtTlIaC9DUzOAlH4ktXGEynI+gD4VALZ5StKdA4Br/0vyPQhE1VZRp6TksTeZLyUl9UoGYB1M0jsnIa6Berx241meMZkAMkZJCToPAJ+LypD7uarK/cASrswPALgYLKFuBHPEWwa3jWriJvBhdch7NxPdWBw30waAn0hydk9LaqQa3U2c9ifqlAjAvsJNVOA5AEhqJUvhwxerqqZFQvoQIsp5HwBeFxJV7AtjLCcL5x/kphb39fhQjIi0s3gAlv6i6kYzH/LJoubiH7DWlYioqhEAjvuJ6W5h7oU62fDMuKbE+h9nTNXEjMhizvk7V9Al3NQ5oJ6pAPhZWhFTbMwZP+dqEMNP5Bzlew4AD3KKmGn/C7itxM/y5Fi7yAYgqZOIiTbmSrBTFX6Hk3mCgtmgwA4xALDTS2hgOvMij1MNtMJw+5bgUyvzvaxQy0TmZ0lnCjgBGTMncAIVjUxCC2eqG267Mkfk7BV/AOCmTiDnY4af6EQuS2CsRlpO2GMtE9dUwH0Lg6M+zlPwFU75kegmMQCwxs0R9Uhl9JXk8fdWQw9LxhASr7vJvC8mkP85kz1PK4fPsl3llfM7hh9lJGim8QCsQwS00zMB4GMpOeqHp3ZWrpYZR3wkUGUjAJz2d0TFXjHZ672lBezHrRyKcQvtWaNJqu9xxlxbgBuRCgCxvTkpLiOTU/uQ4gVfIbKuJOpvAZC9yMURheyxAcC3FhpxmnYGHA9RzGN+Jr4WkVbkEwB8KCtARa4x+NrdS4xnl294W4WU9hsVBUS05CQF32CyjxYWoLLX7AAQta6cqyOP8usiYeigUcarcKvt8QDsH+e3LBKiFXDPUbzlsigG/J2BZYM5hoodsACA7cv6PnWqVKrbd+t3O772cCVFNf0+JUEw8dvl4gJNH/5IhnCGcUuQAwoZ88kGNi3GbI5NB1JO1tGSQuP0+j+CeuOr8gJdfxj1f4T1phP/OSJt2QUvku1wzIed7KsjxXWly4gt4SUQWLqM+AJaASKXAl2Wnrz//uPzCzsn1Aigv7PWW5evYE5/d/qXb1ZQOCByAAAA0AYAnQEqYABgAD5NHItEIqGhGc+cACgExLSAAEhx9yvBOWaz1D3Abvgo4CRG2hmIKV3jG7dWKbw95oe76MeAAP79Nmg2//+oMA+P0W////shvZ/WdWAHP//1BgeP//UhEMs/3JP///2Q0naxX/0+cAAA","version":"1.6.0"});
+;var extension = theme.extension({"id":"es.apollcomics","name":"ApollComics","site":"https://apollcomics.es","languages":["es"],"adult":true,"about":"Adult comics","icon":"data:image/webp;base64,UklGRpwEAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSAQEAAABoEVb2/FIevOnbEyl1rRt27Zt27Zt27Zt27aispGU/kqeiy8/09e9ImIC6J+OPfxcldJ46YqWKlUoxMNJApddHuqiiK7R9KP3P/38+fHO3vHV/IhC61XxVFfjGLzMr0De4TdjsoFsq4UHeNORdjmXxz4uoCq3FXak9pHNs+O9dCD99eYx7VsN3vieB+LuxeBbEVUVeg3goI9MunlRgP3dmELuRERuJVfHgf2qrv4WAIbK8oRuSQf4UxU0JOg9KpoxVFCT/wkA4KdxcgRuyATsp/KSWI/pVgCR1dVU08zgbk4Z3KdaALwsT+J1J5hqKtLOtTlIaC9DUzOAlH4ktXGEynI+gD4VALZ5StKdA4Br/0vyPQhE1VZRp6TksTeZLyUl9UoGYB1M0jsnIa6Berx241meMZkAMkZJCToPAJ+LypD7uarK/cASrswPALgYLKFuBHPEWwa3jWriJvBhdch7NxPdWBw30waAn0hydk9LaqQa3U2c9ifqlAjAvsJNVOA5AEhqJUvhwxerqqZFQvoQIsp5HwBeFxJV7AtjLCcL5x/kphb39fhQjIi0s3gAlv6i6kYzH/LJoubiH7DWlYioqhEAjvuJ6W5h7oU62fDMuKbE+h9nTNXEjMhizvk7V9Al3NQ5oJ6pAPhZWhFTbMwZP+dqEMNP5Bzlew4AD3KKmGn/C7itxM/y5Fi7yAYgqZOIiTbmSrBTFX6Hk3mCgtmgwA4xALDTS2hgOvMij1MNtMJw+5bgUyvzvaxQy0TmZ0lnCjgBGTMncAIVjUxCC2eqG267Mkfk7BV/AOCmTiDnY4af6EQuS2CsRlpO2GMtE9dUwH0Lg6M+zlPwFU75kegmMQCwxs0R9Uhl9JXk8fdWQw9LxhASr7vJvC8mkP85kz1PK4fPsl3llfM7hh9lJGim8QCsQwS00zMB4GMpOeqHp3ZWrpYZR3wkUGUjAJz2d0TFXjHZ672lBezHrRyKcQvtWaNJqu9xxlxbgBuRCgCxvTkpLiOTU/uQ4gVfIbKuJOpvAZC9yMURheyxAcC3FhpxmnYGHA9RzGN+Jr4WkVbkEwB8KCtARa4x+NrdS4xnl294W4WU9hsVBUS05CQF32CyjxYWoLLX7AAQta6cqyOP8usiYeigUcarcKvt8QDsH+e3LBKiFXDPUbzlsigG/J2BZYM5hoodsACA7cv6PnWqVKrbd+t3O772cCVFNf0+JUEw8dvl4gJNH/5IhnCGcUuQAwoZ88kGNi3GbI5NB1JO1tGSQuP0+j+CeuOr8gJdfxj1f4T1phP/OSJt2QUvku1wzIed7KsjxXWly4gt4SUQWLqM+AJaASKXAl2Wnrz//uPzCzsn1Aigv7PWW5evYE5/d/qXb1ZQOCByAAAA0AYAnQEqYABgAD5NHItEIqGhGc+cACgExLSAAEhx9yvBOWaz1D3Abvgo4CRG2hmIKV3jG7dWKbw95oe76MeAAP79Nmg2//+oMA+P0W////shvZ/WdWAHP//1BgeP//UhEMs/3JP///2Q0naxX/0+cAAA","version":"1.7.0"});

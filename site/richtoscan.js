@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 6;
+const MADARA_REVISION = 7;
 
 /**
  * @typedef {object} MadaraSite
@@ -473,8 +473,11 @@ function madara(c) {
     // The AJAX list is the whole one where a site has it; a series page may show only a few.
     /** @type {Awaited<ReturnType<typeof chapterRows>>} */
     let rows = [];
+    let refused = false;
     for (let t = 1; t <= (c.pagedChapters ? 100 : 1); t++) {
       const r = await host.fetch(seriesUrl(id) + 'ajax/chapters/' + (c.pagedChapters ? '?t=' + t : ''), { method: 'POST', headers: XHR, body: '' });
+      // The IP2Location Country Blocker plugin's page.
+      if (r.status === 403 && /<title>Error 403: Access Denied<\/title>/.test(await r.text())) refused = true;
       const more = r.ok ? await chapterRows(r) : [];
       if (!more.length || (rows.length && more[more.length - 1].href === rows[rows.length - 1].href)) break;
       rows.push(...more);
@@ -488,6 +491,7 @@ function madara(c) {
         if (r.ok) rows = await chapterRows(r);
       }
     }
+    if (!rows.length && refused) throw host.error('blocked', c.name + ' refuses its chapter lists to your country or network. If you use a VPN, try another country or turn it off.');
     /** @type {Hon.Chapter[]} */
     const out = [];
     const seen = new Set();
@@ -720,6 +724,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.6.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.7.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"top.richtoon.r1","name":"RichtoScan","site":"https://r1.richtoon.top","languages":["es"],"version":"1.6.0"});
+;var extension = theme.extension({"id":"top.richtoon.r1","name":"RichtoScan","site":"https://r1.richtoon.top","languages":["es"],"version":"1.7.0"});

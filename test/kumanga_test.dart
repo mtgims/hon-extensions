@@ -20,12 +20,18 @@ final _renamed = _page('[{"v":2,"NumCap":"413","title":"Maquillaje"},{"v":2,"Num
 const _list = '<body><ul><li class="kk_s_eli"><a href="https://www.kumanga.com/manga/341/komi-san"><img data-src="https://static.kumanga.com/manga/1/341.jpg" '
     'src="/assets/img/cover_default.jpg" alt="Komi-san"><h3>Komi-san</h3></a></li></ul></body>';
 
+const _found = '<body><ul><li class="kk_s_eli"><a href="https://www.kumanga.com/manga/523/naruto"><img data-src="https://static.kumanga.com/manga/1/523.jpg" '
+    'src="/assets/img/cover_default.jpg" alt="Naruto"><h3>Naruto</h3></a></li></ul></body>';
+
 String _upload(int id) => '<div class="cbutton"><a class="btn btn-danger btn-block readButton" href="/manga/c/$id">LEER</a></div>';
 
 class _Site implements Transport {
   @override
   Future<TransportResponse> send(String method, Uri uri, Map<String, String> headers, List<int>? body, Duration timeout) async {
     final (status, html, location) = switch (uri.path) {
+      // Sent on to the whole list, without the words, unless the request comes from the site.
+      '/mangalist' when uri.queryParameters.containsKey('keywords') =>
+        '${headers['referer'] ?? headers['Referer']}'.startsWith('https://www.kumanga.com/') ? (200, _found, null) : (302, '', '/mangalist?&page=1'),
       '/mangalist' => (200, _list, null),
       '/manga/341' => (200, _series, null),
       '/manga/342' => (200, _renamed, null),
@@ -75,6 +81,11 @@ void main() {
   test('the list gives the lazy-loaded cover, not its placeholder', () async {
     final r = await e.call('search', [{'text': '', 'include': [], 'exclude': [], 'sort': '', 'feed': '', 'minPages': 0, 'maxPages': 0, 'filters': {}}, null]) as Map;
     expect([for (final i in r['items'] as List) (i as Map)['thumb']], ['https://static.kumanga.com/manga/1/341.jpg']);
+  });
+
+  test('a search gives what was typed, not the whole list the site sends strangers to', () async {
+    final r = await e.call('search', [{'text': 'naruto', 'include': [], 'exclude': [], 'sort': '', 'feed': '', 'minPages': 0, 'maxPages': 0, 'filters': {}}, null]) as Map;
+    expect([for (final i in r['items'] as List) (i as Map)['title']], ['Naruto']);
   });
 
   test('a chapter several groups uploaded opens the first upload; one with none says so', () async {
