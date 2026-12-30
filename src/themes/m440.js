@@ -1,7 +1,9 @@
 // @ts-check
 // M440.in, on the MMRCMS reader: /lasted?p= (JSON), /search?q= (JSON) and /manga/<slug>, whose
-// chapter list is encrypted in the page with a key that only the site's own script knows. Its other
-// lists stand behind a browser check of their own.
+// chapter list is encrypted in the page with a key that only the site's own script knows. The full
+// list (/filterList) and its genres (/manga-list) ask for a browser check.
+// How the full list is asked and laid out: from Keiyoushi's MMRCMS theme
+// (https://github.com/keiyoushi/extensions-source, Apache License 2.0).
 
 const M440_REVISION = 1;
 
@@ -63,6 +65,15 @@ function m440(c) {
     return run.list;
   }
 
+  /** Its genres and the numbers its list wants for them. @returns {Promise<Array<{ cat: string, name: string }>>} */
+  async function genres() {
+    const kept = await host.cache.get('genres');
+    if (kept) return /** @type {any} */ (kept);
+    const list = (await (await get('/manga-list')).select('a.category', { href: '@href', name: '' })).map((a) => ({ cat: /[?&]cat=(\d+)/.exec(String(a.href))?.[1] || '', name: clean(a.name) })).filter((g) => g.cat && g.name);
+    if (list.length) await host.cache.set('genres', list, 7 * 86400);
+    return list;
+  }
+
   return {
     manifest: {
       id: c.id,
@@ -78,13 +89,15 @@ function m440(c) {
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       images: [{ host: BARE, headers: REF }],
       links: [{ match: '^https?://(?:www\\.)?m440\\.in/manga/([^/?#]+)', id: '$1' }],
-      feeds: [{ key: 'latest', label: 'Latest updates' }],
+      sorts: [{ key: 'latest', label: 'Latest' }, { key: 'views', label: 'Most read' }, { key: 'name', label: 'Name' }],
+      feeds: [{ key: 'latest', label: 'Latest updates' }, { key: 'views', label: 'Most read' }],
+      capabilities: ['suggest'],
     },
 
     async search(q, cursor) {
-      if (q.include.length) throw host.error('site', c.name + ' searches by name alone.');
       const text = q.text.trim();
       if (text) {
+        if (q.include.length) throw host.error('site', c.name + ' searches by name or by genre, not both.');
         if (text.length < 3) throw host.error('site', c.name + ' needs three letters or more.');
         const found = await (await get('/search', { q: text })).json();
         /** @type {Hon.Item[]} */
@@ -92,6 +105,26 @@ function m440(c) {
         return { items, next: null };
       }
       const page = cursor || 1;
+      const sort = q.feed || q.sort || 'latest';
+      if (sort !== 'latest' || q.include.length) {
+        if (q.include.length > 1) throw host.error('site', c.name + ' searches one genre at a time.');
+        /** @type {Record<string, string | number>} */
+        const p = { page, sortBy: sort === 'name' ? 'name' : 'views', asc: String(sort === 'name') };
+        if (q.include.length) {
+          const wanted = plain(q.include[0].replace(/^genre:/, ''));
+          const g = (await genres()).find((x) => plain(x.name) === wanted);
+          if (!g) throw host.error('site', c.name + ' has no genre "' + q.include[0] + '".');
+          p.cat = g.cat;
+        }
+        const r = await get('/filterList', p);
+        /** @type {Hon.Item[]} */
+        const items = [];
+        for (const m of await r.select('div.media', { href: '.media-heading a, .manga-heading a@href', title: '.media-heading a, .manga-heading a' })) {
+          const id = /\/manga\/([^/?#]+)/.exec(String(m.href || ''))?.[1];
+          if (id) items.push({ id, title: clean(m.title), url: seriesUrl(id), kind: 'series', thumb: cover(id) });
+        }
+        return { items, next: items.length && (await r.select('.pagination a[rel="next"]')).length ? page + 1 : null };
+      }
       const d = await (await get('/lasted', { p: page })).json();
       /** @type {Map<string, Hon.Item>} */
       const seen = new Map();
@@ -139,6 +172,11 @@ function m440(c) {
       const urls = (await r.select('#all img', { src: '@data-src' })).map((i) => clean(i.src)).filter(Boolean);
       if (!urls.length) throw host.error('site', c.name + ' has no pages for this chapter.');
       return urls.map((u) => ({ url: resolveUrl(u, SITE + '/'), headers: REF }));
+    },
+
+    async suggest(text) {
+      const t = plain(text);
+      return (await genres()).filter((g) => plain(g.name).includes(t)).slice(0, 20).map((g) => ({ tag: 'genre:' + tagName(g.name) }));
     },
 
     tests: {
