@@ -28,4 +28,7 @@ if [[ $# -gt 0 ]]; then
   key=$(realpath "$1")
   site=$(realpath site)
   (cd "$engine" && dart run extension_engine:repo build "$site" --key "$key" --name "Hon extensions")
+  # Hon refuses an index over 2 MiB, so this stops while there's still room to act.
+  size=$(stat -c %s site/index.json)
+  (( size <= 1887436 )) || { echo "site/index.json is $size bytes: over 1.8 MiB, and Hon takes 2 at most" >&2; exit 1; }
 fi
