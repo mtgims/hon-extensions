@@ -592,57 +592,8 @@ void main() {
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
 
-  // Cloudflare checks every request: HON_KAGANE_PASS (cf_clearance) and HON_CF_UA, from your own
-  // browser.
-  final kaganePass = Platform.environment['HON_KAGANE_PASS'], cfAgent = Platform.environment['HON_CF_UA'];
-  group('Kagane', skip: !live ? true : (kaganePass == null || cfAgent == null ? 'needs HON_KAGANE_PASS and HON_CF_UA' : false), () {
-    late ExtensionSource s;
-    setUpAll(() async {
-      s = await install('kagane.js');
-      s.ext.addCookies('https://kagane.moe/', [{'name': 'cf_clearance', 'value': kaganePass!, 'domain': 'kagane.moe', 'secure': true}]);
-      s.ext.setAgent('kagane.moe', cfAgent!);
-    });
-
-    test('latest updates past the first page, a series with chapters and its pages', () async {
-      final first = await s.search(SearchQuery(feed: 'latest'));
-      expect(first.items, hasLength(35));
-      final second = await s.search(SearchQuery(feed: 'latest'), cursor: first.next);
-      expect(second.items.map((g) => g.id).toSet().intersection(first.items.map((g) => g.id).toSet()), isEmpty);
-
-      final g = await s.detail(Gallery(source: s.id, id: '019c2544-d015-7b78-8e9f-d8c69c20bfeb', title: '', kind: 'series'));
-      expect(g.title, 'Low Tide in Twilight');
-      expect(g.chapters.length, greaterThan(20));
-      final numbers = [for (final c in g.chapters) if (c.number != null) c.number!];
-      expect(numbers.first, lessThan(numbers.last), reason: 'reading order');
-      expect(g.tags.map((t) => t.key), containsAll(['type:manhwa', 'tag:full color']));
-      expect(g.chapters.first.groups, isNotEmpty);
-      expect(s.parseLink('https://kagane.moe/series/low-tide-in-twilight-019c2544-d015-7b78-8e9f-d8c69c20bfeb')?.id, '019c2544-d015-7b78-8e9f-d8c69c20bfeb');
-
-      final chapter = await s.chapter(g, g.chapters.first.id);
-      expect(chapter.pages, greaterThan(5));
-      expect((await s.pageUrl(chapter, 0)).toString(), contains('/api/v2/books/page/'));
-      await expectSourceImage(s, (await s.pageUrl(chapter, 0)).toString());
-      await expectSourceImage(s, (await s.pageUrl(chapter, chapter.pages - 1)).toString());
-      await expectSourceImage(s, g.thumb);
-    }, timeout: const Timeout(Duration(minutes: 3)));
-
-    test('search with genres and tags in and out, an author, adult only', () async {
-      final r = await s.search(SearchQuery(text: 'low tide in twilight'));
-      expect(r.items.map((g) => g.id), contains('019c2544-d015-7b78-8e9f-d8c69c20bfeb'));
-      final rom = await s.search(SearchQuery(include: ['genre:romance', 'tag:full color'], exclude: ['genre:comedy']));
-      expect(rom.items, hasLength(35));
-      final adult = await s.search(SearchQuery(include: ['other:pornographic']));
-      expect(adult.items.every((g) => g.tags.any((t) => t.key == 'other:pornographic')), isTrue);
-      final all = await s.search(SearchQuery(feed: 'latest'));
-      expect(all.items.map((g) => g.tags.map((t) => t.key)).expand((t) => t).toSet(), contains('rating:18+'), reason: 'every rating by default');
-      final by = await s.search(SearchQuery(include: ['author:yoon ha-wol']));
-      expect(by.items, isNotEmpty);
-      expect((await s.suggest('roman')).map((t) => t.tag.key), contains('genre:romance'));
-    }, timeout: const Timeout(Duration(minutes: 3)));
-  });
-
   // When Cloudflare checks this network: HON_MANGAFIRE_PASS (cf_clearance) and HON_CF_UA.
-  final mangafirePass = Platform.environment['HON_MANGAFIRE_PASS'];
+  final mangafirePass = Platform.environment['HON_MANGAFIRE_PASS'], cfAgent = Platform.environment['HON_CF_UA'];
   group('MangaFire', skip: !live ? true : (chromium() == null ? 'needs Chromium for its key page' : false), () {
     late ExtensionSource s;
     setUpAll(() async {

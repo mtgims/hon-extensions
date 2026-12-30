@@ -1211,34 +1211,6 @@
       }
     },
     {
-      "id": "moe.kagane",
-      "name": "Kagane",
-      "version": "1.1.0",
-      "description": "Search, read and download manga, manhwa and manhua from kagane.moe, official and fan translations, in 17 languages",
-      "languages": [
-        "en",
-        "ja",
-        "ko",
-        "zh",
-        "es",
-        "fr",
-        "de",
-        "pt",
-        "pt-BR",
-        "ru",
-        "it",
-        "id",
-        "vi",
-        "th",
-        "pl",
-        "hi",
-        "ar"
-      ],
-      "icon": "data:image/webp;base64,UklGRvIIAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSAcDAAANkLNtmyE63zt77JN0tl0lle3e+WlGyc62bds6PjvfdWV3Zme/+cIqIhxKshI2D0hag/qigPkG+q8kpq7asAswmODQyBPw0iCHRwi4uz0NRPXoGSObAGLHvApiUEbCeRGHELhIkbHj9icnr7aFoN+qSR35NfES9bNAESl4SBbxNC0jhjzfeqcYg9b3khqpGrRowI6rRWjY0EmapGLx2I3vCjB9EJUDI5AGhyHjZBbY/exFzRxbEgilgTBlNkR9pp366kXfQfnFkReEGWU6/r3/b3N1jqQKYTImJVAzvvgDIRtfjeW3K6GUVAqb4A1wmxk+FkU0ZGAT0UgpCjUpE49LcTOIECaQfEP2mdLRELgGqiaMvSrlLYn9VMpsWgHVT5lIuxli2f2FPiMU551QsfNMwCrbbOIpG9qyqOh1rDGSqy26AjAe0/kUSYhBV7HT/ZspKaypDg2N+ay9XET0L0eYdf1GeD4zJ8qNXNM2kDUoKHqlPoUjhTTYdYp6B5eCNVEiFYKraGzGCkgDbqylMCFFpmSN/B8pB8DCmSZucTDlfWApqoIEfMjGA1jIh63Suprv7fjE6gYBXkE+IE1iUjYhPsqUcj6M6HldPvuib4dA9qWRB5TJPr3qm0otSEN9Ysg05YEoRtBSnxiBNFC+Sc4HsXbJcCwfCNHx9AURRwgnoXBH3ifK5zvLUPX0RoyDU84nJbiUVOQbiAIUeTKI8htSTRF6SJ9xLk/VZ5xwAEE6JoByTQoiOl/5ShRJBcdGweGj+oyDcLqJ+5A1UvkQTy2hfJh0dzUgYhekKE86qYwczVYAiWxh1D4gZKgwgbQJF6CLa0jbJ1On9eNLW/+YdQOMkPd8VeXH5/tTKzN+On4yfiK9UO1Hz8ERI4hAHO3G7Mk6ymXdw1tF1K7eWNlARAqanFm+76otDIOtPauaFU31ZUdA4r7d2LliTK2Sudpu7msIYfNx59l+E/vVITps27PrHwPLWve9I7e+9uZynIngCUiG8LSVZUqy/dHWnQWG2+6hIKn0zy0EAFZQOCDEBQAA0B4AnQEqYABgAD5RIo9Eo6Ihlcu03DgFBLIfphCjWr/M9Q76rxkO9nf3hMTzdPX6j7sfd56qPMA/R/9ROt55tfPR9DvoEfzX/j9YB6AHlh/t38HP7ZfuB7T10K+o7qi/WvJ9PkPyZ5O94ZuEGSP83xk6VPCq9QnQX9YewN+r3/F7EKs2td0Ve57HIzBGXfvBanHgzK1HWetQMZlXBNl73+DrS07XAHatqPw3A2LQAX1rPZVaoNup8cD899ylVQ2c/3U/Ot9IaucD/TQvIq4jjt1mwOr/zurDmHq63cOEfpL1v9tXBuoxeWzjOupymP8cEcGMWJSPabkmnskf9+QAAP7//k5P4N/irZfLyXdjIynRiVLbH8Scjd/gPnWDbtSM/7C+1XHMRFXr4q9O1IxMsw2CnrYCdM6lT1rQ/i+UGtPv9HsMO9VFPAshG4mD0PvfGJ+5T8S1K9e8PpSJEM6hn/1DPrQMv6WuN59W2L/rbA6KaQUYN8Xu4Kc5tQZR8jX/w0HlnXsrXbucOvV+LBVNO6CSwePmtrRytBvWQrjuQrjuQr4uKcoBc/9UR+bP+Ji7dme0/DXo+Az+pOFgQ/zGFXTN72WpP/BAfvvf/z/9XCvblITr/cMreWOO/+nN9vCzc6hm2IeC+ccZRh+PjZd0NXDFcl2AJxc3odt7SfgqTN7UMldsAmwZKlV/m3b7V1ryzMDzpnYhrmnZVJXuIy2cG/Jz2q/RxXkEXiAQlJxi/C01DOadZXKM364F8riXMQ10l9hHJktm0PePKnpM22UFA0jB6EJJtbudvZ+FrsBJy63DBkWGC1HGu+8bDHc+7xEckIibAZptIjmRwc+W8YsuaBI0pQ9fJhtRLIyn1TPiXchz0CUnDH/vXvtP2JVanzZCYlaQREbu+50EzBlW2FmWimaWgDq/59P9pDWGGX5geBSNsSUHwH0JTKKTcK5Ut1d6EwKQZGbRzgSIifCkGXQ/27X1ZP1cW4B5aEYwRWAwJnv/s+WBtM7bIpe/vsVbSIErW3/4CH1R4O+QrYVnr64dGOaF3wlqAhMAdrlVnRFvC1o5yVkvWWRMg7QTJ4iVk8NUNN99Pyq80+67dcEYRfQwnTdjxLJE79+nvrmYWG4aouTXlXGrrgnLxknrve3/rKlp+w8qdL/WslkU5ItdJan4l7uJ9OOgvuDQeKsiEutpdCguHA1eVjyQ74B13+DiKL5i9bR1j7H9P+SzC2/x/yYicsw2dRFpk2eDmvM6v/X7fIk6cnvglaWxPZslJvqXPYjYPc/xK1Fj59gAdmowIxVMfvjm9n7y7k2zSAZgbHIoSA39/mRhSAHBbEnbVmJRy8Am4DkGTvRqFP3yKgkwC4jlJEppgSUzu65/M3oZov8ceF53eTwSJvbPkxSDmGWxSPl57HYyA5PUK+pTwZjGAW8tto/Ln7Q7/OT62c+hpLVBPK1ykFVGpSem7fbfTYJ7KNeA/6FSmoeaea203qCagUjXq17ck9y/IFWgQDAuL6AWTGhbXntesH5W6ZxLUY/gAiHXrwkzjl+E4rToC84EbozHjPPB/SLF+BP/1XdpoPEA79xjivyuKoxfiH+9pzzVe5P/PyXYEyaY3y7884ip2yHMoBV3jSXT2tmgZZN1NNROVkDS28HOpOvGmSDNo6NpcSp+OCZc17fM0NoxVkMPW3IXzuRhuzFwjQU1K6vExI6yQi1+bzyAdhYjd/rJYxqi96iuHPLh1YpbGL+rHT8soFTrdZg4/hm52nuFOLt5HC2zIDxTLj2g+jXT4m5oGrM3iwAn18B+nP2P6mh5Up+HCrkpOhJktV/gIREjULHcS2jz/hwtR1h0Ll9cKwJMfVcO4AV/n8FOv2wof9ZU0YL3t5hXFjDWHvGRmYgoRn7640dWleMCgZweUUz/ExiKln+8F1faMradW+aci+1N668XhdtXiz4A0orJ//0uQt8EkmypEJNWH6AA",
-      "url": "kagane.js",
-      "sha256": "e08314e7376772fd627434784e2fe96368cfd34a34f5a8e011f23628f8bd4bfe"
-    },
-    {
       "id": "com.kazokuden",
       "name": "Kazoku Den",
       "version": "1.7.0",

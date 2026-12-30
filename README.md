@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-164 extensions.
+163 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -87,7 +87,6 @@ keeping it.
 | Inmortal Scan | Spanish | scan-inmortal.com |
 | Inventario Oculto | Spanish | inventariooculto.com |
 | JenTranslation | Spanish | jentranslation11.blogspot.com |
-| Kagane | 17 languages | kagane.moe |
 | Kazoku Den | Spanish | kazokuden.com |
 | Kensscan | English | kensscan.com |
 | Kewn Scans | English | kewnscans.org |
@@ -323,7 +322,6 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |
-| Kagane | [`all/kagane`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/kagane) | Rate limit |
 | KuManga | [`es/kumanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/kumanga) | Rate limit |
 | LectorManga | [`es/lectormangalat`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/lectormangalat) | Rate limit |
 | LeerCapitulo | [`es/leercapitulo`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/leercapitulo) | Rate limit |
