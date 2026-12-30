@@ -5,8 +5,8 @@ import 'dart:io';
 import 'package:extension_engine/extension_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Galleries: their titles have pages and no chapters.
-const _galleries = {'hentaiforce', 'tmohentai'};
+/// Galleries: the titles they list first have pages and no chapters.
+const _galleries = {'dynasty', 'hentaiforce', 'tmohentai'};
 
 /// Extensions of their own that open a title from a list. The others look one up by its name, or
 /// list galleries.
