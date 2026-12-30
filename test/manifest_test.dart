@@ -42,6 +42,9 @@ void main() {
     ('lectormanga.js', 'lat.lector-mangas', 'Lectormanga', 'https://lector-mangas.lat/comics/tokyo-ghoul-re', 'tokyo-ghoul-re'),
     ('heavenmanga.js', 'com.heavenmanga', 'HeavenManga', 'https://heavenmanga.com/manga/one-piece', 'one-piece'),
     ('zonatmo.js', 'to.zonatmo', 'Zonatmo.to', 'https://zonatmo.to/manga/solo-leveling', 'solo-leveling'),
+    ('mangapill.js', 'com.mangapill', 'MangaPill', 'https://mangapill.com/manga/7529/kagurabachi', '7529'),
+    ('mangabuddy.js', 'io.mangak', 'MangaBuddy', 'https://mangak.io/titles/VYPXzEYz-solo-leveling', 'VYPXzEYz'),
+    ('mangahere.js', 'cc.mangahere', 'MangaHere', 'https://www.mangahere.cc/manga/fairy_tail/', 'fairy_tail'),
     ('tmomanhwa.js', 'com.tmomanhwa', 'TmoManhwa', 'https://tmomanhwa.com/manhwa/termine-con-mi-esposo-ahora-ire-a-hacer-dinero/',
         'termine-con-mi-esposo-ahora-ire-a-hacer-dinero'),
   ]) {

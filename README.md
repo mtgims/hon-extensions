@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-163 extensions.
+167 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -116,6 +116,7 @@ keeping it.
 | Manga Eclipse | English | mangaeclipse.com |
 | Manga18Me | English | manga18.me |
 | Mangabat | English | mangabats.com |
+| MangaBuddy | English | mangak.io |
 | MangaCrazy | English | mangacrazy.net |
 | MangaDex | 16 languages | mangadex.org |
 | MangaDNA | English | mangadna.com |
@@ -126,6 +127,7 @@ keeping it.
 | MangaFox | English | fanfox.net |
 | MangaFox.fun | English | mangafox.fun |
 | Mangafreak | English | ww3.mangafreak.me |
+| MangaHere | English | mangahere.cc |
 | Mangakakalot.fun | English | mangakakalot.fun |
 | MangaKatana | English | mangakatana.com |
 | MangaManiacs | English | mangamaniacs.org |
@@ -134,6 +136,7 @@ keeping it.
 | MangaOwl.io | English | mangaowl.io |
 | MangaPanda.onl | English | mangapanda.onl |
 | MangaPark.tv | English | mangapark.tv |
+| MangaPill | English | mangapill.com |
 | MangaRead.org | English | mangaread.org |
 | MangaReader.site | English | mangareader.site |
 | Mangasushi | English | mangasushi.org |
@@ -184,6 +187,7 @@ keeping it.
 | TMOHentai (unoriginal) | Spanish | tmohentai.app |
 | TmoManhwa | Spanish | tmomanhwa.com |
 | Toonizy | English | toonizy.com |
+| ToonTop | English | toontop.io |
 | Top Manhua | English | mangatop.org |
 | TopComicPorno | Spanish | topcomicporno.com |
 | Uchuujin Projects | Spanish | uchuujinmangas.com |

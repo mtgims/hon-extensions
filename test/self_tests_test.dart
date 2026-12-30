@@ -11,7 +11,7 @@ const _galleries = {'hentaiforce', 'tmohentai'};
 /// Extensions of their own that open a title from a list. The others look one up by its name, or
 /// list galleries.
 const _own = [
-  'atsumaru', 'baetoon', 'comix', 'kumanga', 'mangaball', 'mangadex', 'mangadot', 'mangafire', 'manhwashot', 'olympus', 'shademanga', 'tmomanhwa', 'webtoons',
+  'atsumaru', 'baetoon', 'comix', 'kumanga', 'mangaball', 'mangadex', 'mangadot', 'mangafire', 'mangapill', 'manhwashot', 'olympus', 'shademanga', 'tmomanhwa', 'webtoons',
 ];
 
 void main() {
