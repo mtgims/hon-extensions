@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-200 extensions.
+201 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -179,6 +179,7 @@ keeping it.
 | Mist Scans | English | mistscans.to |
 | Monopoly Scan | Spanish | monopolymanhua.com |
 | Mundo Manhwa | Spanish | mundomanhwa.com |
+| Nexus Scanlation | Spanish | nexusscanlation.com |
 | nHentai | English, Japanese, Chinese | nhentai.net |
 | nHentai Yaoi | English | nhentaiyaoi.com |
 | Nyanu Kafe | English | nyanukafe.com |
@@ -360,6 +361,7 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | M440 | [`lib-multisrc/mmrcms`](https://github.com/keiyoushi/extensions-source/tree/main/lib-multisrc/mmrcms) | How the full list and its genres are asked |
 | YupManga | [`es/yupmanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/yupmanga) | How a chapter is opened, and the ad page before it |
 | Code Arc | [`es/codearc`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/codearc) | Where the lists and the series data are, and the page API |
+| Nexus Scanlation | [`es/nexusscanlation`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/nexusscanlation) | How a chapter's keys are wrapped, the order of its tiles, and the chapter limit |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |
 | Atsumaru | [`en/atsumaru`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/atsumaru) | Rate limit |

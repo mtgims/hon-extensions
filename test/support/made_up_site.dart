@@ -43,10 +43,10 @@ class MadeUpSite implements Transport {
 }
 
 /// The built extension [name], on a site with only [pages]. [run] answers for its hidden pages,
-/// and [pass] is what a browser check leaves.
-Future<Extension> onSite(String name, Map<String, Object> pages, {Map<String, String> only = const {}, Object? Function(BrowserRun)? run, BrowserCheckPass? pass}) async {
+/// [pass] is what a browser check leaves, and [site] answers in place of one made from [pages].
+Future<Extension> onSite(String name, Map<String, Object> pages, {Map<String, String> only = const {}, Object? Function(BrowserRun)? run, BrowserCheckPass? pass, MadeUpSite? site}) async {
   final code = await File('site/$name.js').readAsString();
-  final e = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache(), net: NetConfig(platform: () => MadeUpSite(pages, only)),
+  final e = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache(), net: NetConfig(platform: () => site ?? MadeUpSite(pages, only)),
     onBrowserRun: run == null ? null : (r) async => jsonEncode(run(r)),
     onBrowserCheck: pass == null ? null : (_, _, _) async => pass);
   addTearDown(e.dispose);
