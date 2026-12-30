@@ -308,4 +308,67 @@ void main() {
     answer = {'locked': true};
     await expectLater(e.call('pages', [{'id': 'luna', 'chapter': 'capitulo-2'}]), throwsA(isA<ExtensionException>().having((x) => x.code, 'code', 'login')));
   });
+
+  test('Lector XD asks for adult titles too, and for titles with every genre', () async {
+    final e = await onSite('lectorxd', {
+      'lectorxd.com/catalogo': '<label data-category-name="Romance"><input type="checkbox" name="tags" value="27">Romance</label><label data-category-name="Drama"><input type="checkbox" name="tags" value="30">Drama</label>'
+          '<label data-category-name="Gore"><input type="checkbox" name="tags" value="57">Gore</label>',
+      'lectorxd.com/api/catalog?page=1&adult=all&types=manga%2Cone_shot&tags=27%2C30&excludeTags=57&exactTags=1': {
+        'totalCount': 25,
+        'mangas': [
+          {'title': 'Luna', 'slug': 'luna', 'type': 'one_shot', 'adult': true, 'coverImage': 'https://s2.cdnlxd.xyz/luna.webp', 'tags': [{'tag': {'name': 'Romance'}}]},
+        ],
+      },
+    });
+    final r = await search(e, {'include': ['genre:romance', 'genre:drama'], 'exclude': ['genre:gore'], 'filters': {'type': ['manga', 'one_shot']}});
+    expect([ids(r), r['next']], [['one_shot/luna'], 2]);
+    expect(((r['items'] as List).single as Map)['tags'], ['genre:romance', 'other:adult']);
+  });
+
+  test('Lector XD keeps each group’s upload of a chapter', () async {
+    const list = '{"chapters":[1,[[0,{"chapter":[0,"2"],"title":[0,"Eco"],"groupId":[0,7],"group":[0,{"name":[0,"Sol"]}],"publishAt":[0,"2026-12-28T00:00:00.000Z"]}],'
+        '[0,{"chapter":[0,"2"],"title":[0,null],"groupId":[0,null],"group":[0,null],"publishAt":[0,"2026-12-27T00:00:00.000Z"]}],'
+        '[0,{"chapter":[0,"1.5"],"title":[0,null],"groupId":[0,null],"group":[0,null],"publishAt":[0,"2026-12-26T00:00:00.000Z"]}]]],"mangaStatus":[0,"en_emision"]}';
+    final e = await onSite('lectorxd', {
+      'lectorxd.com/manga/luna': '<h1>Luna</h1><div id="manga-tags"><a>Drama</a></div><astro-island component-url="/_astro/ChapterList.r0.js" props="${list.replaceAll('"', '&quot;')}"></astro-island>',
+      'lectorxd.com/manga/luna/leer/2?g=7': '<img class="page-image" src="data:," data-original-src="https://s2.cdnlxd.xyz/1/2/a.webp">',
+    });
+    final item = (await e.call('item', ['manga/luna']))! as Map;
+    expect(chaptersOf(item, 'id'), ['1.5', '2', '2?g=7']);
+    expect(chaptersOf(item, 'number'), [1.5, 2, 2]);
+    expect(chaptersOf(item, 'title'), ['Capítulo 1.5', 'Capítulo 2', 'Capítulo 2: Eco']);
+    expect(chaptersOf(item, 'groups').last, ['Sol']);
+    expect(item['tags'], unorderedEquals(['genre:drama', 'type:manga', 'status:en emision']));
+    expect(urlsOf(await e.call('pages', [{'id': 'manga/luna', 'chapter': '2?g=7'}])), ['https://s2.cdnlxd.xyz/1/2/a.webp']);
+  });
+
+  test('LectorTMO.online reads its lists, a title and its chapters from its API', () async {
+    final e = await onSite('lectortmoonline', {
+      'lectortmo.online/api/genres': [{'name': 'Boys Love', 'slug': 'boys-love'}],
+      'lectortmo.online/api/mangas?page=1&per_page=30&order=date&type=Manga&genre=boys-love': {
+        'data': [{'slug': 'luna', 'title': 'Luna', 'type': 'Manga', 'status': 'En curso', 'adult': true}],
+        'meta': {'last_page': 3},
+      },
+      'lectortmo.online/api/mangas/luna': {
+        'data': {
+          'slug': 'luna', 'title': 'Luna', 'title_en': 'Moon', 'title_ja': null, 'type': 'Manga', 'status': 'Finalizado', 'genres': [{'name': 'Drama'}],
+          'chapters': [
+            {'number': '2', 'slug': 'luna-2-b', 'title': 'Capítulo 2', 'lang': 'es-la', 'page_count': 6, 'published_at': '2026-12-25T14:50:16+00:00'},
+            {'number': '1', 'slug': 'luna-1-a', 'title': 'Capítulo 1', 'lang': 'es-la', 'page_count': 5, 'published_at': '2026-12-18T14:00:35+00:00'},
+          ],
+        },
+      },
+      'lectortmo.online/api/chapters/luna-1-a': {'data': {'reader_type': 'standard', 'pages': ['https://cdn.lectortmoo.com/luna/1.jpg']}},
+      'lectortmo.online/api/chapters/luna-2-b': {'data': {'reader_type': 'text', 'pages': null}},
+    });
+    final r = await search(e, {'include': ['genre:boys love'], 'filters': {'type': 'Manga'}});
+    expect([ids(r), r['next']], [['luna'], 2]);
+    expect(((r['items'] as List).single as Map)['tags'], contains('other:adult'));
+    final item = (await e.call('item', ['luna']))! as Map;
+    expect(item['altTitles'], ['Moon']);
+    expect([...chaptersOf(item, 'id'), ...chaptersOf(item, 'pages')], ['luna-1-a', 'luna-2-b', 5, 6]);
+    expect(chaptersOf(item, 'language'), ['es', 'es']);
+    expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': 'luna-1-a'}])), ['https://cdn.lectortmoo.com/luna/1.jpg']);
+    await expectLater(e.call('pages', [{'id': 'luna', 'chapter': 'luna-2-b'}]), throwsA(predicate((x) => '$x'.contains('text'))));
+  });
 }
