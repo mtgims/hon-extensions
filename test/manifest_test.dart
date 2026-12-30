@@ -100,7 +100,7 @@ void main() {
       for (final MapEntry(:key, :value) in files.entries)
         if ((await Extension.readManifest(await value.readAsString()))['adult'] == true) key,
     };
-    expect(adults, hasLength(43));
+    expect(adults, hasLength(44));
     expect(adults, containsAll(['nhentai.js', 'ehentai.js', 'exhentai.js', 'hentaiforce.js', 'hentai20ink.js']));
     for (final mixed in ['mangadex.js', 'shademanga.js', 'tmomanhwa.js', 'comix.js']) {
       expect(files.keys, contains(mixed));
