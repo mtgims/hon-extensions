@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-179 extensions.
+181 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -53,6 +53,7 @@ keeping it.
 | ComicHubFree | English | comichubfree.com |
 | ComicK | 16 languages | comick.live |
 | Comix | English | comix.ws |
+| Comizy | English | comizy.io |
 | Cucumber Manga | English | cucumbermanga.com |
 | Danke fürs Lesen | English | danke.moe |
 | Dark Room Fansub | Spanish | lector-darkroomfansub.blogspot.com |
@@ -132,6 +133,7 @@ keeping it.
 | Mangafreak | English | ww3.mangafreak.me |
 | Mangago | English | mangago.me |
 | MangaHere | English | mangahere.cc |
+| MangaHome | English | mangahome.com |
 | Mangakakalot.fun | English | mangakakalot.fun |
 | MangaKatana | English | mangakatana.com |
 | MangaManiacs | English | mangamaniacs.org |
