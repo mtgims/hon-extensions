@@ -1,7 +1,7 @@
 // @ts-check
 // Olympus Scanlation (olympusbiblioteca.com, now served from olympusxyz.com), from the JSON its own pages load.
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const SITE = 'https://olympusxyz.com';
 // The site's numeric ids stay put; its slugs change now and then, so items are known by id.
 const PER_PAGE = 20;
@@ -222,8 +222,13 @@ var extension = {
     async 'a series opens with chapters, and a chapter has pages'() {
       /** @type {Hon.Page} */
       const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: 'popular', minPages: 0, maxPages: 0, filters: {} }, null);
-      const item = await this.item(r.items[0].id);
-      if (!item.chapters?.length) throw new Error('no chapters');
+      // A title can be listed before its first chapter: take the first of five that has some.
+      let item;
+      for (const i of r.items.slice(0, 5)) {
+        item = await this.item(i.id);
+        if (item.chapters?.length) break;
+      }
+      if (!item?.chapters?.length) throw new Error('no chapters');
       const pages = await this.pages({ id: item.id, chapter: item.chapters[item.chapters.length - 1].id });
       if (!pages.length || !String(pages[0]).startsWith('https://')) throw new Error('bad pages');
     },

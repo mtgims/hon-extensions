@@ -2,7 +2,7 @@
 // MangaDot (mangadot.net), through the JSON API its own pages use. Every request, page images
 // included, passes Cloudflare's browser check first; Hon shows it when the site asks.
 
-const VERSION = '1.1.2';
+const VERSION = '1.1.3';
 const SITE = 'https://mangadot.net';
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
 const STATUSES = ['Ongoing', 'Completed', 'Hiatus', 'Cancelled'];
@@ -452,8 +452,13 @@ var extension = {
     async 'a series opens with chapters, and a chapter has pages'() {
       /** @type {Hon.Page} */
       const r = await this.search({ text: '', include: ['genre:action'], exclude: [], sort: 'tracked', feed: '', minPages: 0, maxPages: 0, filters: {} }, null);
-      const item = await this.item(r.items[0].id);
-      if (!item.chapters?.length) throw new Error('no chapters');
+      // A title can be listed before its first chapter: take the first of five that has some.
+      let item;
+      for (const i of r.items.slice(0, 5)) {
+        item = await this.item(i.id);
+        if (item.chapters?.length) break;
+      }
+      if (!item?.chapters?.length) throw new Error('no chapters');
       const pages = await this.pages({ id: item.id, chapter: item.chapters[0].id });
       if (!pages.length || !String(pages[0]).startsWith('https://')) throw new Error('bad pages');
     },

@@ -2,7 +2,7 @@
 // WEBTOONS (webtoons.com), the official site: Originals and Canvas, in each language the site
 // has. Lists come from its pages, episodes from the API its mobile pages use.
 
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const SITE = 'https://www.webtoons.com';
 const MOBILE = 'https://m.webtoons.com';
 const LANGUAGES = [
@@ -341,8 +341,13 @@ var extension = {
     async 'a series opens with episodes, and an episode has pages'() {
       /** @type {Hon.Page} */
       const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: 'popular', minPages: 0, maxPages: 0, filters: {} }, null);
-      const item = await this.item(r.items[0].id);
-      if (!item.chapters?.length) throw new Error('no episodes');
+      // A title can be listed before its first chapter: take the first of five that has some.
+      let item;
+      for (const i of r.items.slice(0, 5)) {
+        item = await this.item(i.id);
+        if (item.chapters?.length) break;
+      }
+      if (!item?.chapters?.length) throw new Error('no episodes');
       const pages = await this.pages({ id: item.id, chapter: item.chapters[0].id });
       if (!pages.length || !String(pages[0]).startsWith('https://')) throw new Error('bad pages');
     },

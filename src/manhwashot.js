@@ -1,7 +1,7 @@
 // @ts-check
 // ManhwaShot (manhwashox.org, before that manhwashot.lat), from the JSON each page carries for its client-side app.
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const SITE = 'https://manhwashox.org';
 const TYPES = [['adult', '+18'], ['bl', 'BL'], ['shoujo', 'Shoujo'], ['manga', 'Manga']];
 const STATUSES = [['on-going', 'Ongoing'], ['end', 'Finished'], ['on-hold', 'On hold'], ['canceled', 'Cancelled'], ['upcoming', 'Upcoming']];
@@ -209,8 +209,13 @@ var extension = {
       /** @type {Hon.Page} */
       const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: 'popular', minPages: 0, maxPages: 0, filters: {} }, null);
       if (r.items.length < 10) throw new Error('only ' + r.items.length + ' ranked');
-      const item = await this.item(r.items[0].id);
-      const open = item.chapters?.find((/** @type {Hon.Chapter} */ c) => !c.title);
+      // A title can have no chapters yet, or only locked ones: take the first of five with an open one.
+      let item, open;
+      for (const i of r.items.slice(0, 5)) {
+        item = await this.item(i.id);
+        open = item.chapters?.find((/** @type {Hon.Chapter} */ c) => !c.title);
+        if (open) break;
+      }
       if (!open?.posted) throw new Error('no dated, open chapter');
       const pages = await this.pages({ id: item.id, chapter: open.id });
       if (pages.length < 3) throw new Error('only ' + pages.length + ' pages');

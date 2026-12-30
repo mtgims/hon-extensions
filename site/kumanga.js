@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.2.3';
+const VERSION = '1.2.4';
 const SITE = 'https://www.kumanga.com';
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
@@ -266,9 +266,14 @@ var extension = {
     async 'a series opens with chapters, and a chapter has pages'() {
       /** @type {Hon.Page} */
       const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: 'top', minPages: 0, maxPages: 0, filters: {} }, null);
-      const item = await this.item(r.items[0].id);
-      if (!item.chapters?.length) throw new Error('no chapters');
-      if (item.chapters.length <= 15) throw new Error('only the ' + item.chapters.length + ' latest chapters of ' + item.title);
+      // The page itself has the latest 15 chapters: one of the first five titles must have more.
+      let item;
+      for (const i of r.items.slice(0, 5)) {
+        item = await this.item(i.id);
+        if (item.chapters?.length > 15) break;
+      }
+      if (!item?.chapters?.length) throw new Error('no chapters');
+      if (item.chapters.length <= 15) throw new Error('only the latest chapters of the first five titles');
       const pages = await this.pages({ id: item.id, chapter: item.chapters[item.chapters.length - 1].id });
       if (!pages.length) throw new Error('no pages');
     },

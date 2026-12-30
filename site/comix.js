@@ -6,7 +6,7 @@
 // a browser, and answers in a scrambled, deflated form. The key comes from a hidden page
 // (host.browser.run); the site's own check (Turnstile) is shown to the user when it asks.
 
-const VERSION = '1.2.1';
+const VERSION = '1.2.2';
 // comix.to now only sends people to these (its /user/domain-move page, December 2026).
 const MIRRORS = ['comix.ws', 'comix.li', 'comix.st'];
 const RATINGS = ['safe', 'suggestive', 'erotica', 'pornographic'];
@@ -694,8 +694,13 @@ var extension = {
     async 'a series opens with chapters, and a chapter has pages'() {
       /** @type {Hon.Page} */
       const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: 'popular', minPages: 0, maxPages: 0, filters: {} }, null);
-      const item = await this.item(r.items[0].id);
-      if (!item.chapters?.length) throw new Error('no chapters');
+      // A title can be listed before its first chapter: take the first of five that has some.
+      let item;
+      for (const i of r.items.slice(0, 5)) {
+        item = await this.item(i.id);
+        if (item.chapters?.length) break;
+      }
+      if (!item?.chapters?.length) throw new Error('no chapters');
       const pages = await this.pages({ id: item.id, chapter: item.chapters[item.chapters.length - 1].id });
       if (!pages.length || !String(pages[0]).startsWith('https://')) throw new Error('bad pages');
     },

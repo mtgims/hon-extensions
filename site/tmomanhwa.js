@@ -1,7 +1,7 @@
 // @ts-check
 // TmoManhwa (tmomanhwa.com), from its HTML pages. Mostly adult manhwa.
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const SITE = 'https://tmomanhwa.com';
 
 /** @param {ExtensionHost.Response} r */
@@ -147,8 +147,13 @@ var extension = {
     async 'a series opens with a cover and dated chapters, and a chapter has pages'() {
       /** @type {Hon.Page} */
       const r = await this.search({ text: '', include: [], exclude: [], sort: '', feed: 'latest', minPages: 0, maxPages: 0, filters: {} }, null);
-      const item = await this.item(r.items[0].id);
-      if (!item.thumb) throw new Error('no cover');
+      // A title can be listed before its first chapter: take the first of five that has some.
+      let item;
+      for (const i of r.items.slice(0, 5)) {
+        item = await this.item(i.id);
+        if (item.chapters?.length) break;
+      }
+      if (!item?.thumb) throw new Error('no cover');
       const ch = item.chapters || [];
       if (!ch.length || !ch.some((/** @type {Hon.Chapter} */ c) => c.posted)) throw new Error('no dated chapters');
       // A chapter 0 is often a two-page prologue.

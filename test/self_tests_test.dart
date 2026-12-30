@@ -1,4 +1,4 @@
-// Offline: every theme's self-test, on titles that stand in for the site's.
+// Offline: the self-tests that open a title from a list, on titles that stand in for the site's.
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,6 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Galleries: their titles have pages and no chapters.
 const _galleries = {'hentaiforce', 'tmohentai'};
+
+/// Extensions of their own that open a title from a list. The others look one up by its name, or
+/// list galleries.
+const _own = [
+  'atsumaru', 'baetoon', 'comix', 'kumanga', 'mangaball', 'mangadex', 'mangadot', 'mangafire', 'manhwashot', 'olympus', 'shademanga', 'tmomanhwa', 'webtoons',
+];
 
 void main() {
   final themes = [
@@ -34,6 +40,27 @@ void main() {
       expect(await says({2: ['Chapter 1', 'Chapter 2']}), isNull);
       expect(await says({}), contains('no '));
       expect(await says({0: ['Chapter 1']}, pages: 0), isNotNull);
+    });
+  }
+
+  for (final name in _own) {
+    /// As above, when the titles at [open] have 20 dated chapters and the others none.
+    Future<String?> says(List<int> open, {int pages = 5}) async {
+      final code = '${await File('site/$name.js').readAsString()}\n'
+          'extension.search = async () => ({ items: Array.from({ length: 12 }, (_, i) => ({ id: "t" + i, title: "T" + i, thumb: "https://a.example/" + i })), next: null });\n'
+          'extension.item = async (id) => ({ id, title: id, thumb: "https://a.example/" + id, chapters: ${jsonEncode([for (final i in open) 't$i'])}.includes(id) ? Array.from({ length: 20 }, (_, i) => ({ id: id + "/" + i, title: "", number: i + 1, posted: "2026-01-02" })) : [] });\n'
+          'extension.pages = async ({ chapter }) => Array.from({ length: $pages }, (_, i) => "https://a.example/" + chapter + "/" + i)${name == 'mangafire' ? '.map((url) => ({ url }))' : ''};\n';
+      final e = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache());
+      addTearDown(e.dispose);
+      final test = RegExp(r"async '([^']*\bopens\b[^']*)'").firstMatch(code)!.group(1)!;
+      return (await e.selfTest(only: [test])).single.error?.toString();
+    }
+
+    test('$name: the first titles can be without chapters, but not all of them', () async {
+      expect(await says([0]), isNull);
+      expect(await says([2]), isNull);
+      expect(await says([]), isNotNull);
+      expect(await says([0], pages: 0), isNotNull);
     });
   }
 }
