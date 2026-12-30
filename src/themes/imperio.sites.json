@@ -1,0 +1,4 @@
+[
+  {"file": "emperorscan", "id": "com.imperiomanhwa", "name": "Emperor Scan", "site": "https://imperiomanhwa.com", "languages": ["es"], "about": "Manhwa and manhua in Spanish", "icon": "emperorscan.png", "searchPath": "buscar", "chapterList": "capitulos", "extended": "catalogo-completo", "byChapters": true},
+  {"file": "coffeemanga", "id": "net.coffeemanga", "name": "Coffee Manga", "site": "https://coffeemanga.net", "languages": ["en"], "about": "Manga, manhwa and manhua in English", "icon": "coffeemanga.png", "searchPath": "search", "chapterList": "chapters", "sections": [["shoujo", "Shoujo"], ["shounen", "Shounen"]]}
+]
