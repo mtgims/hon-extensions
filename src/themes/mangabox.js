@@ -1,12 +1,13 @@
 // @ts-check
 // Sites on MangaBox (Mangakakalot's family, the older layout): lists at /manga-list/<kind>,
 // genres at /genre/<slug>, chapters from /api/manga/<slug>/chapters, page lists in the chapter
-// page's script. Each site is a line in mangabox.sites.json. Built with what Keiyoushi's MangaBox
+// page's script. A site can have mirrors, picked under Address; the newer ones show the
+// same series in pages of their own (goku). Each site is a line in mangabox.sites.json. Built with what Keiyoushi's MangaBox
 // theme for Mihon (lib-multisrc/mangabox) learned about these sites.
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<MANGABOX_REVISION>.<its own rev>.
-const MANGABOX_REVISION = 2;
+const MANGABOX_REVISION = 3;
 
 /**
  * @typedef {object} MangaBoxSite
@@ -19,14 +20,19 @@ const MANGABOX_REVISION = 2;
  * @property {string} [icon]  a file in icons/, built in by tool/themes.py
  * @property {string} [about]
  * @property {string[]} [moreHosts]  image hosts
+ * @property {string[]} [mirrors]  other hosts with the same series and chapters under the same ids
  */
 
 /** @param {MangaBoxSite} c @returns {Hon.Extension<number>} */
 function mangabox(c) {
-  const SITE = c.site.replace(/\/+$/, '');
-  const BARE = SITE.replace(/^https?:\/\//, '').replace(/^www\./, '');
-  const REF = { Referer: SITE + '/' };
-  const seriesUrl = (/** @type {string} */ id) => SITE + '/manga/' + id;
+  const HOME = c.site.replace(/\/+$/, '').replace(/^https?:\/\//, '');
+  const HOSTS = [HOME, ...(c.mirrors || [])];
+  /** @param {string} h */
+  const bare = (h) => h.replace(/^www\./, '');
+  const BARE = bare(HOME);
+  /** The address picked in its settings. */
+  const site = () => 'https://' + (HOSTS.includes(String(host.settings.mirror)) ? host.settings.mirror : HOME);
+  const seriesUrl = (/** @type {string} */ id) => site() + '/manga/' + id;
   // /genre/<slug>?filter=N: sort and status in one number.
   const FILTER = /** @type {Record<string, Record<string, number>>} */ ({
     newest: { all: 1, completed: 2, ongoing: 3 }, latest: { all: 4, completed: 5, ongoing: 6 }, topview: { all: 7, completed: 8, ongoing: 9 },
@@ -34,7 +40,7 @@ function mangabox(c) {
 
   /** @param {string} url */
   async function get(url) {
-    const r = await host.fetch(url, { headers: REF });
+    const r = await host.fetch(url, { headers: { Referer: site() + '/' } });
     if (r.status === 404) throw host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
     if (r.status === 429) throw host.error('limit', c.name + ' asks to slow down. Try again in a minute.');
     if (!r.ok) throw host.error('site', c.name + ' answered ' + r.status + '.');
@@ -45,28 +51,29 @@ function mangabox(c) {
 
   /** @param {ExtensionHost.Response} r */
   async function cards(r) {
-    const rows = await r.select('div.list-comic-item-wrap, div.list-truyen-item-wrap, .panel_story_list .story_item, div.story_item', {
-      href: 'a@href', title: 'h3 a', title2: 'a@title', src: 'img@data-src', src2: 'img@src',
-    });
+    const fields = { href: 'a@href', title: 'h3 a', title2: 'a@title', src: 'img@data-src', src2: 'img@src' };
+    let rows = await r.select('div.list-comic-item-wrap, div.list-truyen-item-wrap, .panel_story_list .story_item, div.story_item', fields);
+    const goku = !rows.length;
+    if (goku) rows = await r.select('div:has(> h3 > a[href*="/manga/"])', fields);
     /** @type {Map<string, Hon.Item>} */
     const seen = new Map();
     for (const row of rows) {
       const id = idRe.exec(String(row.href || ''))?.[1];
       if (!id || seen.has(id)) continue;
       const src = row.src || row.src2;
-      seen.set(id, { id, title: clean(row.title || row.title2), url: seriesUrl(id), kind: 'series', thumb: src ? { url: resolveUrl(src, SITE + '/'), headers: REF } : undefined });
+      seen.set(id, { id, title: clean(row.title || row.title2), url: seriesUrl(id), kind: 'series', thumb: src ? { url: resolveUrl(src, site() + '/'), headers: { Referer: site() + '/' } } : undefined });
     }
     // "1 2 3 … Last(N)": a page after this one is linked.
-    const pages = (await r.select('div.group_page a, div.group-page a', { href: '@href' })).map((a) => Number(/[?&]page=(\d+)/.exec(String(a.href || ''))?.[1] || 0));
+    const pages = (await r.select(goku ? 'a[href*="page="]' : 'div.group_page a, div.group-page a', { href: '@href' })).map((a) => Number(/[?&]page=(\d+)/.exec(String(a.href || ''))?.[1] || 0));
     return { items: [...seen.values()], last: Math.max(0, ...pages) };
   }
 
   /** @returns {Promise<Array<{ name: string, slug: string }>>} */
   async function genres() {
     /** @type {Array<{ name: string, slug: string }> | null} */
-    const kept = await host.cache.get('genres');
+    const kept = await host.cache.get('genres ' + site());
     if (kept) return kept;
-    const r = await get(SITE + '/manga-list/latest-manga?page=1');
+    const r = await get(site() + '/manga-list/latest-manga?page=1');
     /** @type {Map<string, string>} */
     const seen = new Map();
     for (const a of await r.select('a[href*="/genre/"]', { href: '@href', text: '' })) {
@@ -75,7 +82,7 @@ function mangabox(c) {
       if (slug && name && slug !== 'all' && !seen.has(slug)) seen.set(slug, name);
     }
     const list = [...seen].map(([slug, name]) => ({ name, slug }));
-    await host.cache.set('genres', list, 86400);
+    await host.cache.set('genres ' + site(), list, 86400);
     return list;
   }
 
@@ -93,11 +100,15 @@ function mangabox(c) {
       api: 1,
       description: (c.about || 'Manga, manhwa and manhua') + ' from ' + BARE,
       icon: c.icon,
-      site: SITE + '/',
+      site: 'https://' + HOME + '/',
       languages: c.languages,
-      hosts: [BARE, ...(c.moreHosts || [])],
-      rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
-      links: [{ match: '^https?://(?:www\\.)?' + BARE.replace(/\./g, '\\.') + '/manga/([^/?#]+)', id: '$1' }],
+      hosts: [...HOSTS.map(bare), ...(c.moreHosts || [])],
+      rateLimits: HOSTS.map((h) => ({ host: bare(h), requests: 2, seconds: 1 })),
+      links: [{ match: '^https?://(?:www\\.)?(?:' + HOSTS.map((h) => bare(h).replace(/\./g, '\\.')).join('|') + ')/manga/([^/?#]+)', id: '$1' }],
+      settings: c.mirrors ? [{
+        key: 'mirror', type: 'select', label: 'Address', default: HOME, help: 'The same series under another address, for when one does not load',
+        options: HOSTS.map((h) => ({ value: h, label: bare(h) })),
+      }] : undefined,
       sorts: [
         { key: 'latest', label: 'Latest update' },
         { key: 'topview', label: 'Most viewed' },
@@ -123,10 +134,10 @@ function mangabox(c) {
       let r;
       if (text) {
         if (q.include.length) throw host.error('site', c.name + ' can’t search a title and a genre together.');
-        r = await get(SITE + '/search/story/' + encodeURIComponent(searchSlug(text)) + '?page=' + page);
+        r = await get(site() + '/search/story/' + encodeURIComponent(searchSlug(text)) + '?page=' + page);
       } else if (q.feed === 'latest' || q.feed === 'popular' || q.feed === 'new') {
         const kind = q.feed === 'latest' ? 'latest-manga' : q.feed === 'popular' ? 'hot-manga' : 'new-manga';
-        r = await get(SITE + '/manga-list/' + kind + '?page=' + page);
+        r = await get(site() + '/manga-list/' + kind + '?page=' + page);
       } else {
         if (q.include.length > 1) throw host.error('site', c.name + ' lists one genre at a time.');
         let slug = 'all';
@@ -138,7 +149,7 @@ function mangabox(c) {
           slug = g.slug;
         }
         const filter = FILTER[q.sort || 'latest']?.[String(q.filters.status || 'all')] || 4;
-        r = await get(SITE + '/genre/' + slug + '?filter=' + filter + '&page=' + page);
+        r = await get(site() + '/genre/' + slug + '?filter=' + filter + '&page=' + page);
       }
       const { items, last } = await cards(r);
       return { items, next: items.length && last > page ? page + 1 : null };
@@ -159,23 +170,26 @@ function mangabox(c) {
       }
       for (const g of await r.select('.manga-info-text li.genres a, .story-info-right .table-value a[href*="/genre/"]')) tags.push('genre:' + tagName(g.text));
       for (const a of (facts.get('author(s)') || facts.get('author') || '').split(/\s*[,;]\s*/).filter((x) => x && !/^updating$/i.test(x))) tags.push('author:' + tagName(a));
+      // The newer mirrors: buttons, description and genres after the name, the rest in a side box.
+      const goku = !facts.size;
+      if (goku) {
+        for (const x of await r.select('aside div:has(> span + span)', { label: 'span', value: 'span + span' })) facts.set(clean(x.label).toLowerCase(), clean(x.value));
+        for (const g of await r.select('h1 ~ div > a[href*="/genre/"]')) tags.push('genre:' + tagName(g.text));
+        const by = facts.get('author');
+        if (by && !/^(unknown|updating)$/i.test(by)) for (const a of by.split(/\s*[,;]\s*/)) tags.push('author:' + tagName(a));
+      }
       const status = facts.get('status');
       if (status) tags.push('status:' + tagName(status));
       const alt = clean(d?.alt).replace(/^Alternative\s*:\s*/i, '');
-      const descHtml = (await r.select('#contentBox, #panel-story-info-description, #noidungm'))[0]?.html || '';
+      const descHtml = (await r.select(goku ? 'h1 + div + div' : '#contentBox, #panel-story-info-description, #noidungm'))[0]?.html || '';
       const desc = textOf(descHtml.replace(/<h2[\s\S]*?<\/h2>/i, ''));
       // The chapter list comes from an API the page points to.
       const [holder] = await r.select('[data-api-url]', { api: '@data-api-url', slug: '@data-comic-slug' });
-      const api = String(holder?.api || SITE + '/api/manga/__SLUG__/chapters').replace('__SLUG__', String(holder?.slug || id));
-      /** @type {any[]} */
-      const raw = [];
-      for (let page = 1, last = 1; page <= last && page <= 100; page++) {
-        const cr = await host.fetch(api, { query: { page, per_page: 500 }, headers: { Referer: url, Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
-        if (!cr.ok) throw host.error('site', c.name + ' answered ' + cr.status + ' for the chapter list.');
-        const data = (await cr.json()).data || {};
-        raw.push(...(data.chapters || []));
-        last = Number(data.last_page || data.pagination?.last_page) || 1;
-      }
+      const api = String(holder?.api || site() + '/api/manga/__SLUG__/chapters').replace('__SLUG__', String(holder?.slug || id));
+      // As the sites' own pages ask for every chapter at once: without it they give 50, and some refuse a large number.
+      const cr = await host.fetch(api, { query: { limit: -1 }, headers: { Referer: url, Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+      if (!cr.ok) throw host.error('site', c.name + ' answered ' + cr.status + ' for the chapter list.');
+      const raw = (await cr.json()).data?.chapters || [];
       /** @type {Hon.Chapter[]} */
       const chapters = [];
       const seen = new Set();
@@ -201,7 +215,7 @@ function mangabox(c) {
         title,
         altTitle: alt ? alt.split(/\s*[,;]\s*/)[0] : undefined,
         altTitles: alt ? alt.split(/\s*[,;]\s*/).filter(Boolean) : undefined,
-        thumb: cover ? { url: resolveUrl(cover, url), headers: REF } : undefined,
+        thumb: cover ? { url: resolveUrl(cover, url), headers: { Referer: site() + '/' } } : undefined,
         url,
         kind: 'series',
         tags: [...new Set(tags)],
@@ -233,9 +247,10 @@ function mangabox(c) {
         urls = files.map((f) => base + '/' + f.trim().replace(/^\/+/, ''));
       } else {
         urls = (await r.select('div[data-page] > img, div.container-chapter-reader > img', { src: '@src' })).map((i) => String(i.src || '')).filter((u) => /^https?:/.test(u));
+        if (!urls.length) urls = (await r.select('img[alt*=" page "]', { src: '@src' })).map((i) => String(i.src || '')).filter((u) => /^https?:/.test(u) && !u.includes('/thumb/'));
       }
       if (!urls.length) throw host.error('site', c.name + ' has no pages for this chapter.');
-      return urls.map((u) => ({ url: u, headers: { Referer: SITE + '/' } }));
+      return urls.map((u) => ({ url: u, headers: { Referer: site() + '/' } }));
     },
 
     async suggest(text) {
