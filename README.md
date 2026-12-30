@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-201 extensions.
+205 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -47,6 +47,7 @@ keeping it.
 | Athrea Scans | English | athreascans.com |
 | Atsumaru | English | atsu.moe |
 | BaeToon | English | baetoon.com |
+| Bokugen Translation | Spanish | bokugents.com |
 | Bun Manga | English | bunmanga.com |
 | CartoonPorn | English | cartoonporn.to |
 | Cerberus Series | Spanish | legionscans.com |
@@ -110,8 +111,10 @@ keeping it.
 | Kun Manga Online | English | kunmanga.online |
 | KunManga.co.uk | English | kunmanga.co.uk |
 | Lector Asteria | Spanish | visor.chifa-tong.online |
+| Lector XD | Spanish | lectorxd.com |
 | LectorJPG | Spanish | visorjpg.lat |
 | Lectormanga | Spanish | lector-mangas.lat |
+| LectorTMO.online | Spanish | lectortmo.online |
 | LectorTMO (unoriginal) | Spanish | lectortmo.vip |
 | LeerCapitulo | Spanish | leercapitulo.co |
 | LeerManhwas | Spanish | leermanhwas.com |
@@ -223,6 +226,7 @@ keeping it.
 | TopComicPorno | Spanish | topcomicporno.com |
 | Uchuujin Projects | Spanish | uchuujinmangas.com |
 | UnderTranslations | Spanish | undertranslations.com |
+| VerManhwas | Spanish | vermanhwa.com |
 | Violet Scans | English | violetmanga.com |
 | Vortex Scans | English | vortexscans.org |
 | VyvyManga | English | mangavyvy.net |

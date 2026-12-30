@@ -13,5 +13,6 @@
   {"file": "violetscans", "id": "com.violetmanga", "name": "Violet Scans", "site": "https://violetmanga.com", "languages": ["en"], "path": "comics", "icon": "violetscans.png"},
   {"file": "cerberusseries", "id": "com.legionscans", "name": "Cerberus Series", "site": "https://legionscans.com/wp", "languages": ["es"], "icon": "cerberusseries.png"},
   {"file": "uchuujinprojects", "id": "com.uchuujinmangas", "name": "Uchuujin Projects", "site": "https://uchuujinmangas.com", "languages": ["es"], "icon": "uchuujinprojects.png"},
-  {"file": "undertranslations", "id": "com.undertranslations", "name": "UnderTranslations", "site": "https://undertranslations.com", "languages": ["es"], "icon": "undertranslations.png"}
+  {"file": "undertranslations", "id": "com.undertranslations", "name": "UnderTranslations", "site": "https://undertranslations.com", "languages": ["es"], "icon": "undertranslations.png"},
+  {"file": "bokugen", "id": "com.bokugents", "name": "Bokugen Translation", "site": "https://bokugents.com", "languages": ["es"], "icon": "bokugen.png"}
 ]
