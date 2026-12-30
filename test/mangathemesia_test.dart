@@ -37,6 +37,27 @@ class _Site implements Transport {
   void close() {}
 }
 
+/// A list of [open] and four more titles, which have no chapters yet; [open] has one.
+class _NewTitles implements Transport {
+  final String? open;
+  _NewTitles(this.open);
+
+  @override
+  Future<TransportResponse> send(String method, Uri uri, Map<String, String> headers, List<int>? body, Duration timeout) async {
+    const site = 'https://arenascan.com';
+    final html = switch (uri.path) {
+      '/manga/' => '<ul class="mrc-titles">${[for (final t in ['new', 'b', 'open', 'd', 'e']) '<li class="mrc-title"><a href="$site/manga/$t/" title="$t"><img src="$site/$t.webp"></a></li>'].join()}</ul>',
+      '/open-chapter-1/' => '<div id="readerarea"><img src="$site/1.webp"></div>',
+      final p => '<h1 class="entry-title">Title</h1><div id="chapterlist"><ul>'
+          '${p == '/manga/$open/' ? '<li><a href="$site/open-chapter-1/"><span class="chapternum">Chapter 1</span></a></li>' : ''}</ul></div>',
+    };
+    return TransportResponse(200, {'content-type': ['text/html; charset=utf-8']}, Stream.value(utf8.encode(html)));
+  }
+
+  @override
+  void close() {}
+}
+
 void main() {
   late Extension e;
   setUp(() async {
@@ -74,5 +95,17 @@ void main() {
   test('a genre the site has twice gives the titles of both', () async {
     expect((await ids(['genre:action'])).toSet(), {'rank', 'assassin', 'tank'});
     expect((await ids(['genre:action', 'genre:comedy'])).toSet(), {'rank'}, reason: 'in both genres');
+  });
+
+  test('the self-test goes on past titles without chapters, and fails when none has any', () async {
+    final code = await File('site/arenascans.js').readAsString();
+    Future<List<String>> failures(String? open) async {
+      final x = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache(), net: NetConfig(platform: () => _NewTitles(open)));
+      addTearDown(x.dispose);
+      return [for (final t in await x.selfTest()) if (!t.passed) '${t.error}'];
+    }
+
+    expect(await failures('open'), isEmpty);
+    expect((await failures(null)).single, contains('no chapters'));
   });
 }

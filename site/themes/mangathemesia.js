@@ -169,7 +169,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every site's version is
 // 1.<THEMESIA_REVISION>.<its own rev>.
-const THEMESIA_REVISION = 4;
+const THEMESIA_REVISION = 5;
 
 /**
  * @typedef {object} ThemesiaSite
@@ -446,11 +446,15 @@ function mangathemesia(c) {
         const r = await this.search(query({ feed: 'latest' }), null);
         if (r.items.length < 5) throw new Error('only ' + r.items.length + ' listed');
         if (!r.items.some((/** @type {Hon.Item} */ i) => i.thumb)) throw new Error('no covers');
-        const item = await this.item(r.items[0].id);
-        const ch = item.chapters || [];
-        if (!ch.length) throw new Error('no chapters');
-        const pages = await this.pages({ id: item.id, chapter: ch[0].id });
-        if (!pages.length) throw new Error('no pages');
+        // A site can list a title before its first chapter: one of the first five must have some.
+        for (const listed of r.items.slice(0, 5)) {
+          const item = await this.item(listed.id);
+          const ch = item.chapters || [];
+          if (!ch.length) continue;
+          if (!(await this.pages({ id: item.id, chapter: ch[0].id })).length) throw new Error('no pages');
+          return;
+        }
+        throw new Error('no chapters');
       },
     },
   };
@@ -475,4 +479,4 @@ function atobText(b64) {
   }
 }
 
-var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.4.0", "fields": []}, extension: mangathemesia };
+var theme = { manifest: {"id": "mangathemesia", "name": "MangaThemesia", "version": "1.5.0", "fields": []}, extension: mangathemesia };
