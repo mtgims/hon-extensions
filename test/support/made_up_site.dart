@@ -48,7 +48,7 @@ Future<Extension> onSite(String name, Map<String, Object> pages, {Map<String, St
   final code = await File('site/$name.js').readAsString();
   final e = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache(), net: NetConfig(platform: () => site ?? MadeUpSite(pages, only)),
     onBrowserRun: run == null ? null : (r) async => jsonEncode(run(r)),
-    onBrowserCheck: pass == null ? null : (_, _, _) async => pass);
+    onBrowserCheck: pass == null ? null : (_, _, _, {required person}) async => pass);
   addTearDown(e.dispose);
   return e;
 }

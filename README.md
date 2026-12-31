@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-207 extensions.
+208 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -161,6 +161,7 @@ keeping it.
 | MangaPill | English | mangapill.com |
 | MangaRead.org | English | mangaread.org |
 | MangaReader.site | English | mangareader.site |
+| Mangas No Sekai | Spanish | mangasnosekai.com |
 | Mangasushi | English | mangasushi.org |
 | MangaToday | English | mangatoday.fun |
 | MangaTown | English | mangatown.com |
@@ -368,6 +369,7 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | YupManga | [`es/yupmanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/yupmanga) | How a chapter is opened, and the ad page before it |
 | Code Arc | [`es/codearc`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/codearc) | Where the lists and the series data are, and the page API |
 | Ikigai Mangas | [`es/ikigaimangas`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/ikigaimangas) | What marks a chapter cut short |
+| Mangas No Sekai | [`es/mangasnosekai`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/mangasnosekai) | Where a title's older chapters come from |
 | ONF Mangas | [`es/onfmangas`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/onfmangas) | The headers its page list needs |
 | Nexus Scanlation | [`es/nexusscanlation`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/nexusscanlation) | How a chapter's keys are wrapped, the order of its tiles, and the chapter limit |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |

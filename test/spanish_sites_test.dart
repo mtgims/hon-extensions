@@ -410,6 +410,37 @@ void main() {
     expect(chaptersOf(item, 'posted').toSet(), {'2026-11-07'});
     expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': 'volumen-01/capitulo-01'}])), ['https://archiviumbar.com/1.webp']);
   });
+
+  test('Mangas No Sekai adds the older chapters its script asks for, and searches by the page that can', () async {
+    String row(String n, String time) => '<div class="contenedor-capitulo-miniatura"><a href="https://mangasnosekai.com/manga/luna/capitulo-$n/"><img></a><a href="https://mangasnosekai.com/manga/luna/capitulo-$n/" class="group"><div><div class="text-sm">Capítulo $n</div><div class="text-sm">Final</div><time>$time</time></div></a></div>';
+    final e = await onSite('mangasnosekai', {
+      'mangasnosekai.com/manga/luna/': '<div class="thumble-container"><img data-src="https://mangasnosekai.com/luna.webp"><p class="titleMangaSingle">Luna</p></div><button class="titleMangaSingle">En emisión</button>'
+          '${row('3', '<i>diciembre 24, 2026</i>')}'
+          '<div id="section-sinopsis"><section><p>Una historia.</p><div class="row"><div class="d-flex"><div class="text-white">Generos:</div><div class="d-flex"><p><a>Drama</a>, <a>Ecchi</a></p></div></div><div class="d-flex"><div class="text-white">Otros nombres:</div><div><p>Moon, Lune</p></div></div></div></section></div>'
+          '<script>var manga_id3 = 7; var totalPageCount = 2; var muslitos_rest = {"nonce":"ab12"};</script><script id="wp-manga-js" src="https://mangasnosekai.com/script.js?ver=1"></script>',
+      'mangasnosekai.com/script.js?ver=1': "\$.ajax({ url: manga.ajax_url, data: { action: 'views' } }); ask({ type: 'POST', url: '/wp-json/x/v1/caps', headers: {}, data: { action: 'list', page: page, mangaid: manga_id3, key:'k1' } });",
+      'mangasnosekai.com/wp-json/x/v1/caps': {'total_pages': 2, 'chapters_to_display': [
+        {'link': 'https://mangasnosekai.com/manga/luna/capitulo-2/', 'name': 'Capítulo 2', 'name_extend': '', 'date': '<i>octubre 4, 2026</i>'},
+        {'link': 'https://mangasnosekai.com/manga/luna/capitulo-1/', 'name': 'Capítulo 1', 'name_extend': '', 'date': '<i>octubre 1, 2026</i>'},
+      ]},
+      'mangasnosekai.com/manga/': '<select id="genre_select"><option value="ecchi">Ecchi</option><option value="harem">Harem</option></select>',
+      'mangasnosekai.com/?s&post_type=wp-manga&genre%5B%5D=ecchi&genre%5B%5D=harem&op=1': '<div class="c-tabs-item__content"><a href="https://mangasnosekai.com/manga/luna/" title="Luna"></a></div>',
+      'mangasnosekai.com/manga/?exclude_genre%5B%5D=ecchi': '<div class="page-listing-item"><div class="badge-pos-1"><a href="https://mangasnosekai.com/manga/sol/" title="Sol"></a></div></div><a class="next page-numbers">2</a>',
+    }, only: {'POST mangasnosekai.com/wp-json/x/v1/caps': 'action=list&key=k1&page=2&mangaid=7'});
+    final item = (await e.call('item', ['luna']))! as Map;
+    expect([item['altTitles'], item['tags'], item['description']], [['Moon', 'Lune'], ['genre:drama', 'genre:ecchi', 'status:en emisión'], 'Una historia.']);
+    expect([...chaptersOf(item, 'title'), ...chaptersOf(item, 'posted')], ['Capítulo 1', 'Capítulo 2', 'Capítulo 3 - Final', '2026-10-01', '2026-10-04', '2026-12-24']);
+    expect(ids(await search(e, {'include': ['genre:ecchi', 'genre:harem']})), ['luna']);
+    final without = await search(e, {'exclude': ['genre:ecchi']});
+    expect([ids(without), without['next']], [['sol'], 2]);
+  });
+
+  test('a site that is down says so, not that a title is missing', () async {
+    for (final name in ['mangasnosekai']) {
+      final e = await onSite(name, {});
+      await expectLater(search(e, {}), throwsA(isA<ExtensionException>().having((x) => x.message, 'message', contains('answered 404. The site may be down'))), reason: name);
+    }
+  });
 }
 
 /// Refuses an AJAX request without the labels a browser gives a page's own, as Bar Manga does.
