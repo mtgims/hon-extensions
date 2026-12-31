@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-206 extensions.
+207 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -192,6 +192,7 @@ keeping it.
 | Olympus Scanlation | Spanish | olympusxyz.com |
 | Omega Scans | English | omegascans.org |
 | OneManga.info | English | onemanga.info |
+| ONF Mangas | Spanish | onfmangas.com |
 | Orchisasia | English | orchisasia.org |
 | Orion Scans | English | orion-scans.com |
 | Paritehaber | English | paritehaber.com |
@@ -367,6 +368,7 @@ header says so; that code is under the [Apache License 2.0](https://www.apache.o
 | YupManga | [`es/yupmanga`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/yupmanga) | How a chapter is opened, and the ad page before it |
 | Code Arc | [`es/codearc`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/codearc) | Where the lists and the series data are, and the page API |
 | Ikigai Mangas | [`es/ikigaimangas`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/ikigaimangas) | What marks a chapter cut short |
+| ONF Mangas | [`es/onfmangas`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/onfmangas) | The headers its page list needs |
 | Nexus Scanlation | [`es/nexusscanlation`](https://github.com/keiyoushi/extensions-source/tree/main/src/es/nexusscanlation) | How a chapter's keys are wrapped, the order of its tiles, and the chapter limit |
 | Comix | [`en/comix`](https://github.com/keiyoushi/extensions-source/tree/main/src/en/comix) | Reading the site key, signing requests, unscrambling answers, filter ids |
 | MangaFire | [`all/mangafire`](https://github.com/keiyoushi/extensions-source/tree/main/src/all/mangafire) | The request signature |

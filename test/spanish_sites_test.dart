@@ -372,6 +372,18 @@ void main() {
     await expectLater(e.call('pages', [{'id': 'luna', 'chapter': 'luna-2-b'}]), throwsA(predicate((x) => '$x'.contains('text'))));
   });
 
+  test('ONF Mangas lists every group’s version of a chapter', () async {
+    final e = await onSite('onfmangas', {
+      'onfmangas.com/manga/7/luna': '<h1 class="manga-title">Luna</h1><script>const chaptersData = [{"numero":"2.00","fecha_subida":"2026-12-16 12:47:35","titulo_str":"Capítulo 2","url":"/lector/92/luna-2","grupos_list":[{"nombre":"Uno"}],"otras_versiones":[{"numero":"2.00","titulo_str":"Capítulo 2","url":"/lector/93/luna-2","grupos_list":[{"nombre":"Dos"}]}]},{"numero":"1.00","titulo_str":"Capítulo 1","url":"/lector/91/luna-1","grupos_list":[],"otras_versiones":[]}]; const API = 1;</script>',
+      'onfmangas.com/lector/91/luna-1': '<script>window.onfReaderPagesPromise = TOTAL_PAGES ? (function(ticket) { return fetch("/reader_pages.php"); })("abc-1_") : null;</script><img src="/avatar.webp">',
+      'onfmangas.com/reader_pages.php': {'pages': [{'src': 'https://img.onfmangas.com/1.webp'}, {'src': '', 'fallback': '/reader_image.php/2.webp'}]},
+    });
+    expect(urlsOf(await e.call('pages', [{'id': '7/luna', 'chapter': '91/luna-1'}])), ['https://img.onfmangas.com/1.webp', 'https://onfmangas.com/reader_image.php/2.webp']);
+    final item = (await e.call('item', ['7/luna']))! as Map;
+    expect(chaptersOf(item, 'id'), ['91/luna-1', '92/luna-2', '93/luna-2']);
+    expect(chaptersOf(item, 'groups'), [<Object?>[], ['Uno'], ['Dos']]);
+  });
+
   test('Ikigai Mangas opens a chapter only once the site gives all of it', () async {
     const chapter = 'visualikigai.cmpunjabrashancard.pk/capitulo/901/';
     String reader(int pages, {bool cut = false}) => '<div id="reader-pages">${[for (var n = 1; n <= pages; n++) '<img alt="Página $n" src="https://img.example/$n.webp">'].join()}</div>'
