@@ -1,10 +1,11 @@
 // @ts-check
 // Zonatmo.to, from the JSON API its pages use. Not the original TuMangaOnline/ZonaTMO, which closed
-// in 2026; this site copied its catalog. otakuteca.net is the same site.
+// in 2026; this site copied its catalog. Its other addresses have the same series and chapters.
 
-const VERSION = '1.1.0';
-const SITE = 'https://zonatmo.to';
-const API = SITE + '/wp-api/api';
+const VERSION = '1.2.0';
+const HOSTS = ['zonatmo.to', 'zonatmo.net', 'otakuteca.net'];
+/** The address picked in its settings. */
+const site = () => 'https://' + (HOSTS.includes(String(host.settings.mirror)) ? host.settings.mirror : HOSTS[0]);
 const CDN = 'https://cdn.zonatmo.to/manga/';
 const PER_PAGE = 30;
 /** [id, name] */
@@ -31,7 +32,7 @@ async function checked(r) {
 
 /** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
 async function api(path, query) {
-  return (await checked(await host.fetch(API + path, { query, headers: { Accept: 'application/json' } }))).json();
+  return (await checked(await host.fetch(site() + '/wp-api/api' + path, { query, headers: { Accept: 'application/json' } }))).json();
 }
 
 /** @param {string} s */
@@ -53,8 +54,8 @@ function brief(m) {
   return {
     id: slug,
     title,
-    thumb: !cover ? undefined : /^https?:/i.test(cover) ? cover : SITE + '/wp-content/uploads/' + cover.replace(/^\//, ''),
-    url: SITE + '/manga/' + slug,
+    thumb: !cover ? undefined : /^https?:/i.test(cover) ? cover : site() + '/wp-content/uploads/' + cover.replace(/^\//, ''),
+    url: site() + '/manga/' + slug,
     kind: 'series',
     category: nameOf(TYPES, (m.types || [])[0]),
     tags: [...new Set(tags)],
@@ -78,12 +79,16 @@ var extension = {
     api: 1,
     description: 'Search, read and download manga, manhwa and manhua in Spanish from zonatmo.to (a copy of the closed TuMangaOnline catalog, not the original site)',
     icon: 'data:image/webp;base64,UklGRoIFAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSP4AAAABgGPb2rHniW27clJZ5V/FmIHTsmb3J3PI+rrYZscB2Lat5/P3V7dOImICSNfK39Q4tP7EEkTxbXfKXBBmQ5Z6lQgbrywBFT/2+0uDLIhsPxYlvLdCqo1e4sCnBPl3MdtGEznwJYHmlSwrIs+2Twk290QQFR1JwJ9q7P06GJk0F2dal6BfVTW+YPvtHGRs0s6aBP77EZ3E8P79/wdYEd4rvB10PCWCOzG/Y+PR/D1sDw1hfdhWkq1Lb5B9tDhTkPALbD6BiFIXGdZ2kS0R2WSvMKjtckfS2mT1PCH6WChyJH2riJr5618s/LDammBLFtrHVXftfuPg07GGFBfSBVZQOCBeBAAAsBUAnQEqYABgAD5NII1EIqIhmOpuACgExKAMDZ+F4efP3HzpLM+n3HN2zzh/MA5yfOyf5L1a7yX6F/PVZTYwb+18qqkV+yv5LhBlA/bPN7S4zOfJD9OFfEKNHa/ONbaYS+G7+hajbAWpLrk9beTrAJ+hZSysMFz3Za4wKguKFlLZjLKvZ1K4odOS4yKqZKl63//XqVRX/RKN6FXq67L6NZZE0LWxQ08CPj0SdrtC91RD7+lgkggA/vUnX8BQnFPFOq77MLGcmA/lqUQDX1E783P3xvybYzF0Ox36x8YmhjFTHEmNIJEj3I0eBqwdLrgGqZPQ0wVZ+43OF+69uY+AK2tJUPl6pAIIFJlU7AP2mtkppl17mH3jTv2VB89a0HRRG8fZ+DsxawfyDDIm6Id/hU9bwWkqDaGGjUN+WtSThRji0yFocZ3U2m5e+8VfKrovG3MYXOZ1IU+VP74NPi1CugKxFTGRHVsOBfypMGhleejvd7x858WoDZv8Q7+MDpuY/ct5jP88PUpaOzGFFBfv97nq1f0fqOWyczEqetHHzm2FrH/VbA1kLSWKfKAr8/K4JDnQ4N2xvkEpuGbKZQaPP2Jk9Gy/FvysZiklSPQ7BfyhR4leG4lVNn0PQ/sJqur0D3bl+b2gAmNrrDuVDHh7unFHkgMfZw5d38OhFYrPMEZyPs/uiq/8F7kSVHdPHPrG2PRgatqVlECrI+ng2LWoBhczJ8vuVOJ0mBfY/gW+jv8HHGhxN3TgofKX1x938laxRyBlsfrc7pVKWGv++7Ih4XC2eYjL9brpowZY9UUP7GkTSEzL4D1VQlSRDeTpGzDXFU7nJKfqcBmAEjh0AYkCKu8zGRS7yIKTZQzoDMAXNCTMak3HoZqyzgTgznEZktng+4ixsjjzDS/p5jkIXxCxc3EhwBJ/IY8Yh6wqI7x52/VwZq6XZjiHYVHIemzyTrr4xpwdNMvJvb8NGVPYiZC5W1LytJxsq+UDTnh24UgnFa8eNVWMbtu+rcSqvdPu2KrIC7f8gK3jftv1TnAgRcnIWfNueRbSaWf7lKtnIyGyJAKJuJYP5iAsT5stfO4+kEJB/A7MyH6WCb0qadX/6uGyPedjrnch+R46cmiWJdf07pHfReGG3Y/JCeJCj0VEqW5WZ/JJLi1OsjJVxBJvRaJ5s+tlE6OZoTrfAMM+OIKQM42h+WBc9FnbMlrvTRJ7fS6N2EnJ4hEMEZZwGPrFl4+sEFg82aiicWu1FHpzuFi78rEHC0qCEO6LXMedj/zW90S4ztl3kP2pp5rwSntdV/xraY9+camfZGMWFrXHGq0w6hjPE/5zMoc9xBT9paDL39aeBLLePUdSY4/LycTx6r/3P1xho756nkFOscEZK9gCG9N/jXAgy27ykXO59D9V0Ialm+p/OjYD2IoUdf/Mf30Xm5Fm+N2OtTszG7io2Xwaq2929Yt28Z+fHashQnfYxWF7sp/Nh5gY6k01OguAAAA=',
-    site: SITE + '/',
+    site: 'https://' + HOSTS[0] + '/',
     languages: ['es'],
-    hosts: ['zonatmo.to'],
+    hosts: HOSTS,
     // Not documented; kept gentle.
-    rateLimits: [{ host: 'zonatmo.to', requests: 3, seconds: 1 }],
-    links: [{ match: '^https?://(?:www\\.)?(?:zonatmo\\.to|otakuteca\\.net)/manga/([^/?#]+)', id: '$1' }],
+    rateLimits: HOSTS.map((h) => ({ host: h, requests: 3, seconds: 1 })),
+    links: [{ match: '^https?://(?:www\\.)?(?:zonatmo\\.(?:to|net)|otakuteca\\.net)/manga/([^/?#]+)', id: '$1' }],
+    settings: [{
+      key: 'mirror', type: 'select', label: 'Address', default: HOSTS[0], help: 'The same series under another address, for when one does not load',
+      options: HOSTS.map((h) => ({ value: h, label: h })),
+    }],
     sorts: [
       { key: 'post_modified', label: 'Latest update' },
       { key: 'views', label: 'Most viewed' },

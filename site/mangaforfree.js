@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 8;
+const MADARA_REVISION = 9;
 
 /**
  * @typedef {object} MadaraSite
@@ -190,6 +190,7 @@ const MADARA_REVISION = 8;
  * @property {string[]} [moreHosts]  other hosts it fetches from (images, a CDN)
  * @property {boolean} [pagedChapters]  its AJAX chapter list comes in pages (?t=2…)
  * @property {string} [searchPath]  where its search page is, under the site (e.g. /home)
+ * @property {boolean} [labelled]  its AJAX lists want the Sec-Fetch-* headers a page's own requests have
  * @property {boolean} [chapterApi]  chapters come from /api/comics/<slug>/chapters (ZinManga's sites)
  */
 
@@ -218,7 +219,10 @@ function madara(c) {
   const ORDER = c.dateOrder || (ES ? 'dmy' : 'mdy');
   const PER_PAGE = 24;
   const AJAX = SITE + '/wp-admin/admin-ajax.php';
-  const XHR = { 'X-Requested-With': 'XMLHttpRequest', Referer: SITE + '/' };
+  const XHR = {
+    'X-Requested-With': 'XMLHttpRequest', Referer: SITE + '/',
+    ...(c.labelled ? { 'Sec-Fetch-Dest': 'empty', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Site': 'same-origin' } : {}),
+  };
   const TITLE = 'div.post-title h1, div.post-title h3, #manga-title > h1, h1.post-title';
   const seriesUrl = (/** @type {string} */ id) => SITE + '/' + PATH + '/' + id + '/';
 
@@ -439,8 +443,8 @@ function madara(c) {
 
   /** Chapters newest first, as the site lists them. @param {ExtensionHost.Response | string} from */
   async function chapterRows(from) {
-    return host.select(from, 'li.wp-manga-chapter', {
-      href: 'a@href', name: 'a', date: 'span.chapter-release-date', ago: 'span.chapter-release-date a@title', alt: 'img:not(.thumb)@alt',
+    return host.select(from, 'li.wp-manga-chapter, li.novel-chap-item', {
+      href: 'a@href', name: 'a', short: '.novel-chap-name', day: '.novel-chap-date', date: 'span.chapter-release-date', ago: 'span.chapter-release-date a@title', alt: 'img:not(.thumb)@alt',
     });
   }
 
@@ -498,16 +502,18 @@ function madara(c) {
     for (const row of rows) {
       const href = String(row.href || '').trim();
       if (!href || href.startsWith('#') || href.startsWith('javascript:')) continue;
-      const slug = /\/([^/?#]+)\/?(?:[?#].*)?$/.exec(href)?.[1];
+      // One in a volume is addressed through it, as each volume can count from 1.
+      const slug = (row.short ? /\/([^/?#]+\/[^/?#]+)\/?$/ : /\/([^/?#]+)\/?(?:[?#].*)?$/).exec(href)?.[1];
       if (!slug || seen.has(slug)) continue;
       seen.add(slug);
-      const name = clean(row.name);
+      const volume = row.short ? /^volumen-0*(\d+)\//.exec(slug)?.[1] : undefined;
+      const name = row.short ? (volume ? 'Volumen ' + volume + ', ' : '') + clean(row.short) : clean(row.name);
       const ads = gated.has(upperEscapes(slug));
       out.push({
         id: upperEscapes(slug),
         title: ads ? (name ? name + ' · Behind ads' : 'Behind ads') : name,
         number: chapterNumber(name, slug),
-        posted: parseDate(row.ago || row.date || row.alt, ORDER),
+        posted: parseDate(row.ago || row.date || row.day || row.alt, ORDER),
         language: c.languages[0],
       });
     }
@@ -734,6 +740,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.8.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.9.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"net.mangaforfree","name":"MangaForFree.net","site":"https://mangaforfree.net","languages":["en"],"adult":true,"pagedChapters":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABQDACdASouAC4APlEmjkYjoiEhI4sAcAoJbAEEAThjcWtfG/w85MLdHFnl7X47aOekB5gOgt6AH9k/0fWc+hL5Z37M/Cb+337M+zMngB1bU9NXoLrq2ZkvR2NjQHJVnNeP8yJ7qJStYtqYAAD+7afql0/7f2f0urzHjIJthG/rvRLmSkjv/fKY2r//MvMy8y1/nhtq3f4fblstGyR9NangF7iFqlbEX6BE7X3ukqtTtADzk+kFVWrfJs8s81dO+y99FrZzcoPde3g5e3tq7sZY6jkqDerZgEF5L9nCyoJ55cNvtPpW4lqjM+F7OfxVwhA9Zv7Gk6y+erwQeaNLgrfp7p1q0piy20LeZKYoAPbDpWm6P9LzBnkIQZNHyGCfDbWLWOMDtgFiy9pEIqsTdSbBDy5+KR32Y72Go2uDin8kn+mAoHf7bsF8DCqUwTHBnd1Fvf9U/RzyjSlFH3Wib/8Nf8p80gzVQ5GTXjO0L/ofRa1r5/qkV8srbP5GyIgbsrDFY+TRfZyxsftcg6BK/+aFhrC/C2O3/n8fcwbaNgAAAA==","version":"1.8.0"});
+;var extension = theme.extension({"id":"net.mangaforfree","name":"MangaForFree.net","site":"https://mangaforfree.net","languages":["en"],"adult":true,"pagedChapters":true,"about":"Adult manhwa","icon":"data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABQDACdASouAC4APlEmjkYjoiEhI4sAcAoJbAEEAThjcWtfG/w85MLdHFnl7X47aOekB5gOgt6AH9k/0fWc+hL5Z37M/Cb+337M+zMngB1bU9NXoLrq2ZkvR2NjQHJVnNeP8yJ7qJStYtqYAAD+7afql0/7f2f0urzHjIJthG/rvRLmSkjv/fKY2r//MvMy8y1/nhtq3f4fblstGyR9NangF7iFqlbEX6BE7X3ukqtTtADzk+kFVWrfJs8s81dO+y99FrZzcoPde3g5e3tq7sZY6jkqDerZgEF5L9nCyoJ55cNvtPpW4lqjM+F7OfxVwhA9Zv7Gk6y+erwQeaNLgrfp7p1q0piy20LeZKYoAPbDpWm6P9LzBnkIQZNHyGCfDbWLWOMDtgFiy9pEIqsTdSbBDy5+KR32Y72Go2uDin8kn+mAoHf7bsF8DCqUwTHBnd1Fvf9U/RzyjSlFH3Wib/8Nf8p80gzVQ5GTXjO0L/ofRa1r5/qkV8srbP5GyIgbsrDFY+TRfZyxsftcg6BK/+aFhrC/C2O3/n8fcwbaNgAAAA==","version":"1.9.0"});

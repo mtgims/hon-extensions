@@ -2,7 +2,7 @@
 // WEBTOONS (webtoons.com), the official site: Originals and Canvas, in each language the site
 // has. Lists come from its pages, episodes from the API its mobile pages use.
 
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 const SITE = 'https://www.webtoons.com';
 const MOBILE = 'https://m.webtoons.com';
 const LANGUAGES = [
@@ -11,6 +11,8 @@ const LANGUAGES = [
 ];
 /** The site's locale cookie for each language. @type {Record<string, string>} */
 const LOCALE = { 'zh-hant': 'zh_TW' };
+/** Every series here is a vertical strip, in slices too short for Hon to know it by their shape. */
+const STRIP = 'format:webtoon';
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
 /** The language the user picked. */
@@ -79,9 +81,7 @@ async function cards(r) {
     if (c.author) tags.push('author:' + unescape(c.author).toLowerCase());
     if (c.mature === 'true') tags.push('other:mature');
     tags.push('type:' + (canvas(id) ? 'canvas' : 'originals'));
-    tags.push('format:webtoon');
-    // Every series here is a vertical strip: Hon reads it as one.
-    tags.push('format:webtoon');
+    tags.push(STRIP);
     items.push({
       id,
       title: unescape(c.title || c.alt || ''),
@@ -274,7 +274,7 @@ var extension = {
     for (const a of authors) tags.push('author:' + unescape(a).toLowerCase());
     if (status) tags.push('status:' + status);
     if (d.mature === 'true') tags.push('other:mature');
-    tags.push('type:' + (canvas(id) ? 'canvas' : 'originals'));
+    tags.push('type:' + (canvas(id) ? 'canvas' : 'originals'), STRIP);
     const episodes = (await checked(e).then((x) => x.json())).result?.episodeList || [];
     return {
       id,

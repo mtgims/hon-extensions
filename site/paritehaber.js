@@ -170,7 +170,7 @@ function readingOrder(out) {
 
 // Raised when this file changes in a way users should get: every Madara site's version is
 // 1.<MADARA_REVISION>.<its own rev>.
-const MADARA_REVISION = 8;
+const MADARA_REVISION = 9;
 
 /**
  * @typedef {object} MadaraSite
@@ -190,6 +190,7 @@ const MADARA_REVISION = 8;
  * @property {string[]} [moreHosts]  other hosts it fetches from (images, a CDN)
  * @property {boolean} [pagedChapters]  its AJAX chapter list comes in pages (?t=2…)
  * @property {string} [searchPath]  where its search page is, under the site (e.g. /home)
+ * @property {boolean} [labelled]  its AJAX lists want the Sec-Fetch-* headers a page's own requests have
  * @property {boolean} [chapterApi]  chapters come from /api/comics/<slug>/chapters (ZinManga's sites)
  */
 
@@ -218,7 +219,10 @@ function madara(c) {
   const ORDER = c.dateOrder || (ES ? 'dmy' : 'mdy');
   const PER_PAGE = 24;
   const AJAX = SITE + '/wp-admin/admin-ajax.php';
-  const XHR = { 'X-Requested-With': 'XMLHttpRequest', Referer: SITE + '/' };
+  const XHR = {
+    'X-Requested-With': 'XMLHttpRequest', Referer: SITE + '/',
+    ...(c.labelled ? { 'Sec-Fetch-Dest': 'empty', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Site': 'same-origin' } : {}),
+  };
   const TITLE = 'div.post-title h1, div.post-title h3, #manga-title > h1, h1.post-title';
   const seriesUrl = (/** @type {string} */ id) => SITE + '/' + PATH + '/' + id + '/';
 
@@ -439,8 +443,8 @@ function madara(c) {
 
   /** Chapters newest first, as the site lists them. @param {ExtensionHost.Response | string} from */
   async function chapterRows(from) {
-    return host.select(from, 'li.wp-manga-chapter', {
-      href: 'a@href', name: 'a', date: 'span.chapter-release-date', ago: 'span.chapter-release-date a@title', alt: 'img:not(.thumb)@alt',
+    return host.select(from, 'li.wp-manga-chapter, li.novel-chap-item', {
+      href: 'a@href', name: 'a', short: '.novel-chap-name', day: '.novel-chap-date', date: 'span.chapter-release-date', ago: 'span.chapter-release-date a@title', alt: 'img:not(.thumb)@alt',
     });
   }
 
@@ -498,16 +502,18 @@ function madara(c) {
     for (const row of rows) {
       const href = String(row.href || '').trim();
       if (!href || href.startsWith('#') || href.startsWith('javascript:')) continue;
-      const slug = /\/([^/?#]+)\/?(?:[?#].*)?$/.exec(href)?.[1];
+      // One in a volume is addressed through it, as each volume can count from 1.
+      const slug = (row.short ? /\/([^/?#]+\/[^/?#]+)\/?$/ : /\/([^/?#]+)\/?(?:[?#].*)?$/).exec(href)?.[1];
       if (!slug || seen.has(slug)) continue;
       seen.add(slug);
-      const name = clean(row.name);
+      const volume = row.short ? /^volumen-0*(\d+)\//.exec(slug)?.[1] : undefined;
+      const name = row.short ? (volume ? 'Volumen ' + volume + ', ' : '') + clean(row.short) : clean(row.name);
       const ads = gated.has(upperEscapes(slug));
       out.push({
         id: upperEscapes(slug),
         title: ads ? (name ? name + ' · Behind ads' : 'Behind ads') : name,
         number: chapterNumber(name, slug),
-        posted: parseDate(row.ago || row.date || row.alt, ORDER),
+        posted: parseDate(row.ago || row.date || row.day || row.alt, ORDER),
         language: c.languages[0],
       });
     }
@@ -734,6 +740,6 @@ const upperEscapes = (s) => s.replace(/%[0-9a-f]{2}/gi, (e) => e.toUpperCase());
 /** @param {unknown} v @returns {string[]} */
 const list_ = (v) => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
 
-var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.8.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
+var theme = { manifest: {"id": "madara", "name": "Madara", "version": "1.9.0", "fields": [{"key": "path", "type": "text", "label": "Series folder", "default": "manga"}, {"key": "dateOrder", "type": "select", "label": "Dates like 05/12/2026", "default": "", "options": [{"value": "", "label": "By language"}, {"value": "mdy", "label": "Month first"}, {"value": "dmy", "label": "Day first"}]}]}, extension: madara };
 
-;var extension = theme.extension({"id":"com.paritehaber","name":"Paritehaber","site":"https://www.paritehaber.com","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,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","version":"1.8.0"});
+;var extension = theme.extension({"id":"com.paritehaber","name":"Paritehaber","site":"https://www.paritehaber.com","languages":["en"],"adult":true,"about":"Adult manhwa","icon":"data:image/webp;base64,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","version":"1.9.0"});
