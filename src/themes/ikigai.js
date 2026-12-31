@@ -1,7 +1,9 @@
 // @ts-check
 // Ikigai Mangas: /series/?pagina=&generos[]=&estados[]=&tipos[]=, /series/nuevas/, /clasificacion/,
 // /buscar/?q= (one page), /series/<name>/?pagina= and /capitulo/<number>/, which leads to its
-// reader's own address. Both addresses change now and then.
+// reader's own address. Both addresses change now and then. A chapter's page has only its first
+// pages, and all of them once its own script has checked the browser (cookie rk, for a day).
+// Based on Keiyoushi's extension (Apache-2.0) for what marks a chapter cut short.
 
 const IKIGAI_REVISION = 1;
 
@@ -19,11 +21,13 @@ const IKIGAI_GENRES = {
   'thriller': '1228686020846092291', 'transmigración': '906409378688663555', 'vida escolar': '906409508232822787', 'yaoi': '906409432216403971',
 };
 
-/** @param {{ file: string, id: string, name: string, site: string, reader: string, languages: string[], about: string, icon?: string, rev?: number }} c @returns {Hon.Extension<number>} */
+/** @param {{ file: string, id: string, name: string, site: string, readers: string[], languages: string[], about: string, icon?: string, rev?: number }} c @returns {Hon.Extension<number>} */
 function ikigai(c) {
   const SITE = c.site;
   const BARE = SITE.replace(/^https?:\/\//, '');
   const REF = { Referer: SITE + '/' };
+  // Its image servers refuse a request that doesn't say it is for an image.
+  const IMAGE = { ...REF, Accept: 'image/avif,image/webp,image/*,*/*;q=0.8', 'Sec-Fetch-Dest': 'image', 'Sec-Fetch-Mode': 'no-cors', 'Sec-Fetch-Site': 'cross-site' };
   const gone = () => host.error('notFound', 'Not on ' + c.name + ' (removed, or a wrong link).');
   /** @param {Array<[string, string]>} list */
   const options = (list) => list.map(([value, label]) => ({ value, label }));
@@ -49,7 +53,7 @@ function ikigai(c) {
       icon: c.icon,
       site: SITE + '/',
       languages: c.languages,
-      hosts: [BARE, c.reader],
+      hosts: [BARE, ...c.readers],
       rateLimits: [{ host: BARE, requests: 2, seconds: 1 }],
       links: [{ match: '^https?://visualikigai\\.cmpunjabrashancard\\.pk/series/(?!nuevas)([^/?#]+)', id: '$1' }],
       feeds: [
@@ -92,7 +96,7 @@ function ikigai(c) {
       for (const row of await r.select('a[href*="/series/"]', { href: '@href', title: 'h3, h2', name: 'img@alt', ...imgFields('img') })) {
         const id = /\/series\/([^/?#]+)\/$/.exec(String(row.href || ''))?.[1];
         const title = clean(row.title) || clean(row.name), cover = bestImage(row, SITE + '/');
-        if (id && id !== 'nuevas' && title && cover && !seen.has(id)) seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: { url: cover, headers: REF } });
+        if (id && id !== 'nuevas' && title && cover && !seen.has(id)) seen.set(id, { id, title, url: seriesUrl(id), kind: 'series', thumb: { url: cover, headers: IMAGE } });
       }
       const more = (await r.select('a[href*="pagina=' + (page + 1) + '"]')).length > 0;
       return { items: [...seen.values()], next: more && seen.size ? page + 1 : null };
@@ -127,7 +131,7 @@ function ikigai(c) {
       readingOrder(chapters);
       return {
         id, title, url, kind: 'series', chapters,
-        thumb: d.cover ? { url: resolveUrl(d.cover, url), headers: REF } : undefined,
+        thumb: d.cover ? { url: resolveUrl(d.cover, url), headers: IMAGE } : undefined,
         tags: [...new Set(tags)],
         description: clean(d.about) || undefined,
       };
@@ -136,9 +140,16 @@ function ikigai(c) {
     async pages(req) {
       if (!req.chapter) throw host.error('site', 'Pick a chapter of this series.');
       const url = SITE + '/capitulo/' + req.chapter + '/';
-      const urls = (await (await get(url)).select('#reader-pages img[alt^="Página"]', imgFields(''))).map((i) => bestImage(i, url, 5000)).filter((u) => !!u);
+      const cut = async (/** @type {ExtensionHost.Response} */ r) => (await r.select('section[aria-label="Resto del capítulo"]')).length > 0;
+      let r = await get(url);
+      if (await cut(r)) {
+        await host.browser.check(r.url.replace(/[?#].*$/, ''), { cookies: ['rk'] });
+        r = await get(url);
+        if (await cut(r)) throw host.error('site', c.name + ' gave only the first pages of this chapter. Try again in a minute.');
+      }
+      const urls = (await r.select('#reader-pages img[alt^="Página"]', imgFields(''))).map((i) => bestImage(i, url, 5000)).filter((u) => !!u);
       if (!urls.length) throw host.error('site', c.name + ' has no pages for this chapter. A novel’s are text.');
-      return urls.map((u) => ({ url: /** @type {string} */ (u), headers: { Referer: 'https://' + c.reader + '/' } }));
+      return urls.map((u) => ({ url: /** @type {string} */ (u), headers: IMAGE }));
     },
 
     async suggest(text) {

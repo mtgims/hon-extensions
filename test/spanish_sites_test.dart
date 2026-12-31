@@ -372,6 +372,17 @@ void main() {
     await expectLater(e.call('pages', [{'id': 'luna', 'chapter': 'luna-2-b'}]), throwsA(predicate((x) => '$x'.contains('text'))));
   });
 
+  test('Ikigai Mangas opens a chapter only once the site gives all of it', () async {
+    const chapter = 'visualikigai.cmpunjabrashancard.pk/capitulo/901/';
+    String reader(int pages, {bool cut = false}) => '<div id="reader-pages">${[for (var n = 1; n <= pages; n++) '<img alt="Página $n" src="https://img.example/$n.webp">'].join()}</div>'
+        '${cut ? '<section aria-label="Resto del capítulo">Cargando las siguientes páginas</section>' : ''}';
+    const BrowserCheckPass pass = (cookies: [], userAgent: 'Browser');
+    final e = await onSite('ikigai', {chapter: InTurn([reader(3, cut: true), reader(8)])}, pass: pass);
+    expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': '901'}])), hasLength(8));
+    final still = await onSite('ikigai', {chapter: reader(3, cut: true)}, pass: pass);
+    await expectLater(still.call('pages', [{'id': 'luna', 'chapter': '901'}]), throwsA(predicate((x) => '$x'.contains('only the first pages'))));
+  });
+
   test('Bar Manga keeps chapters of the same number in two volumes apart, and labels its list requests', () async {
     String chapter(String at, String name) => '<li class="novel-chap-item has-thumb"><div class="novel-chap-inner"><a href="https://archiviumbar.com/manga/luna/$at/" class="novel-chap-link">'
         '<span class="novel-chap-name"> $name </span><span class="novel-chap-date"><i>07/11/2026</i></span></a></div></li>';
