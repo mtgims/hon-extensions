@@ -67,5 +67,6 @@
   {"file": "toonily", "id": "com.toonily", "name": "Toonily", "site": "https://toonily.com", "languages": ["en"], "path": "serie", "about": "Manhwa and webtoons", "icon": "toonily.png"},
   {"file": "toongod", "id": "org.toongod", "name": "ToonGod", "site": "https://www.toongod.org", "languages": ["en"], "path": "webtoon", "about": "Manhwa and webtoons"},
   {"file": "manhwaonline", "id": "com.manhwa-online", "name": "Manhwa-Online", "site": "https://manhwa-online.com", "languages": ["es"], "icon": "manhwaonline.png"},
-  {"file": "vermanhwas", "id": "com.vermanhwa", "name": "VerManhwas", "site": "https://vermanhwa.com", "languages": ["es"], "icon": "vermanhwas.png"}
+  {"file": "vermanhwas", "id": "com.vermanhwa", "name": "VerManhwas", "site": "https://vermanhwa.com", "languages": ["es"], "icon": "vermanhwas.png"},
+  {"file": "barmanga", "id": "com.archiviumbar", "name": "Bar Manga", "site": "https://archiviumbar.com", "languages": ["es"], "listing": "ajax", "labelled": true, "icon": "barmanga.png"}
 ]

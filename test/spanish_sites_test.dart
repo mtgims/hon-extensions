@@ -371,4 +371,32 @@ void main() {
     expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': 'luna-1-a'}])), ['https://cdn.lectortmoo.com/luna/1.jpg']);
     await expectLater(e.call('pages', [{'id': 'luna', 'chapter': 'luna-2-b'}]), throwsA(predicate((x) => '$x'.contains('text'))));
   });
+
+  test('Bar Manga keeps chapters of the same number in two volumes apart, and labels its list requests', () async {
+    String chapter(String at, String name) => '<li class="novel-chap-item has-thumb"><div class="novel-chap-inner"><a href="https://archiviumbar.com/manga/luna/$at/" class="novel-chap-link">'
+        '<span class="novel-chap-name"> $name </span><span class="novel-chap-date"><i>07/11/2026</i></span></a></div></li>';
+    final site = _WantsLabels({
+      'archiviumbar.com/manga/luna/': '<div class="post-title"><h1>Luna</h1></div>',
+      'archiviumbar.com/manga/luna/ajax/chapters/': '<ul>${chapter('volumen-02/capitulo-01_1', 'Capítulo 01')}${chapter('volumen-01/capitulo-02', 'Capítulo 02')}${chapter('volumen-01/capitulo-01', 'Capítulo 01')}</ul>',
+      'archiviumbar.com/manga/luna/volumen-01/capitulo-01/': '<div class="reading-content"><div class="page-break"><img class="wp-manga-chapter-img" src="https://archiviumbar.com/1.webp"></div></div>',
+    });
+    final e = await onSite('barmanga', const {}, site: site);
+    final item = await e.call('item', ['luna']);
+    expect(chaptersOf(item, 'id'), unorderedEquals(['volumen-01/capitulo-01', 'volumen-01/capitulo-02', 'volumen-02/capitulo-01_1']));
+    expect(chaptersOf(item, 'title'), containsAll(['Volumen 1, Capítulo 01', 'Volumen 2, Capítulo 01']));
+    expect(chaptersOf(item, 'posted').toSet(), {'2026-11-07'});
+    expect(urlsOf(await e.call('pages', [{'id': 'luna', 'chapter': 'volumen-01/capitulo-01'}])), ['https://archiviumbar.com/1.webp']);
+  });
+}
+
+/// Refuses an AJAX request without the labels a browser gives a page's own, as Bar Manga does.
+class _WantsLabels extends MadeUpSite {
+  _WantsLabels(super.pages);
+
+  @override
+  Future<TransportResponse> send(String method, Uri uri, Map<String, String> headers, List<int>? body, Duration timeout) async {
+    final h = {for (final e in headers.entries) e.key.toLowerCase(): e.value};
+    if (method == 'POST' && h['sec-fetch-mode'] != 'cors') return TransportResponse(403, const {}, const Stream.empty());
+    return super.send(method, uri, headers, body, timeout);
+  }
 }

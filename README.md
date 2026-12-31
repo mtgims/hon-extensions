@@ -28,7 +28,7 @@ keeping it.
 
 ## Extensions
 
-205 extensions.
+206 extensions.
 
 <details>
 <summary>All extensions</summary>
@@ -47,6 +47,7 @@ keeping it.
 | Athrea Scans | English | athreascans.com |
 | Atsumaru | English | atsu.moe |
 | BaeToon | English | baetoon.com |
+| Bar Manga | Spanish | archiviumbar.com |
 | Bokugen Translation | Spanish | bokugents.com |
 | Bun Manga | English | bunmanga.com |
 | CartoonPorn | English | cartoonporn.to |
