@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.2.4';
+const VERSION = '1.2.5';
 const SITE = 'https://www.kumanga.com';
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
@@ -73,14 +73,14 @@ function pageUrl(src) {
 }
 
 /**
- * The chapters a script lists, as [{"kxN":"487","kxT":null}, …]. The site renames the keys now and
- * then (NumCap became kxN), so the number is the key that holds one in every entry.
+ * The chapters a script lists, as [{"kxN":"487","kxT":null}, …] or [["487",null], …]. The site
+ * renames the keys now and then, so the number is the first that holds one in every entry.
  * @param {string} script @returns {{ n: string, title: string }[]}
  */
 function listedIn(script) {
-  const json = /=\s*(\[\{.*\}\])\s*;/.exec(script)?.[1];
+  const json = /=\s*(\[[[{].*[\]}]\])\s*[;.]/.exec(script)?.[1];
   if (!json) return [];
-  /** @type {Record<string, unknown>[]} */
+  /** @type {Record<string, unknown>[]} a pair's keys are 0 and 1 */
   let list;
   try {
     list = JSON.parse(json);
