@@ -29,19 +29,31 @@ const _found = '<body><ul><li class="kk_s_eli"><a href="https://www.kumanga.com/
 
 String _upload(int id) => '<div class="cbutton"><a class="btn btn-danger btn-block readButton" href="/manga/c/$id">LEER</a></div>';
 
+/// Its reader, which only opens from the page of the upload: to anyone else it's a trap.
+String _reader(int id) => '<!DOCTYPE html> <html><link rel="prefetch" href="https://ads.example/"><head><base href="https://www.kumanga.com/"></head>'
+    '<body><script src="https://ads.example/check.js"></script><div id="rkx" data-upload="$id"></div></body></html>';
+
 class _Site implements Transport {
   @override
   Future<TransportResponse> send(String method, Uri uri, Map<String, String> headers, List<int>? body, Duration timeout) async {
+    final from = '${headers['referer'] ?? headers['Referer']}'.replaceFirst('https://www.kumanga.com', '');
+    final upload = RegExp(r'^/manga/(c|leer)/(\d+)$').firstMatch(uri.path);
+    if (upload != null) {
+      final id = int.parse(upload[2]!), known = {715415: '/manga/341/capitulo/501', 532191: '/manga/341'}[id];
+      final ok = upload[1] == 'c' ? from == known : from == '/manga/c/$id';
+      return TransportResponse(ok ? 200 : 403, {'content-type': ['text/html; charset=UTF-8']}, Stream.value(utf8.encode(upload[1] == 'c' ? '<body>${_upload(id)}</body>' : _reader(id))));
+    }
     final (status, html, location) = switch (uri.path) {
       // Sent on to the whole list, without the words, unless the request comes from the site.
       '/mangalist' when uri.queryParameters.containsKey('keywords') =>
         '${headers['referer'] ?? headers['Referer']}'.startsWith('https://www.kumanga.com/') ? (200, _found, null) : (302, '', '/mangalist?&page=1'),
+      '/mangalist' when uri.queryParameters['page'] == '2' => from == '/mangalist?types=1&page=1' ? (200, _list, null) : (302, '', '/mangalist?page=1'),
       '/mangalist' => (200, _list, null),
       '/manga/341' => (200, _series, null),
       '/manga/342' => (200, _renamed, null),
       '/manga/343' => (200, _pairs, null),
-      '/manga/341/capitulo/501' => (200, '<body>${_upload(715415)}${_upload(715252)}</body>', null),
-      '/manga/341/capitulo/500.1' => (302, '', '/manga/c/532191'),
+      '/manga/341/capitulo/501' when from == '/manga/341' => (200, '<body>${_upload(715415)}${_upload(715252)}</body>', null),
+      '/manga/341/capitulo/500.1' when from == '/manga/341' => (302, '', '/manga/c/532191'),
       '/manga/341/capitulo/0' => (200, '<body><h1>¡Oops! ¡Error nuestro!</h1></body>', null),
       _ => (404, '', null),
     };
@@ -54,12 +66,13 @@ class _Site implements Transport {
 
 void main() {
   late Extension e;
-  final read = <String>[];
+  final read = <String>[], html = <String>[];
   // The reader's own addresses, as it gives them: the picture's real one in hex.
   String through(String url) => '/image.php?src=${[for (final b in utf8.encode(url)) b.toRadixString(16).padLeft(2, '0')].join().toUpperCase()}';
   var shown = <String>[];
   setUp(() async {
     read.clear();
+    html.clear();
     shown = ['https://img.example.com/1.jpg'];
     final code = await File('site/kumanga.js').readAsString();
     e = Extension(
@@ -69,6 +82,7 @@ void main() {
       net: const NetConfig(platform: _Site.new),
       onBrowserRun: (run) async {
         read.add('${run.url}');
+        html.add('${run.html}');
         return jsonEncode(shown);
       },
     );
@@ -105,11 +119,11 @@ void main() {
     await expectLater(pages('0'), throwsA(predicate((e) => '$e'.contains('no upload of this chapter'))));
   });
 
-  test("pages go through the site's own address for them, as its reader asks, and on to its picture servers with the site as Referer", () async {
-    const real = ['https://s99.kmcdn.top/manga/958/240346/1.jpg', 'https://eve.manga.tel/manga/15022/787370/1.jpg', 'https://databank.kumanga.com/manga/788211/1.jpg'];
-    shown = [for (final u in real) through(u)];
+  test("pages come straight from the picture servers, asked for as from the site", () async {
+    const real = ['https://s99.kmcdn.top/manga/958/240346/1.jpg', 'https://eve.manga.tel/manga/15022/787370/1.jpg'];
+    shown = [through(real.first), real.last];
     expect(await e.call('pages', [{'id': '341', 'chapter': '501'}]), [
-      for (final u in shown) {'url': 'https://www.kumanga.com$u', 'headers': {'Referer': 'https://www.kumanga.com/manga/leer/715415'}},
+      for (final u in real) {'url': '$u?r=1', 'headers': {'Referer': 'https://www.kumanga.com/'}},
     ]);
     final source = ExtensionSource(e);
     for (final u in [...real, 'https://static.kumanga.com/manga/1/341.jpg']) {
@@ -117,12 +131,18 @@ void main() {
     }
   });
 
-  test('a page on a server not known yet is asked for there, with the Referer a redirect would lose', () async {
-    for (final u in ['https://img.example.com/1.jpg', through('https://img.example.com/1.jpg')]) {
-      shown = [u];
-      expect(await e.call('pages', [{'id': '341', 'chapter': '501'}]), [
-        {'url': 'https://img.example.com/1.jpg?r=1', 'headers': {'Referer': 'https://www.kumanga.com/'}},
-      ]);
-    }
+  test("the reader is opened from its upload's page, and runs no one else's scripts", () async {
+    await e.call('pages', [{'id': '341', 'chapter': '501'}]);
+    final page = html.single;
+    expect(page, contains('data-upload="715415"'));
+    expect(page, isNot(contains('<link')));
+    final policy = RegExp(r'<html><meta http-equiv="Content-Security-Policy" content="([^"]+)">').firstMatch(page)![1]!;
+    expect(policy, startsWith("default-src 'none';"));
+    expect({for (final m in RegExp(r'https://[^ ;]+').allMatches(policy)) m[0]}, {'https://www.kumanga.com', 'https://cdn.jsdelivr.net'});
+  });
+
+  test('the next page of a list is opened from the one before it', () async {
+    final r = await e.call('search', [{'text': '', 'include': ['type:manga'], 'exclude': [], 'sort': '', 'feed': '', 'minPages': 0, 'maxPages': 0, 'filters': {}}, 2]) as Map;
+    expect([for (final i in r['items'] as List) (i as Map)['title']], ['Komi-san']);
   });
 }

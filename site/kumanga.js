@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.2.7';
+const VERSION = '1.2.8';
 const SITE = 'https://www.kumanga.com';
 /** Where its pictures are. */
 const PICTURE_HOSTS = ['kumanga.com', 'kmcdn.top', 'manga.tel'];
@@ -37,10 +37,10 @@ async function checked(r) {
   throw host.error('site', 'KuManga answered ' + r.status + '.');
 }
 
-/** @param {string} path @param {ExtensionHost.FetchOptions['query']} [query] */
-async function get(path, query) {
+/** @param {string} path @param {string} [from] the page whose link leads there */
+async function get(path, from = '/') {
   // Without a Referer of its own, the site drops the words of a search and sends the whole list.
-  return checked(await host.fetch(SITE + path, { query, headers: { Referer: SITE + '/' } }));
+  return checked(await host.fetch(SITE + path, { headers: { Referer: SITE + from } }));
 }
 
 /** @param {string} s */
@@ -68,20 +68,22 @@ function sentOnTo(url) {
   return /^https?:\/\//.test(to) ? to : null;
 }
 
-/** @param {string} src as the site's reader has it @param {string} reader the reader's address @returns {Hon.Image} */
-function pageImage(src, reader) {
+/** @param {string} src as the site's reader has it @returns {Hon.Image} */
+function pageImage(src) {
   let url = src.trim();
   if (url.startsWith('//')) url = 'https:' + url;
   else if (url.startsWith('/')) url = SITE + url;
-  const to = sentOnTo(url);
-  const host = /^https?:\/\/([^/:?#]+)/.exec(to || '')?.[1]?.toLowerCase() || '';
-  // As the site's reader loads it: who opens chapters and never asks for their pages here looks like a bot.
-  if (PICTURE_HOSTS.some((h) => host === h || host.endsWith('.' + h))) return { url, headers: { Referer: reader } };
-  // Hon gives a picture's own headers only to its first address, and a server not in the list would
-  // answer the next with its notice. Its cache keeps that for a year; an address of our own gets past it.
-  url = to || url;
+  url = sentOnTo(url) || url;
+  // Without the Referer its picture servers send on to a notice against hotlinking, and their cache
+  // then gives that to everyone for a year; an address of our own gets past a page so spoiled.
   return { url: url.includes('?') ? url : url + '?r=1', headers: { Referer: SITE + '/' } };
 }
+
+// What the reader needs to make its list: the site's scripts and Alpine.js. Not its ads and trackers.
+const POLICY = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' " + SITE + ' https://cdn.jsdelivr.net';
+
+/** @param {string} html */
+const withoutAds = (html) => html.replace(/<link\b[^>]*>/gi, '').replace(/<html[^>]*>/i, (tag) => tag + '<meta http-equiv="Content-Security-Policy" content="' + POLICY + '">');
 
 /**
  * The chapters a script lists, as [{"kxN":"487","kxT":null}, …] or [["487",null], …]. The site
@@ -173,13 +175,15 @@ var extension = {
       // Hon applies left-out tags through the user's own rules.
       else throw host.error('site', 'KuManga has no tag "' + t + '".');
     }
-    const r = await get('/mangalist', {
-      keywords: q.text.trim() || null,
-      types: types.length ? [...new Set(types)].join('-') : null,
-      status: statuses.length ? [...new Set(statuses)].join('-') : null,
-      categories: genres.length ? genres.join('-') : null,
-      page,
-    });
+    const query = Object.entries({
+      keywords: q.text.trim(),
+      types: [...new Set(types)].join('-'),
+      status: [...new Set(statuses)].join('-'),
+      categories: genres.join('-'),
+    }).filter(([, v]) => v).map(([k, v]) => k + '=' + encodeURIComponent(v) + '&').join('');
+    /** @param {number} n */
+    const listPage = (n) => '/mangalist?' + query + 'page=' + n;
+    const r = await get(listPage(page), page > 1 ? listPage(page - 1) : '/');
     // The card's heading is cut short; the cover's alt has the whole title. The site renames
     // its classes now and then (kk_s_li became kk_s_eli), so the cards are found by their links.
     const rows = await r.select('li[class^="kk_s_"]', { href: 'a[href*="/manga/"]@href', alt: 'img@alt', title: 'h3', img: 'img@data-src' });
@@ -248,18 +252,23 @@ var extension = {
     if (!req.chapter) throw host.error('site', 'Pick a chapter of this series.');
     // A chapter's address leads to its upload (/manga/c/N), whose reader is /manga/leer/N, or
     // shows a Read button for each when several groups uploaded it.
-    const r = await host.fetch(SITE + '/manga/' + req.id + '/capitulo/' + req.chapter, { redirect: 'manual' });
-    let upload = /\/manga\/c\/(\d+)/.exec(r.headers.location || '')?.[1];
+    const series = '/manga/' + req.id, chapter = series + '/capitulo/' + req.chapter;
+    const r = await host.fetch(SITE + chapter, { redirect: 'manual', headers: { Referer: SITE + series } });
+    let from = series, upload = /\/manga\/c\/(\d+)/.exec(r.headers.location || '')?.[1];
     if (!upload) {
       const [read] = await (await checked(r)).select('a#leer, a.readButton', { href: '@href' });
       upload = /manga\/(?:leer|c)\/(\d+)/.exec(String(read?.href || ''))?.[1];
+      from = chapter;
     }
     // Some chapters the site lists open its own error page ("¡Oops! ¡Error nuestro!").
     if (!upload) throw host.error('site', 'KuManga has no upload of this chapter: its own page for it shows an error.');
-    const reader = SITE + '/manga/leer/' + upload;
-    const list = await host.browser.run({ url: reader, expression: PAGES_JS, timeout: 30000 });
+    // The site takes whoever opens its reader from nowhere for a bot, and hides its titles from them.
+    await get('/manga/c/' + upload, from);
+    const reader = '/manga/leer/' + upload;
+    const html = await (await get(reader, '/manga/c/' + upload)).text();
+    const list = await host.browser.run({ url: SITE + reader, html: withoutAds(html), expression: PAGES_JS, timeout: 30000 });
     if (!Array.isArray(list) || !list.length) throw host.error('site', 'KuManga\'s reader gave no pages for this chapter.');
-    return list.map((src) => pageImage(String(src), reader));
+    return list.map((src) => pageImage(String(src)));
   },
 
   /** @param {string} text */
