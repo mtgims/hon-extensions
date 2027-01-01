@@ -5,7 +5,7 @@ and this repo's README before changing anything. Tonight's checkup reports are i
 
 Work through the open GitHub issues (`gh issue list --state open`), oldest first, at most five
 tonight. Issues labelled `checkup` come from the checkup; others come from people using Hon.
-Skip issues with a pull request already linked or labelled `needs-owner`, and skip "Checkup: the
+Skip issues with a pull request already linked or labelled `on-hold` or `help wanted`, and skip "Checkup: the
 run on … looks broken" and "Checkup: the nightly run didn't finish": they are about the checkup
 itself (the recording proxy, the network, Hon, this PC), for the owner, and close by themselves
 once a night runs normally.
@@ -13,7 +13,7 @@ An issue that fails on "recorded answers" comes from `tool/replay.sh`: the check
 recorded from the site earlier, offline. The site didn't change there; Hon or the extension did.
 `tool/replay.sh <name>` reproduces it in seconds and lists requests that weren't recorded
 (the extension now asks for something it didn't before). If the cause is in `../hon`, use
-`needs-owner`.
+`help wanted` and say what Hon would have to do.
 Other checkup issues list each platform the extension fails on: Linux and the phone from the
 nightly run here, Windows and iOS from GitHub Actions (`.github/workflows/checkup.yml`). A
 Windows or iOS failure is listed only when it also fails here, or when it failed the same way on
@@ -31,15 +31,18 @@ For each one:
    comment what you ran and what you saw, and move on.
 2. If the cause isn't in the extension (the site is down, a browser check blocks this
    connection, Hon itself needs a change, the report is about something else), don't open a
-   pull request. Comment what you found and what would fix it, and add the label `needs-owner`
-   (`gh label create needs-owner` if it's missing).
+   pull request. Comment what you found and what would fix it, and add one label:
+   - `on-hold` when there is nothing to do but wait (the site is down, or emptied itself).
+   - `help wanted` when someone could do something about it: a change in Hon, a decision, a
+     site only reachable from elsewhere, a fix too big for tonight. Say what is needed so that
+     someone new to the repo could start. Add `good first issue` too if it's small and clear.
 3. Otherwise fix it in `src/<name>.js` with the smallest change that does it. Keep the
    extension's style; comments only where the code can't explain itself, short and plain. If
    the site changed, update the extension's tests in `test/live_test.dart` to match.
 4. Raise the patch version in that extension's manifest (`1.2.0` → `1.2.1`; versions follow
    semver.org). A fix that changes item ids, removes or changes a setting or filter, or needs a
    newer Hon `api` would be a major version: don't open a pull request for that, comment and
-   add `needs-owner` instead. Then
+   add `help wanted` instead. Then
    `tool/build.sh ~/.config/hon/extensions-repo-key.txt` (rebuilds and re-signs `site/`).
 5. Check: `deno check src/*.js`; `tool/replay.sh <name>` when the site didn't change (after a
    site change, record again with `tool/checkup.sh --record <name>`, or for a site behind a
@@ -62,7 +65,7 @@ Rules:
   using the signing key through `tool/build.sh`.
 - No AI attribution anywhere: no Co-Authored-By lines, no mention of Claude or AI in commits,
   pull requests or comments.
-- Don't change `../hon`. If Hon needs a change, say so on the issue with `needs-owner`.
+- Don't change `../hon`. If Hon needs a change, say so on the issue with `help wanted`.
 - One issue per pull request.
 
 End with a short summary: each issue, and what you did about it.
