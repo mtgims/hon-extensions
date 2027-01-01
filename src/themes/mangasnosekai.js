@@ -4,7 +4,7 @@
 // come by the request in the site's script, whose address and fields change.
 // Based on Keiyoushi's extension (Apache-2.0) for where the chapters come from.
 
-const MANGASNOSEKAI_REVISION = 1;
+const MANGASNOSEKAI_REVISION = 2;
 
 /** @param {{ file: string, id: string, name: string, site: string, languages: string[], about: string, icon?: string, rev?: number }} c @returns {Hon.Extension<number>} */
 function mangasnosekai(c) {
@@ -165,14 +165,16 @@ function mangasnosekai(c) {
         if (!manga || !d.script) throw changed();
         const { url: at, fields } = await chapterRequest(resolveUrl(d.script, SITE + '/'));
         const nonce = /muslitos_rest\s*=\s*\{"nonce":"(\w+)"/.exec(html)?.[1];
-        const pages = await Promise.all(Array.from({ length: count - 1 }, (_, i) => host.fetch(at, {
-          method: 'POST', form: { ...fields, page: i + 2, mangaid: manga, user_id: 0 },
-          headers: { Referer: url, 'X-Requested-With': 'XMLHttpRequest', ...(nonce ? { 'X-WP-Nonce': nonce } : {}) },
-        })));
-        for (const a of pages) {
+        // Each answer is read as soon as it's there: Hon keeps only the last few.
+        const pages = await Promise.all(Array.from({ length: count - 1 }, async (_, i) => {
+          const a = await host.fetch(at, {
+            method: 'POST', form: { ...fields, page: i + 2, mangaid: manga, user_id: 0 },
+            headers: { Referer: url, 'X-Requested-With': 'XMLHttpRequest', ...(nonce ? { 'X-WP-Nonce': nonce } : {}) },
+          });
           if (!a.ok) throw host.error('site', c.name + ' answered ' + a.status + ' for its older chapters.');
-          for (const x of (await a.json()).chapters_to_display || []) add(chapter(x.link, x.name, x.name_extend, dateOf(String(x.date || ''))));
-        }
+          return (await a.json()).chapters_to_display || [];
+        }));
+        for (const x of pages.flat()) add(chapter(x.link, x.name, x.name_extend, dateOf(String(x.date || ''))));
       }
       const chapters = [...found.values()].reverse();
       readingOrder(chapters);

@@ -435,6 +435,18 @@ void main() {
     expect([ids(without), without['next']], [['sol'], 2]);
   });
 
+  test('Mangas No Sekai lists every chapter of a title whose list has many pages', () async {
+    final e = await onSite('mangasnosekai', {
+      'mangasnosekai.com/manga/luna/': '<p class="titleMangaSingle">Luna</p><script>var manga_id3 = 7; var totalPageCount = 31;</script><script id="wp-manga-js" src="https://mangasnosekai.com/script.js?ver=1"></script>',
+      'mangasnosekai.com/script.js?ver=1': "ask({ type: 'POST', url: '/wp-json/x/v1/caps', headers: {}, data: { action: 'list', page: page, mangaid: manga_id3 } });",
+      'mangasnosekai.com/wp-json/x/v1/caps': InTurn([
+        for (var n = 30; n > 0; n--)
+          {'chapters_to_display': [{'link': 'https://mangasnosekai.com/manga/luna/capitulo-$n/', 'name': 'Capítulo $n', 'name_extend': '', 'date': '<i>octubre 1, 2026</i>'}]},
+      ]),
+    });
+    expect(chaptersOf(await e.call('item', ['luna']), 'number'), unorderedEquals([for (var n = 1; n <= 30; n++) n]));
+  });
+
   test('a site that is down says so, not that a title is missing', () async {
     for (final name in ['mangasnosekai']) {
       final e = await onSite(name, {});
