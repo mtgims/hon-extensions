@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:extension_engine/extension_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hon/extensions/extension_source.dart';
 
 String _row(String n) => '<div class="media-chapter"><a href="/manga/341/capitulo/$n" class="link-default kx-chapter-link">'
     '<div class="media-chapter__name text-truncate"><font><span class="kx-chap-name">Capítulo $n</span></font></div></a></div>';
@@ -54,8 +55,12 @@ class _Site implements Transport {
 void main() {
   late Extension e;
   final read = <String>[];
+  // The reader's own addresses, as it gives them: the picture's real one in hex.
+  String through(String url) => '/image.php?src=${[for (final b in utf8.encode(url)) b.toRadixString(16).padLeft(2, '0')].join().toUpperCase()}';
+  var shown = <String>[];
   setUp(() async {
     read.clear();
+    shown = ['https://img.example.com/1.jpg'];
     final code = await File('site/kumanga.js').readAsString();
     e = Extension(
       code: code,
@@ -64,7 +69,7 @@ void main() {
       net: const NetConfig(platform: _Site.new),
       onBrowserRun: (run) async {
         read.add('${run.url}');
-        return '["https://img.example.com/1.jpg"]';
+        return jsonEncode(shown);
       },
     );
   });
@@ -100,10 +105,24 @@ void main() {
     await expectLater(pages('0'), throwsA(predicate((e) => '$e'.contains('no upload of this chapter'))));
   });
 
-  test('a page is asked for as the site\'s own reader does, or its server sends a picture against hotlinking', () async {
-    final pages = await e.call('pages', [{'id': '341', 'chapter': '501'}]);
-    expect(pages, [
-      {'url': 'https://img.example.com/1.jpg?r=1', 'headers': {'Referer': 'https://www.kumanga.com/'}},
+  test("pages go through the site's own address for them, as its reader asks, and on to its picture servers with the site as Referer", () async {
+    const real = ['https://s99.kmcdn.top/manga/958/240346/1.jpg', 'https://eve.manga.tel/manga/15022/787370/1.jpg', 'https://databank.kumanga.com/manga/788211/1.jpg'];
+    shown = [for (final u in real) through(u)];
+    expect(await e.call('pages', [{'id': '341', 'chapter': '501'}]), [
+      for (final u in shown) {'url': 'https://www.kumanga.com$u', 'headers': {'Referer': 'https://www.kumanga.com/manga/leer/715415'}},
     ]);
+    final source = ExtensionSource(e);
+    for (final u in [...real, 'https://static.kumanga.com/manga/1/341.jpg']) {
+      expect(source.headersFor(Uri.parse(u))['referer'], 'https://www.kumanga.com/', reason: u);
+    }
+  });
+
+  test('a page on a server not known yet is asked for there, with the Referer a redirect would lose', () async {
+    for (final u in ['https://img.example.com/1.jpg', through('https://img.example.com/1.jpg')]) {
+      shown = [u];
+      expect(await e.call('pages', [{'id': '341', 'chapter': '501'}]), [
+        {'url': 'https://img.example.com/1.jpg?r=1', 'headers': {'Referer': 'https://www.kumanga.com/'}},
+      ]);
+    }
   });
 }

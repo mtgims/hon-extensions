@@ -2,8 +2,10 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.2.6';
+const VERSION = '1.2.7';
 const SITE = 'https://www.kumanga.com';
+/** Where its pictures are. */
+const PICTURE_HOSTS = ['kumanga.com', 'kmcdn.top', 'manga.tel'];
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
 const STATUSES = [['1', 'En emisión'], ['2', 'Finalizado'], ['3', 'Inconcluso']];
@@ -59,17 +61,26 @@ function chapterNumber(s) {
   return m ? Number(m[1]) : undefined;
 }
 
-/** A page's address: some go through an image proxy with the real one in hex. @param {string} src */
-function pageUrl(src) {
-  let url = String(src || '').trim();
+/** The address in hex that the site's own one for a page (/image.php) sends on to, if it is one. @param {string} url */
+function sentOnTo(url) {
+  const hex = /[?&]src=((?:[0-9a-fA-F]{2})+)(?:&|$)/.exec(url)?.[1];
+  const to = hex?.match(/../g)?.map((h) => String.fromCharCode(parseInt(h, 16))).join('') || '';
+  return /^https?:\/\//.test(to) ? to : null;
+}
+
+/** @param {string} src as the site's reader has it @param {string} reader the reader's address @returns {Hon.Image} */
+function pageImage(src, reader) {
+  let url = src.trim();
   if (url.startsWith('//')) url = 'https:' + url;
   else if (url.startsWith('/')) url = SITE + url;
-  const hex = /[?&]src=((?:[0-9a-fA-F]{2})+)(?:&|$)/.exec(url)?.[1];
-  if (hex) {
-    const decoded = hex.match(/../g)?.map((h) => String.fromCharCode(parseInt(h, 16))).join('') || '';
-    if (/^https?:\/\//.test(decoded)) return decoded;
-  }
-  return url;
+  const to = sentOnTo(url);
+  const host = /^https?:\/\/([^/:?#]+)/.exec(to || '')?.[1]?.toLowerCase() || '';
+  // As the site's reader loads it: who opens chapters and never asks for their pages here looks like a bot.
+  if (PICTURE_HOSTS.some((h) => host === h || host.endsWith('.' + h))) return { url, headers: { Referer: reader } };
+  // Hon gives a picture's own headers only to its first address, and a server not in the list would
+  // answer the next with its notice. Its cache keeps that for a year; an address of our own gets past it.
+  url = to || url;
+  return { url: url.includes('?') ? url : url + '?r=1', headers: { Referer: SITE + '/' } };
 }
 
 /**
@@ -110,6 +121,8 @@ var extension = {
     hosts: ['kumanga.com'],
     // Mihon's extension keeps to two requests a second.
     rateLimits: [{ host: 'kumanga.com', requests: 2, seconds: 1 }],
+    // Its picture servers send a request without it on to a notice against hotlinking.
+    images: PICTURE_HOSTS.map((host) => ({ host, headers: { Referer: SITE + '/' } })),
     links: [{ match: '^https?://(?:www\\.)?kumanga\\.com/manga/(\\d+)(?:[/?#]|$)', id: '$1' }],
     feeds: [
       { key: 'latest', label: 'Latest chapters' },
@@ -243,11 +256,10 @@ var extension = {
     }
     // Some chapters the site lists open its own error page ("¡Oops! ¡Error nuestro!").
     if (!upload) throw host.error('site', 'KuManga has no upload of this chapter: its own page for it shows an error.');
-    const list = await host.browser.run({ url: SITE + '/manga/leer/' + upload, expression: PAGES_JS, timeout: 30000 });
+    const reader = SITE + '/manga/leer/' + upload;
+    const list = await host.browser.run({ url: reader, expression: PAGES_JS, timeout: 30000 });
     if (!Array.isArray(list) || !list.length) throw host.error('site', 'KuManga\'s reader gave no pages for this chapter.');
-    // Without the Referer its picture server sends on to a notice against hotlinking, and its cache
-    // then gives that to everyone for a year; an address of our own gets past a page so spoiled.
-    return list.map((s) => pageUrl(String(s))).map((u) => ({ url: u.includes('?') ? u : u + '?r=1', headers: { Referer: SITE + '/' } }));
+    return list.map((src) => pageImage(String(src), reader));
   },
 
   /** @param {string} text */
@@ -281,6 +293,3 @@ var extension = {
     },
   },
 };
-
-// For the offline tests.
-var kumangaInternals = { idOf, cover, pageUrl, chapterNumber };
