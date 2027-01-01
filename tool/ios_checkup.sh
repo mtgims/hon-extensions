@@ -14,7 +14,7 @@ files=()
 if [[ $# -gt 0 ]]; then
   for n in "$@"; do [[ $n == *.js ]] && files+=("$n") || files+=("site/$n.js"); done
 else
-  files=(site/*.js)
+  while read -r n; do files+=("site/$n.js"); done < <(tool/live_names.sh)
 fi
 
 # Debug is the only build a simulator runs; it decodes images the same way.

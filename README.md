@@ -305,7 +305,8 @@ tool/device_checkup.sh --record   # through Hon on an Android phone over adb
 
 Many sites refuse datacenter networks, so live checkups run from an ordinary home connection.
 The recordings let the checkup run anywhere afterwards: a failure on them means Hon or the
-extension changed, not the site. Sites behind a browser check are recorded through a phone:
+extension changed, not the site. `tool/recorded_only.txt` names the sites that block visitors they
+take for bots: they are only checked live when you name them. Sites behind a browser check are recorded through a phone:
 its browser passes the check while the extension's requests go through the recording proxy
 (`adb reverse`). A pass only holds from the address that earned it, so the proxy has to reach
 the sites the same way the phone does; if your computer uses a VPN and the phone doesn't, run

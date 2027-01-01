@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hon's checkup of the built extensions, all or the ones named:
+# Hon's checkup of the built extensions, the ones named or all but tool/recorded_only.txt's:
 #   tool/checkup.sh [--record] [name ...]      names: weebcentral mangadex …
 # --record saves what each extension that doesn't fail got from its site to fixtures/, for
 # tool/replay.sh (needs openssl).

@@ -22,6 +22,8 @@ and after a fix let the pull request's own checkup show it on those platforms (`
 
 For each one:
 
+0. Extensions in `tool/recorded_only.txt` are never run against their live site, by any command:
+   work from `tool/replay.sh <name>`, and say on the issue what only a visit could show.
 1. Reproduce it before changing anything: `tool/checkup.sh <file name without .js>`, and the
    site's group in `test/live_test.dart` (`flutter test test/live_test.dart --plain-name
    '<Site name>'`; `HON_LIVE` is already set). Look at the site

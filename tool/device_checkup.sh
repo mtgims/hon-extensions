@@ -56,7 +56,9 @@ files=()
 if [[ $# -gt 0 ]]; then
   for n in "$@"; do [[ $n == *.js ]] && files+=("$n") || files+=("site/$n.js"); done
 else
-  files=(site/*.js)
+  mapfile -t names < <(tool/live_names.sh)
+  files=("${names[@]/#/site/}")
+  files=("${files[@]/%/.js}")
 fi
 
 model=$("${adb[@]}" shell getprop ro.product.model | tr -d '\r' | tr ' ' '-')

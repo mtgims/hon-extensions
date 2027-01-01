@@ -25,7 +25,7 @@ void main() {
     TapeProxy? first = record ? await TapeProxy.start(recording: true) : null;
     if (record && first == null) stdout.writeln('No openssl: checking without recording');
     final name = Platform.environment['HON_REPORT'] ?? Platform.operatingSystem;
-    final runs = await runCheckups(extensionFiles(), jobs: jobs(4), report: name, platform: Platform.operatingSystem, proxies: first == null ? null : () async {
+    final runs = await runCheckups(extensionFiles(live: true), jobs: jobs(4), report: name, platform: Platform.operatingSystem, proxies: first == null ? null : () async {
       final p = first ?? (await TapeProxy.start(recording: true))!;
       first = null;
       return p;

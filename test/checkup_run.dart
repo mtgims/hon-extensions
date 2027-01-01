@@ -16,12 +16,16 @@ import '../tool/tape.dart';
 /// Recordings live here, outside git: they hold the sites' pages and images.
 Directory fixtures() => Directory(Platform.environment['HON_FIXTURES'] ?? 'fixtures');
 
-/// `site/*.js`, or only those named in HON_ONLY (comma-separated file names without .js).
-List<File> extensionFiles() {
-  final only = Platform.environment['HON_ONLY']?.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toSet();
+/// Left out of a run over all the [live] sites.
+Set<String> recordedOnly() => {for (final l in File('tool/recorded_only.txt').readAsLinesSync()) if (l.isNotEmpty && !l.startsWith('#')) l};
+
+/// `site/*.js`, or only those named in HON_ONLY (comma-separated file names without .js). Without
+/// names, a [live] run leaves [recordedOnly] out.
+List<File> extensionFiles({bool live = false, String? named}) {
+  final only = (named ?? Platform.environment['HON_ONLY'])?.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toSet(), skipped = recordedOnly();
   return [
     for (final f in Directory('site').listSync().whereType<File>())
-      if (f.path.endsWith('.js') && (only == null || only.isEmpty || only.contains(stem(f)))) f,
+      if (f.path.endsWith('.js') && (only == null || only.isEmpty ? !live || !skipped.contains(stem(f)) : only.contains(stem(f)))) f,
   ]..sort((a, b) => a.path.compareTo(b.path));
 }
 

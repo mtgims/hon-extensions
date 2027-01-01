@@ -1,0 +1,4 @@
+# Extensions no automatic check takes to their live site, one file name (without .js) a line: the
+# site blocks addresses it takes for bots, and a checkup's visits would get people blocked. They
+# are checked on recordings (tool/replay.sh), and live only when named: tool/checkup.sh <name>.
+kumanga
