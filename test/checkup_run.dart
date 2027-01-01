@@ -58,6 +58,22 @@ Future<List<Checkup>> runCheckups(List<File> files,
   return results.nonNulls.toList();
 }
 
+/// [code] with the same random values every time. A site may lock its answers for a key the
+/// extension made, and a recorded answer only opens with that key.
+String withSteadyRandom(String code) => '''$code
+{
+  let state = 1;
+  host.crypto.random = (length, output) => {
+    let hex = '';
+    for (let i = 0; i < length; i++) {
+      state = (Math.imul(state, 1103515245) + 12345) >>> 0;
+      hex += (state >>> 24).toString(16).padStart(2, '0');
+    }
+    return host.crypto.encode({ hex }, output || 'hex');
+  };
+}
+''';
+
 class _Worker {
   final App hon;
   final Directory dir;
@@ -87,7 +103,7 @@ class _Worker {
   /// Null when replaying an extension that has no recording.
   Future<Checkup?> check(String code) async {
     final hon = this.hon, proxy = this.proxy, images = this.images;
-    final id = await hon.extensions.installCode(code);
+    final id = await hon.extensions.installCode(proxy == null ? code : withSteadyRandom(code));
     final s = hon.sources[id]! as ExtensionSource;
     Tape? tape;
     if (proxy != null && !proxy.recording) {

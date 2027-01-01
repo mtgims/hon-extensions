@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -6,6 +7,7 @@ import 'package:extension_engine/extension_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pointycastle/export.dart';
 
+import 'checkup_run.dart';
 import 'support/made_up_site.dart';
 
 const _api = 'api.nexusscanlation.com/api/v1';
@@ -50,9 +52,28 @@ class _Site extends MadeUpSite {
   }
 }
 
+/// Refuses a chapter, naming the key it was asked with: an extension runs in an isolate of its own.
+class _SaysTheKey extends MadeUpSite {
+  _SaysTheKey() : super({});
+  @override
+  Future<TransportResponse> send(String method, Uri uri, Map<String, String> headers, List<int>? body, Duration timeout) async =>
+      TransportResponse(403, const {}, Stream.value(utf8.encode(jsonEncode({'message': 'key ${headers.map((k, v) => MapEntry(k.toLowerCase(), v))['x-rs']}'}))));
+}
+
 Future<Extension> _onSite(Map<String, Object> pages) => onSite('nexusscanlation', pages, site: _Site(pages));
 
 void main() {
+  test('a replay asks for a chapter with the key its recording was made with', () async {
+    final code = withSteadyRandom(await File('site/nexusscanlation.js').readAsString());
+    final keys = <String>[];
+    for (var i = 0; i < 2; i++) {
+      final e = Extension(code: code, manifest: await Extension.readManifest(code), cache: ExtensionCache(), net: const NetConfig(platform: _SaysTheKey.new));
+      addTearDown(e.dispose);
+      await e.call('pages', [{'id': 'luna', 'chapter': 'capitulo-1'}]).then((_) {}, onError: (Object x) => keys.add('$x'));
+    }
+    expect(keys, [matches(RegExp(r'key [\w-]{87}\b')), keys.first]);
+  });
+
   test('Nexus Scanlation unwraps the keys of its pages, and puts the tiles back', () async {
     for (var i = 0; i < 3; i++) {
       final e = await _onSite({});
