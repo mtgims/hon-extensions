@@ -24,9 +24,6 @@ is Hon's [`docs/EXTENSIONS.md`](https://github.com/mtgims/Hon/blob/main/docs/EXT
   (`"adult": true` in a theme's `.sites.json`), so Hon can leave it out for people who chose
   that. A site with other things too leaves it out; Hon goes by its tags there.
 - **Go easy on the site.** Declare its rate limits and keep requests to what Hon asks for.
-- **A site that refuses apps is still worth supporting.** Ask for its pages the way its own
-  reader does in a browser. If it blocks the addresses of people who read there, add it to
-  `tool/recorded_only.txt`, so no automatic check gets anyone blocked.
 - **Sign-ins** only through the manifest's declared secrets and login cookies: never stored in
   the extension's storage or sent anywhere but the site's own hosts.
 - **The site's real icon**, never a redrawn look-alike. If none can be fetched, leave it out.
