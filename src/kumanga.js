@@ -2,7 +2,7 @@
 // KuManga (kumanga.com), from its HTML pages. Its reader builds the page list in obfuscated
 // script, so pages come from the reader run in a hidden browser page.
 
-const VERSION = '1.2.5';
+const VERSION = '1.2.6';
 const SITE = 'https://www.kumanga.com';
 /** The site's search options: [value, name]. */
 const TYPES = [['1', 'Manga'], ['2', 'Manhwa'], ['3', 'Manhua'], ['4', 'One shot'], ['5', 'Doujinshi']];
@@ -245,7 +245,9 @@ var extension = {
     if (!upload) throw host.error('site', 'KuManga has no upload of this chapter: its own page for it shows an error.');
     const list = await host.browser.run({ url: SITE + '/manga/leer/' + upload, expression: PAGES_JS, timeout: 30000 });
     if (!Array.isArray(list) || !list.length) throw host.error('site', 'KuManga\'s reader gave no pages for this chapter.');
-    return list.map((s) => pageUrl(String(s)));
+    // Without the Referer its picture server sends on to a notice against hotlinking, and its cache
+    // then gives that to everyone for a year; an address of our own gets past a page so spoiled.
+    return list.map((s) => pageUrl(String(s))).map((u) => ({ url: u.includes('?') ? u : u + '?r=1', headers: { Referer: SITE + '/' } }));
   },
 
   /** @param {string} text */

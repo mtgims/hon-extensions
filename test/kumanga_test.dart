@@ -99,4 +99,11 @@ void main() {
     expect(read, ['https://www.kumanga.com/manga/leer/715415', 'https://www.kumanga.com/manga/leer/532191']);
     await expectLater(pages('0'), throwsA(predicate((e) => '$e'.contains('no upload of this chapter'))));
   });
+
+  test('a page is asked for as the site\'s own reader does, or its server sends a picture against hotlinking', () async {
+    final pages = await e.call('pages', [{'id': '341', 'chapter': '501'}]);
+    expect(pages, [
+      {'url': 'https://img.example.com/1.jpg?r=1', 'headers': {'Referer': 'https://www.kumanga.com/'}},
+    ]);
+  });
 }
