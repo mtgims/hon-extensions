@@ -16,7 +16,6 @@
   {"file": "hentai1io", "id": "io.hentai1", "name": "Hentai1.io", "site": "https://hentai1.io", "languages": ["en"], "adult": true, "about": "Adult manhwa"},
   {"file": "hentaixcomic", "id": "com.hentaixcomic", "name": "HentaiXComic", "site": "https://hentaixcomic.com", "languages": ["en"], "adult": true, "about": "Adult comics", "icon": "hentaixcomic.png"},
   {"file": "hentaixdickgirl", "id": "com.hentaixdickgirl", "name": "HentaiXDickgirl", "site": "https://hentaixdickgirl.com", "languages": ["en"], "adult": true, "about": "Adult manhwa", "icon": "hentaixdickgirl.png"},
-  {"file": "hm2d", "id": "com.doujindistrict", "name": "HM2D", "site": "https://doujindistrict.com", "languages": ["en"], "adult": true, "about": "Adult manhwa", "icon": "hm2d.png", "path": "read"},
   {"file": "hunlightcomics", "id": "com.hunlightcomics", "name": "Hunlight Comics", "site": "https://hunlightcomics.com", "languages": ["en"], "icon": "hunlightcomics.png", "path": "m"},
   {"file": "kensscan", "id": "com.kensscan", "name": "Kensscan", "site": "https://kensscan.com", "languages": ["en"], "icon": "kensscan.png"},
   {"file": "kissmangain", "id": "in.kissmanga", "name": "Kissmanga.in", "site": "https://kissmanga.in", "languages": ["en"], "path": "kissmanga"},

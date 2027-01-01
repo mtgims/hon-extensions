@@ -188,7 +188,7 @@ async function opensOne(source, items, which = 'first') {
 // come by the request in the site's script, whose address and fields change.
 // Based on Keiyoushi's extension (Apache-2.0) for where the chapters come from.
 
-const MANGASNOSEKAI_REVISION = 1;
+const MANGASNOSEKAI_REVISION = 2;
 
 /** @param {{ file: string, id: string, name: string, site: string, languages: string[], about: string, icon?: string, rev?: number }} c @returns {Hon.Extension<number>} */
 function mangasnosekai(c) {
@@ -349,14 +349,16 @@ function mangasnosekai(c) {
         if (!manga || !d.script) throw changed();
         const { url: at, fields } = await chapterRequest(resolveUrl(d.script, SITE + '/'));
         const nonce = /muslitos_rest\s*=\s*\{"nonce":"(\w+)"/.exec(html)?.[1];
-        const pages = await Promise.all(Array.from({ length: count - 1 }, (_, i) => host.fetch(at, {
-          method: 'POST', form: { ...fields, page: i + 2, mangaid: manga, user_id: 0 },
-          headers: { Referer: url, 'X-Requested-With': 'XMLHttpRequest', ...(nonce ? { 'X-WP-Nonce': nonce } : {}) },
-        })));
-        for (const a of pages) {
+        // Each answer is read as soon as it's there: Hon keeps only the last few.
+        const pages = await Promise.all(Array.from({ length: count - 1 }, async (_, i) => {
+          const a = await host.fetch(at, {
+            method: 'POST', form: { ...fields, page: i + 2, mangaid: manga, user_id: 0 },
+            headers: { Referer: url, 'X-Requested-With': 'XMLHttpRequest', ...(nonce ? { 'X-WP-Nonce': nonce } : {}) },
+          });
           if (!a.ok) throw host.error('site', c.name + ' answered ' + a.status + ' for its older chapters.');
-          for (const x of (await a.json()).chapters_to_display || []) add(chapter(x.link, x.name, x.name_extend, dateOf(String(x.date || ''))));
-        }
+          return (await a.json()).chapters_to_display || [];
+        }));
+        for (const x of pages.flat()) add(chapter(x.link, x.name, x.name_extend, dateOf(String(x.date || ''))));
       }
       const chapters = [...found.values()].reverse();
       readingOrder(chapters);
@@ -392,4 +394,4 @@ function mangasnosekai(c) {
   };
 }
 
-var extension = mangasnosekai({"file": "mangasnosekai", "id": "com.mangasnosekai", "name": "Mangas No Sekai", "site": "https://mangasnosekai.com", "languages": ["es"], "about": "Manga, manhwa and manhua in Spanish", "icon": "data:image/webp;base64,UklGRr4CAABXRUJQVlA4ILICAABwDgCdASogACAAPlEejEQjoaEYBAA4BQS2AE6ZkvIFMa9R3eO58Fxx97IwZGuYd/tG8EcU/lf+R4wO4m8yf6b4A0bH+v9N//M8lnz3/zvcA/kX9M/4nYA/Wv2RP1cW+ARaKnf2HU2HUGSwB2dezdAp/1zgm0KIQnkOntyAAP7//nyGbBpV53S3BOm/cPR/295kECLyEMAXqOLTD+u5Kjy6JwIIu7X/VD1mXqn8xnhXIq9bEOPrwwYrGKbG5T9FUY7/bsDgVXCrnxvB6qv+XZS/Q4Q/vddxPj8b7OunNVvschaU4NwbJ/hNlcUDhIJx9eUsJOjB/xZCda+homNzDTza1XVbISp725q30iZEoC/+5Q/1HMRiov/R8R77yA5OP++BcV+B85hzl/vsT2oEu0yY2Vw//UIHf6059mz5WFsw62vE8kOfloeihC2OEkgPVpG1xxLoQw69O1h2kcRF7/pmEK8XiBRc2kUw9PGTmKWjKXqu1JBXBGBKbVuT9v+8fdj/IOxCSMO8EIghkiPPFRHRfuLMcEsT2WOk/XrqDhvrgLwz1kXgcekd1wBD45r0X0coiwTW8ueL+8AFrLzaLSIyoy998l/ehtM4/w3055qkldXIrrTpeP+dUXyI0omNn1J6hjPVSK8GM3/jATIYsnf9mhXPgdEeDnCyF4LnnbyNdNNfaFsO6w+aiSK3fKL1wFOdrwIgIeDdwvXTa16N8z3Yn9x/z7yvXzXd/9ZdzpqsGK2zK+oKjtRe2cbeqxPRs3qbWgXTnwZqSJ/+OnTclERI1Df5QnGk4yTQaAG6m9v34D2lAZoYTPwydGNd9cH4guRe5/ur99MkVLjP9oAjb2e8nKnnMoC7H/Wp0Noy3RJFTRN/37CbGLzNeEx1MN0ZLKiQD7qkUYEr/r3tHg11pyQAAAA=", "version": "1.1.0"});
+var extension = mangasnosekai({"file": "mangasnosekai", "id": "com.mangasnosekai", "name": "Mangas No Sekai", "site": "https://mangasnosekai.com", "languages": ["es"], "about": "Manga, manhwa and manhua in Spanish", "icon": "data:image/webp;base64,UklGRr4CAABXRUJQVlA4ILICAABwDgCdASogACAAPlEejEQjoaEYBAA4BQS2AE6ZkvIFMa9R3eO58Fxx97IwZGuYd/tG8EcU/lf+R4wO4m8yf6b4A0bH+v9N//M8lnz3/zvcA/kX9M/4nYA/Wv2RP1cW+ARaKnf2HU2HUGSwB2dezdAp/1zgm0KIQnkOntyAAP7//nyGbBpV53S3BOm/cPR/295kECLyEMAXqOLTD+u5Kjy6JwIIu7X/VD1mXqn8xnhXIq9bEOPrwwYrGKbG5T9FUY7/bsDgVXCrnxvB6qv+XZS/Q4Q/vddxPj8b7OunNVvschaU4NwbJ/hNlcUDhIJx9eUsJOjB/xZCda+homNzDTza1XVbISp725q30iZEoC/+5Q/1HMRiov/R8R77yA5OP++BcV+B85hzl/vsT2oEu0yY2Vw//UIHf6059mz5WFsw62vE8kOfloeihC2OEkgPVpG1xxLoQw69O1h2kcRF7/pmEK8XiBRc2kUw9PGTmKWjKXqu1JBXBGBKbVuT9v+8fdj/IOxCSMO8EIghkiPPFRHRfuLMcEsT2WOk/XrqDhvrgLwz1kXgcekd1wBD45r0X0coiwTW8ueL+8AFrLzaLSIyoy998l/ehtM4/w3055qkldXIrrTpeP+dUXyI0omNn1J6hjPVSK8GM3/jATIYsnf9mhXPgdEeDnCyF4LnnbyNdNNfaFsO6w+aiSK3fKL1wFOdrwIgIeDdwvXTa16N8z3Yn9x/z7yvXzXd/9ZdzpqsGK2zK+oKjtRe2cbeqxPRs3qbWgXTnwZqSJ/+OnTclERI1Df5QnGk4yTQaAG6m9v34D2lAZoYTPwydGNd9cH4guRe5/ur99MkVLjP9oAjb2e8nKnnMoC7H/Wp0Noy3RJFTRN/37CbGLzNeEx1MN0ZLKiQD7qkUYEr/r3tHg11pyQAAAA=", "version": "1.2.0"});
